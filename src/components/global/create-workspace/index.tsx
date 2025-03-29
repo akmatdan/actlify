@@ -1,32 +1,47 @@
-'use client'
-import { getWorkSpaces } from '@/actions/workspace'
+"use client";
+import { getWorkSpaces } from "@/actions/workspace";
 
-import React from 'react'
-import Modal from '../modal'
-import { Button } from '@/components/ui/button'
-import { useQueryData } from '@/hooks/useQueryData'
-import FolderPlusDuotine from '@/components/icons/folder-plus-duotone'
-import WorkspaceForm from '@/components/forms/workspace-form'
+import React, { useState } from "react";
+import Modal from "../modal";
+import { Button } from "@/components/ui/button";
+import { useQueryData } from "@/hooks/useQueryData";
+import FolderPlusDuotine from "@/components/icons/folder-plus-duotone";
+import WorkspaceForm from "@/components/forms/workspace-form";
+import { useQueryClient } from "@tanstack/react-query";
 
-type Props = {}
+type Props = {};
 
 const CreateWorkspace = (props: Props) => {
-  const { data } = useQueryData(['user-workspaces'], getWorkSpaces)
+  const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data } = useQueryData(["user-workspaces"], getWorkSpaces);
 
   const { data: plan } = data as {
-    status: number
+    status: number;
     data: {
       subscription: {
-        plan: 'PRO' | 'FREE'
-      } | null
-    }
+        plan: "PRO" | "FREE";
+      } | null;
+    };
+  };
+
+  const handleWorkspaceCreated = () => {
+    // Close the modal
+    setOpen(false);
+
+    // Force refresh the workspaces data
+    queryClient.invalidateQueries({
+      queryKey: ["user-workspaces"],
+      exact: true,
+    });
+  };
+
+  if (plan.subscription?.plan === "FREE") {
+    return <></>;
   }
 
-  if (plan.subscription?.plan === 'FREE') {
-    return <></>
-  }
-
-  if (plan.subscription?.plan === 'PRO')
+  if (plan.subscription?.plan === "PRO")
     return (
       <Modal
         title="Create a Workspace"
@@ -37,10 +52,12 @@ const CreateWorkspace = (props: Props) => {
             Create Workspace
           </Button>
         }
+        open={open}
+        onOpenChange={setOpen}
       >
-        <WorkspaceForm />
+        <WorkspaceForm onSuccess={handleWorkspaceCreated} />
       </Modal>
-    )
-}
+    );
+};
 
-export default CreateWorkspace
+export default CreateWorkspace;

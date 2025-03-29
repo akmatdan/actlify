@@ -5,24 +5,31 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog'
-import React from 'react'
+} from "@/components/ui/dialog";
+import React from "react";
 
 type Props = {
-  trigger: React.ReactNode
-  children: React.ReactNode
-  title: string
-  description: string
-  className?: string
-}
+  trigger: React.ReactNode;
+  children: React.ReactNode;
+  title: string;
+  description: string;
+  className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
 
-const Modal = ({ children, description, title, trigger, className }: Props) => {
+const Modal = ({
+  children,
+  description,
+  title,
+  trigger,
+  className,
+  open,
+  onOpenChange,
+}: Props) => {
   return (
-    <Dialog>
-      <DialogTrigger
-        className={className}
-        asChild
-      >
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogTrigger className={className} asChild>
         {trigger}
       </DialogTrigger>
       <DialogContent>
@@ -33,7 +40,7 @@ const Modal = ({ children, description, title, trigger, className }: Props) => {
         {children}
       </DialogContent>
     </Dialog>
-  )
-}
+  );
+};
 
-export default Modal
+export default Modal;

@@ -14,7 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import { NotificationProps, WorkspaceProps } from "@/types/index.type";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import React from "react";
+import React, { useEffect } from "react";
 import Modal from "../modal";
 import { Menu, PlusCircle } from "lucide-react";
 import Search from "../search";
@@ -41,7 +41,10 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
   const pathName = usePathname();
   const dispatch = useDispatch();
 
-  const { data, isFetched } = useQueryData(["user-workspaces"], getWorkSpaces);
+  const { data, isFetched, refetch } = useQueryData(
+    ["user-workspaces"],
+    getWorkSpaces
+  );
   const menuItems = MENU_ITEMS(activeWorkspaceId);
 
   const { data: notifications } = useQueryData(
@@ -52,10 +55,19 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
   const { data: workspace } = data as WorkspaceProps;
   const { data: count } = notifications as NotificationProps;
 
+  useEffect(() => {
+    // Set up a listener for when workspaces are updated
+    const intervalId = setInterval(() => {
+      refetch();
+    }, 2000); // Check every 2 seconds
+
+    return () => clearInterval(intervalId);
+  }, [refetch]);
+
   const onChangeActiveWorkspace = (value: string) => {
     router.push(`/dashboard/${value}`);
   };
-  const currentWorkspace = workspace.workspace.find(
+  const currentWorkspace = workspace?.workspace?.find(
     (s) => s.id === activeWorkspaceId
   );
 
