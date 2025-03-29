@@ -5,7 +5,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import nodemailer from "nodemailer";
 import Stripe from "stripe";
 
-// const stripe = new Stripe(process.env.STRIPE_CLIENT_SECRET as string);
+const stripe = new Stripe(process.env.STRIPE_CLIENT_SECRET as string);
 
 export const sendEmail = async (
   to: string,
@@ -460,34 +460,87 @@ export const acceptInvite = async (inviteId: string) => {
   }
 };
 
-// export const completeSubscription = async (session_id: string) => {
-//   try {
-//     const user = await currentUser();
-//     if (!user) return { status: 404 };
+export const completeSubscription = async (session_id: string) => {
+  try {
+    const user = await currentUser();
+    if (!user) return { status: 404 };
 
-//     const session = await stripe.checkout.sessions.retrieve(session_id);
-//     if (session) {
-//       const customer = await client.user.update({
-//         where: {
-//           clerkid: user.id,
-//         },
-//         data: {
-//           subscription: {
-//             update: {
-//               data: {
-//                 customerId: session.customer as string,
-//                 plan: "PRO",
-//               },
-//             },
-//           },
-//         },
-//       });
-//       if (customer) {
-//         return { status: 200 };
-//       }
-//     }
-//     return { status: 404 };
-//   } catch (error) {
-//     return { status: 400 };
-//   }
-// };
+    const session = await stripe.checkout.sessions.retrieve(session_id);
+    if (session) {
+      const customer = await client.user.update({
+        where: {
+          clerkid: user.id,
+        },
+        data: {
+          subscription: {
+            update: {
+              data: {
+                customerId: session.customer as string,
+                plan: "PRO",
+              },
+            },
+          },
+        },
+      });
+      if (customer) {
+        return { status: 200 };
+      }
+    }
+    return { status: 404 };
+  } catch (error) {
+    return { status: 400 };
+  }
+};
+
+export const cancelSubscription = async () => {
+  try {
+    const user = await currentUser();
+    if (!user) return { status: 404 };
+
+    // Get customer's subscription info
+    const customerData = await client.user.findUnique({
+      where: { clerkid: user.id },
+      select: {
+        subscription: {
+          select: { customerId: true },
+        },
+      },
+    });
+
+    if (!customerData?.subscription?.customerId) {
+      return { status: 404, message: "No active subscription found" };
+    }
+
+    // Get all subscriptions for the customer
+    const subscriptions = await stripe.subscriptions.list({
+      customer: customerData.subscription.customerId,
+    });
+
+    // Cancel the subscription in Stripe
+    if (subscriptions.data.length > 0) {
+      await stripe.subscriptions.cancel(subscriptions.data[0].id);
+    }
+
+    // Update the subscription status in database
+    const updatedUser = await client.user.update({
+      where: { clerkid: user.id },
+      data: {
+        subscription: {
+          update: {
+            plan: "FREE",
+            customerId: null,
+          },
+        },
+      },
+    });
+
+    if (updatedUser) {
+      return { status: 200, message: "Subscription cancelled successfully" };
+    }
+
+    return { status: 400, message: "Failed to cancel subscription" };
+  } catch (error) {
+    console.error("Error cancelling subscription:", error);
+    return { status: 500, message: "Internal server error" };
+  }
+};

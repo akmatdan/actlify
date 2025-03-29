@@ -1,10 +1,20 @@
-import { getPaymentInfo } from '@/actions/user'
-import React from 'react'
+import { getPaymentInfo, cancelSubscription } from "@/actions/user";
+import { Button } from "@/components/ui/button";
+import { redirect } from "next/navigation";
+import React from "react";
 
-type Props = {}
+type Props = {};
 
 const BillingPage = async (props: Props) => {
-  const payment = await getPaymentInfo()
+  const payment = await getPaymentInfo();
+
+  const handleCancelSubscription = async () => {
+    "use server";
+    const response = await cancelSubscription();
+    if (response.status === 200) {
+      redirect("/dashboard");
+    }
+  };
 
   return (
     <div className="bg-[#1D1D1D] flex flex-col gap-y-8 p-5 rounded-xl">
@@ -14,12 +24,19 @@ const BillingPage = async (props: Props) => {
       </div>
       <div>
         <h2 className="text-2xl">
-          ${payment?.data?.subscription?.plan === 'PRO' ? '99' : '0'}/Month
+          ${payment?.data?.subscription?.plan === "PRO" ? "99" : "0"}/Month
         </h2>
         <p className="text-[#9D9D9D]">{payment?.data?.subscription?.plan}</p>
       </div>
+      <div>
+        <form action={handleCancelSubscription}>
+          <Button variant={"destructive"} type="submit">
+            Cancel Subscription
+          </Button>
+        </form>
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default BillingPage
+export default BillingPage;

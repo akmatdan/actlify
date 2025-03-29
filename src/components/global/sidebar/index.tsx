@@ -32,7 +32,6 @@ import { useDispatch } from "react-redux";
 import { WORKSPACES } from "@/redux/slices/workspaces";
 import PaymentButton from "../payment-button";
 import Link from "next/link";
-
 type Props = {
   activeWorkspaceId: string;
 };
@@ -193,7 +192,7 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
             ))}
         </ul>
       </nav>
-      <Separator className="w-full mx-2" />
+      <Separator className="w-4/5" />
       {workspace.subscription?.plan === "FREE" && (
         <GlobalCard
           title="Upgrade to Pro"
