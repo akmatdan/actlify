@@ -1,9 +1,9 @@
-import { Button } from '@/components/ui/button'
-import { TabsContent } from '@/components/ui/tabs'
-import React from 'react'
-import Loader from '../loader'
-import VideoRecorderDuotone from '@/components/icons/video-recorder-duotone'
-import { FileDuoToneBlack } from '@/components/icons'
+import { Button } from "@/components/ui/button";
+import { TabsContent } from "@/components/ui/tabs";
+import React, { useState } from "react";
+import Loader from "../loader";
+import VideoRecorderDuotone from "@/components/icons/video-recorder-duotone";
+import { FileDuoToneBlack } from "@/components/icons";
 import {
   Bot,
   DownloadIcon,
@@ -11,103 +11,116 @@ import {
   Pencil,
   StarsIcon,
   VideoIcon,
-} from 'lucide-react'
+} from "lucide-react";
+import { toast } from "sonner";
 
 type Props = {
-  plan: 'PRO' | 'FREE'
-  trial: boolean
-  videoId: string
-}
+  plan: "PRO" | "FREE";
+  trial: boolean;
+  videoId: string;
+};
 
 const AiTools = ({ plan, trial, videoId }: Props) => {
-  //Are they on a free plan?
-  //have they already tried the AI feature?
-  //if not? Try button
-  
-  // useMutationData
-  //serveraction titles and description
+  const [isGenerating, setIsGenerating] = useState(false);
 
-  //WIP: setup the ai hook
+  const generateTranscript = async () => {
+    try {
+      setIsGenerating(true);
+      const response = await fetch(`/api/recording/${videoId}/transcribe`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          videoId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate transcript");
+      }
+
+      toast.success("Transcript generated successfully!");
+    } catch (error) {
+      toast.error("Failed to generate transcript. Please try again.");
+      console.error("Transcript generation error:", error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <TabsContent value="Ai tools">
-      <div className="p-5 bg-[#1D1D1D]  rounded-xl flex flex-col gap-y-6 ">
+      <div className="p-5 bg-[#1D1D1D] rounded-xl flex flex-col gap-y-6">
         <div className="flex items-center gap-4">
           <div className="w-full">
-            <h2 className="text-3xl font-bold"> Ai Tools</h2>
-            <p className="text-[#BDBDBD] ">
+            <h2 className="text-3xl font-bold">AI Tools</h2>
+            <p className="text-[#BDBDBD]">
               Taking your video to the next step with the power of AI!
             </p>
           </div>
 
           <div className="flex gap-4 w-full justify-end">
-            <Button className=" mt-2 text-sm">
-              <Loader
-                state={false}
-                color="#000"
-              >
-                Try now
-              </Loader>
-            </Button>
-            {/* WIP: Pay button  */}
+            {plan === "FREE" && !trial && (
+              <Button className="mt-2 text-sm" variant="secondary">
+                <Loader state={false} color="#000">
+                  Try now
+                </Loader>
+              </Button>
+            )}
+            {plan === "FREE" && (
+              <Button className="mt-2 text-sm" variant="secondary">
+                <Loader state={false} color="#000">
+                  Upgrade to Pro
+                </Loader>
+              </Button>
+            )}
             <Button
               className="mt-2 text-sm"
-              variant={'secondary'}
+              onClick={generateTranscript}
+              disabled={isGenerating || (plan === "FREE" && !trial)}
             >
-              <Loader
-                state={false}
-                color="#000"
-              >
-                Pay Now
+              <Loader state={isGenerating} color="#000">
+                Generate
               </Loader>
             </Button>
-            {/* <Button className=" mt-2 text-sm">
-            <Loader
-              state={false}
-              color="#000"
-            >
-              Generate Now
-            </Loader>
-          </Button> */}
           </div>
         </div>
-        <div className=" border-[1px] rounded-xl p-4 gap-4 flex flex-col bg-[#1b0f1b7f] ">
+        <div className="border-[1px] rounded-xl p-4 gap-4 flex flex-col bg-[#1b0f1b7f]">
           <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-bold text-[#a22fe0]"> Opal Ai</h2>
-            <StarsIcon
-              color="#a22fe0"
-              fill="#a22fe0"
-            />
+            <h2 className="text-2xl font-bold text-[#a22fe0]">Opal AI</h2>
+            <StarsIcon color="#a22fe0" fill="#a22fe0" />
           </div>
           <div className="flex gap-2 items-start">
-            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b] ">
-              <Pencil color="#a22fe0" />
-            </div>
-            <div className="flex flex-col">
-              <h3 className="textmdg">Summary</h3>
-              <p className="text-muted-foreground text-sm">
-                Generate a description for your video using AI.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2 items-start">
-            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b] ">
+            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b]">
               <FileTextIcon color="#a22fe0" />
             </div>
             <div className="flex flex-col">
-              <h3 className="textmdg">Summary</h3>
+              <h3 className="text-md">Transcript</h3>
+              <p className="text-muted-foreground text-sm">
+                Generate a transcript of your video using AI.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2 items-start">
+            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b]">
+              <Pencil color="#a22fe0" />
+            </div>
+            <div className="flex flex-col">
+              <h3 className="text-md">Summary</h3>
               <p className="text-muted-foreground text-sm">
                 Generate a description for your video using AI.
               </p>
             </div>
           </div>
           <div className="flex gap-2 items-start">
-            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b] ">
+            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b]">
               <Bot color="#a22fe0" />
             </div>
             <div className="flex flex-col">
               <h3 className="text-md">AI Agent</h3>
               <p className="text-muted-foreground text-sm">
-                Viewers can ask questions on your video and our ai agent will
+                Viewers can ask questions on your video and our AI agent will
                 respond.
               </p>
             </div>
@@ -115,7 +128,7 @@ const AiTools = ({ plan, trial, videoId }: Props) => {
         </div>
       </div>
     </TabsContent>
-  )
-}
+  );
+};
 
-export default AiTools
+export default AiTools;

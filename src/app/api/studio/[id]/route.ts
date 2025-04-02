@@ -1,13 +1,13 @@
-import { client } from '@/lib/prisma'
-import { NextRequest, NextResponse } from 'next/server'
+import { client } from "@/lib/prisma";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  console.log('CALLED')
-  const { id } = params
-  const body = await req.json()
+  console.log("CALLED");
+  const { id } = params;
+  const body = await req.json();
 
   const studio = await client.user.update({
     where: {
@@ -22,13 +22,13 @@ export async function POST(
         },
       },
     },
-  })
+  });
 
   if (studio)
-    return NextResponse.json({ status: 200, message: 'Studio updated!' })
+    return NextResponse.json({ status: 200, message: "Studio updated!" });
 
   return NextResponse.json({
-    status: '400',
-    message: 'Oops! something went wrong',
-  })
+    status: "400",
+    message: "Oops! something went wrong",
+  });
 }

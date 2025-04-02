@@ -3,16 +3,19 @@ import {
   QueryFunction,
   QueryKey,
   useQuery,
-} from '@tanstack/react-query'
+} from "@tanstack/react-query";
 
 export const useQueryData = (
   queryKey: QueryKey,
   queryFn: QueryFunction,
   enabled?: Enabled
 ) => {
-  const { data, isPending, isFetched, refetch, isFetching } = useQuery({
+  const { data, isPending, isFetched, refetch, isFetching, error } = useQuery({
     queryKey,
     queryFn,
-  })
-  return { data, isPending, isFetched, refetch, isFetching }
-}
+    retry: 1,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnWindowFocus: false,
+  });
+  return { data, isPending, isFetched, refetch, isFetching, error };
+};
