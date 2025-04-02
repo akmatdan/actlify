@@ -1,48 +1,51 @@
-'use client'
-import { getPreviewVideo, sendEmailForFirstView } from '@/actions/workspace'
-import { useQueryData } from '@/hooks/useQueryData'
-import { VideoProps } from '@/types/index.type'
-import { useRouter } from 'next/navigation'
-import React, { useEffect } from 'react'
-import CopyLink from '../copy-link'
-import RichLink from '../rich-link'
-import { truncateString } from '@/lib/utils'
-import { Download } from 'lucide-react'
-import TabMenu from '../../tabs'
-import AiTools from '../../ai-tools'
-import VideoTranscript from '../../video-transcript'
-import { TabsContent } from '@/components/ui/tabs'
-import Activities from '../../activities'
-import EditVideo from '../edit'
+"use client";
+import { getPreviewVideo, sendEmailForFirstView } from "@/actions/workspace";
+import { useQueryData } from "@/hooks/useQueryData";
+import { VideoProps } from "@/types/index.type";
+import { useRouter } from "next/navigation";
+import React, { useEffect } from "react";
+import CopyLink from "../copy-link";
+import RichLink from "../rich-link";
+import { truncateString } from "@/lib/utils";
+import { Download } from "lucide-react";
+import TabMenu from "../../tabs";
+import AiTools from "../../ai-tools";
+import VideoTranscript from "../../video-transcript";
+import { TabsContent } from "@/components/ui/tabs";
+import Activities from "../../activities";
+import EditVideo from "../edit";
 
 type Props = {
-  videoId: string
-}
+  videoId: string;
+};
 
 const VideoPreview = ({ videoId }: Props) => {
-  const router = useRouter()
+  const router = useRouter();
 
-  const { data } = useQueryData(['preview-video'], () =>
+  const { data } = useQueryData(["preview-video"], () =>
     getPreviewVideo(videoId)
-  )
+  );
 
-  const notifyFirstView = async () => await sendEmailForFirstView(videoId)
+  const notifyFirstView = async () => await sendEmailForFirstView(videoId);
 
-  const { data: video, status, author } = data as VideoProps
-  if (status !== 200) router.push('/')
+  const { data: video, status, author } = data as VideoProps;
+  if (status !== 200 || !video) router.push("/");
 
-  const daysAgo = Math.floor(
-    (new Date().getTime() - video.createdAt.getTime()) / (24 * 60 * 60 * 1000)
-  )
+  const daysAgo = video?.createdAt
+    ? Math.floor(
+        (new Date().getTime() - new Date(video.createdAt).getTime()) /
+          (24 * 60 * 60 * 1000)
+      )
+    : 0;
 
   useEffect(() => {
-    if (video.views === 0) {
-      notifyFirstView()
+    if (video?.views === 0) {
+      notifyFirstView();
     }
     return () => {
-      notifyFirstView()
-    }
-  }, [])
+      notifyFirstView();
+    };
+  }, [video?.views]);
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-3 lg:py-10 overflow-y-auto gap-5">
@@ -65,7 +68,7 @@ const VideoPreview = ({ videoId }: Props) => {
               {video.User?.firstname} {video.User?.lastname}
             </p>
             <p className="text-[#707070]">
-              {daysAgo === 0 ? 'Today' : `${daysAgo}d ago`}
+              {daysAgo === 0 ? "Today" : `${daysAgo}d ago`}
             </p>
           </span>
         </div>
@@ -114,14 +117,14 @@ const VideoPreview = ({ videoId }: Props) => {
         <div>
           <TabMenu
             defaultValue="Ai tools"
-            triggers={['Ai tools', 'Transcript', 'Activity']}
+            triggers={["Ai tools", "Transcript", "Activity"]}
           >
             <AiTools
               videoId={videoId}
               trial={video.User?.trial!}
               plan={video.User?.subscription?.plan!}
             />
-            <VideoTranscript transcript={video.summery!} />
+            <VideoTranscript transcript={video.summary!} />
             <Activities
               author={video.User?.firstname as string}
               videoId={videoId}
@@ -130,7 +133,7 @@ const VideoPreview = ({ videoId }: Props) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default VideoPreview
+export default VideoPreview;

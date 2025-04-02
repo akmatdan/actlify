@@ -1,19 +1,26 @@
-import { TabsContent } from '@/components/ui/tabs'
-import React from 'react'
+import { TabsContent } from "@/components/ui/tabs";
+import React from "react";
 
 type Props = {
-  transcript: string
-}
+  transcript?: string;
+};
 
 const VideoTranscript = ({ transcript }: Props) => {
   return (
     <TabsContent
       value="Transcript"
-      className="rounded-xl flex flex-col gap-y-6 "
+      className="rounded-xl flex flex-col gap-y-6"
     >
-      <p className="text-[#a7a7a7]">{transcript}</p>
+      {transcript ? (
+        <p className="text-[#a7a7a7]">{transcript}</p>
+      ) : (
+        <p className="text-[#a7a7a7]">
+          No transcript available yet. Please generate one using the AI Tools
+          tab.
+        </p>
+      )}
     </TabsContent>
-  )
-}
+  );
+};
 
-export default VideoTranscript
+export default VideoTranscript;

@@ -1,6 +1,6 @@
-import { useRef } from 'react'
+import { useRef } from "react";
 
 export const useRenameFolders = (folderId: string) => {
-  const inputRef = useRef<HTMLInputElement | null>(null)
-  const folderCardRef
-}
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const folderCardRef = useRef<HTMLDivElement | null>(null);
+};

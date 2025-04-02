@@ -1,14 +1,14 @@
-import { createFolder } from '@/actions/workspace'
-import { useMutationData } from './useMutationData'
+import { createFolder } from "@/actions/workspace";
+import { useMutationData } from "./useMutationData";
 
 export const useCreateFolders = (workspaceId: string) => {
   const { mutate } = useMutationData(
-    ['create-folder'],
+    ["create-folder"],
     () => createFolder(workspaceId),
-    'workspace-folders'
-  )
+    "workspace-folders"
+  );
 
   const onCreateNewFolder = () =>
-    mutate({ name: 'Untitled', id: 'optimitsitc--id' })
-  return { onCreateNewFolder }
-}
+    mutate({ name: "Untitled", id: "optimitsitc--id" });
+  return { onCreateNewFolder };
+};

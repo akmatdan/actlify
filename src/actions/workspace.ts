@@ -308,7 +308,7 @@ export const getPreviewVideo = async (videoId: string) => {
         description: true,
         processing: true,
         views: true,
-        summery: true,
+        summary: true,
         User: {
           select: {
             firstname: true,
@@ -435,13 +435,15 @@ export const getWixContent = async () => {
       }),
     });
 
-    const videos = await myWixClient.items
-      .queryDataItems({
-        dataCollectionId: "opal-videos",
-      })
-      .find();
+    const videos = await myWixClient.items.query("actlify-videos").find();
 
-    const videoIds = videos.items.map((v) => v.data?.title);
+    const videoIds = videos.items
+      .map((v) => v.title)
+      .filter((id): id is string => typeof id === "string");
+
+    if (!videoIds.length) {
+      return { status: 404, data: [] };
+    }
 
     const video = await client.video.findMany({
       where: {
