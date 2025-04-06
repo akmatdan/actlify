@@ -37,9 +37,9 @@ export async function POST(
           create: {
             source: body.filename,
             userId: id,
-            title: "Processing Video...",
+            title: "Untitled Video",
             description:
-              "AI is analyzing your video to generate title and description...",
+              "No summary provided, please edit or upgrade to PRO to get a summary and title",
             processing: true,
           },
         },

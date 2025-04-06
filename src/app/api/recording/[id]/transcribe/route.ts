@@ -21,7 +21,7 @@ export async function POST(
       data: {
         title: content.title,
         description: content.summary,
-        summary: body.transcription, // Changed from body.transcript to body.transcription to match server data
+        transcript: body.transcription, // Store in dedicated transcript field
       },
     });
 

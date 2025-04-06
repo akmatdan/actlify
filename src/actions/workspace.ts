@@ -309,6 +309,7 @@ export const getPreviewVideo = async (videoId: string) => {
         processing: true,
         views: true,
         summary: true,
+        transcript: true,
         User: {
           select: {
             firstname: true,

@@ -58,7 +58,6 @@ export type VideosProps = {
 };
 
 export type VideoProps = {
-  status: number;
   data: {
     User: {
       firstname: string | null;
@@ -75,9 +74,11 @@ export type VideoProps = {
     source: string;
     views: number;
     createdAt: Date;
-    processing: boolean;
-    summary: string;
+    id: string;
+    transcript: string | null;
+    status: "processing" | "complete" | null;
   };
+  status: number;
   author: boolean;
 };
 
