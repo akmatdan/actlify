@@ -128,7 +128,6 @@ const VideoPreview = ({ videoId }: Props) => {
         author={`${video.User?.firstname || "Anonymous"} ${
           video.User?.lastname || ""
         }`}
-        workspaceId={video.User?.workspaceId || ""}
       />
     </div>
   );
