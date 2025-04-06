@@ -435,52 +435,60 @@ export const getWixContent = async () => {
       }),
     });
 
-    const videos = await myWixClient.items.query("actlify-videos").find();
+    try {
+      const videos = await myWixClient.items.query("actlify-videos").find();
 
-    const videoIds = videos.items
-      .map((v) => v.title)
-      .filter((id): id is string => typeof id === "string");
+      const videoIds = videos.items
+        .map((v) => v.title)
+        .filter((id): id is string => typeof id === "string");
 
-    if (!videoIds.length) {
-      return { status: 404, data: [] };
-    }
+      if (!videoIds.length) {
+        return { status: 200, data: [] };
+      }
 
-    const video = await client.video.findMany({
-      where: {
-        id: {
-          in: videoIds,
-        },
-      },
-      select: {
-        id: true,
-        createdAt: true,
-        title: true,
-        source: true,
-        processing: true,
-        workSpaceId: true,
-        User: {
-          select: {
-            firstname: true,
-            lastname: true,
-            image: true,
+      const video = await client.video.findMany({
+        where: {
+          id: {
+            in: videoIds,
           },
         },
-        Folder: {
-          select: {
-            id: true,
-            name: true,
+        select: {
+          id: true,
+          createdAt: true,
+          title: true,
+          source: true,
+          processing: true,
+          workSpaceId: true,
+          User: {
+            select: {
+              firstname: true,
+              lastname: true,
+              image: true,
+            },
+          },
+          Folder: {
+            select: {
+              id: true,
+              name: true,
+            },
           },
         },
-      },
-    });
+      });
 
-    if (video && video.length > 0) {
-      return { status: 200, data: video };
+      if (video && video.length > 0) {
+        return { status: 200, data: video };
+      }
+      return { status: 200, data: [] };
+    } catch (error: any) {
+      // If we get a permission error, just return an empty array
+      if (error.details?.applicationError?.code === "WDE0027") {
+        return { status: 200, data: [] };
+      }
+      throw error;
     }
-    return { status: 404 };
   } catch (error) {
     console.log(error);
-    return { status: 400 };
+    return { status: 200, data: [] };
   }
 };
 
