@@ -75,6 +75,7 @@ export type VideoProps = {
     views: number;
     createdAt: Date;
     id: string;
+    processing: boolean;
     transcript: string | null;
     status: "processing" | "complete" | null;
   };

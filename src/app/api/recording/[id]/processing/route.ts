@@ -5,98 +5,97 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const clerkId = params.id;
+  let filename: string | undefined;
+  let workspaceId: string | undefined;
+
   try {
     const body = await req.json();
-    const { id } = params;
+    filename = body.filename;
+    workspaceId = body.workspaceId;
 
-    const personalworkspaceId = await client.user.findUnique({
-      where: {
-        id,
-      },
-      select: {
-        workspace: {
-          where: {
-            type: "PERSONAL",
-          },
-          select: {
-            id: true,
-          },
-          orderBy: {
-            createdAt: "asc",
-          },
-        },
-      },
-    });
-
-    const startProcessingVideo = await client.workSpace.update({
-      where: {
-        id: personalworkspaceId?.workspace[0].id,
-      },
-      data: {
-        videos: {
-          create: {
-            source: body.filename,
-            userId: id,
-            title: "Untitled Video",
-            description:
-              "No summary provided, please edit or upgrade to PRO to get a summary and title",
-            processing: true,
-          },
-        },
-      },
-      select: {
-        videos: {
-          where: {
-            source: body.filename,
-            userId: id,
-          },
-          select: {
-            id: true,
-            title: true,
-            description: true,
-            source: true,
-            processing: true,
-            createdAt: true,
-            User: {
-              select: {
-                firstname: true,
-                lastname: true,
-                image: true,
-                subscription: {
-                  select: {
-                    plan: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-        User: {
-          select: {
-            subscription: {
-              select: {
-                plan: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (startProcessingVideo) {
-      const video = startProcessingVideo.videos[0];
-      return NextResponse.json({
-        status: 200,
-        plan: startProcessingVideo.User?.subscription?.plan,
-        video: video,
-      });
+    if (!filename) {
+      return NextResponse.json(
+        { status: 400, error: "Filename is missing in the request body." },
+        { status: 400 }
+      );
     }
-    return NextResponse.json({ status: 400 });
-  } catch (error) {
-    console.log("🔴 Error in processing video", error);
-    return NextResponse.json({
-      status: 500,
-      error: "Failed to start processing video",
+
+    if (!workspaceId) {
+      return NextResponse.json(
+        { status: 400, error: "Workspace ID is missing in the request body." },
+        { status: 400 }
+      );
+    }
+
+    console.log(
+      `[API /processing] Clerk ID: ${clerkId}, Filename: ${filename}, Workspace: ${workspaceId} - Finding user...`
+    );
+
+    const user = await client.user.findUnique({
+      where: {
+        clerkid: clerkId,
+      },
+      select: {
+        id: true,
+        subscription: {
+          select: { plan: true },
+        },
+      },
     });
+
+    if (!user) {
+      console.error(
+        `[API /processing] User not found with Clerk ID: ${clerkId}`
+      );
+      return NextResponse.json(
+        { status: 404, error: "User not found." },
+        { status: 404 }
+      );
+    }
+
+    const dbUserId = user.id;
+
+    console.log(
+      `[API /processing] Clerk ID: ${clerkId}, Filename: ${filename} - Found DB User ID: ${dbUserId}. Creating video record in Workspace: ${workspaceId}...`
+    );
+
+    const newVideo = await client.video.create({
+      data: {
+        source: filename,
+        title: "Untitled Video",
+        description: "Processing video...",
+        processing: true,
+        userId: dbUserId,
+        workSpaceId: workspaceId,
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        source: true,
+        processing: true,
+        createdAt: true,
+      },
+    });
+
+    console.log(
+      `[API /processing] Clerk ID: ${clerkId}, Filename: ${filename}, Workspace: ${workspaceId} - Video record created with ID: ${newVideo.id}`
+    );
+
+    return NextResponse.json({
+      status: 200,
+      plan: user.subscription?.plan ?? "FREE",
+      video: newVideo,
+    });
+  } catch (error) {
+    console.error(
+      `🔴 Error in processing video API (Clerk ID: ${clerkId}, File: ${filename}, Workspace: ${workspaceId}):`,
+      error
+    );
+    return NextResponse.json(
+      { status: 500, error: "Failed to start processing video" },
+      { status: 500 }
+    );
   }
 }

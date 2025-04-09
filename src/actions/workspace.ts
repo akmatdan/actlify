@@ -302,26 +302,33 @@ export const getPreviewVideo = async (videoId: string) => {
         id: videoId,
       },
       select: {
+        id: true,
         title: true,
-        createdAt: true,
         source: true,
         description: true,
+        createdAt: true,
         processing: true,
-        views: true,
-        summary: true,
         transcript: true,
+        views: true,
         User: {
           select: {
+            id: true,
             firstname: true,
             lastname: true,
             image: true,
             clerkid: true,
-            trial: true,
             subscription: {
               select: {
                 plan: true,
               },
             },
+            trial: true,
+          },
+        },
+        Folder: {
+          select: {
+            id: true,
+            name: true,
           },
         },
       },
