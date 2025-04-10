@@ -5,7 +5,7 @@ import CommentCard from "../comment-card";
 import { useQueryData } from "@/hooks/useQueryData";
 import { getVideoComments } from "@/actions/user";
 import { VideoCommentProps } from "@/types/index.type";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Loader2 } from "lucide-react";
 
 type Props = {
   author: string;
@@ -13,12 +13,22 @@ type Props = {
 };
 
 const Activities = ({ author, videoId }: Props) => {
-  const { data } = useQueryData(["video-comments"], () =>
+  const { data, isLoading } = useQueryData(["video-comments", videoId], () =>
     getVideoComments(videoId)
   );
 
-  const { data: comments } = data as VideoCommentProps;
-  const commentCount = comments?.length || 0;
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-8">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <p className="ml-2 text-muted-foreground">Loading comments...</p>
+      </div>
+    );
+  }
+
+  const safeData = (data || { data: [] }) as VideoCommentProps;
+  const comments: VideoCommentProps["data"] = safeData.data || [];
+  const commentCount = comments.length;
 
   return (
     <div className="flex flex-col gap-y-6">
@@ -39,7 +49,7 @@ const Activities = ({ author, videoId }: Props) => {
         </div>
 
         <div className="flex flex-col gap-y-6 mt-2">
-          {comments?.map((comment) => (
+          {comments.map((comment) => (
             <CommentCard
               comment={comment.comment}
               key={comment.id}
@@ -54,7 +64,7 @@ const Activities = ({ author, videoId }: Props) => {
               createdAt={comment.createdAt}
             />
           ))}
-          {(!comments || comments.length === 0) && (
+          {commentCount === 0 && (
             <div className="flex flex-col items-center justify-center gap-y-3 py-8">
               <MessageCircle className="w-12 h-12 text-[#707070]" />
               <p className="text-[#707070] text-sm">

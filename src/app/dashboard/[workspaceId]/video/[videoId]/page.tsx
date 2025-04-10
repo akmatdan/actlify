@@ -1,12 +1,9 @@
 import { getUserProfile, getVideoComments } from "@/actions/user";
 import { getPreviewVideo } from "@/actions/workspace";
 import VideoPreview from "@/components/global/videos/preview";
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import React from "react";
+import getQueryClient from "@/lib/get-query-client";
 
 type Props = {
   params: {
@@ -15,25 +12,25 @@ type Props = {
 };
 
 const VideoPage = async ({ params: { videoId } }: Props) => {
-  const query = new QueryClient();
+  const queryClient = getQueryClient();
 
-  await query.prefetchQuery({
-    queryKey: ["preview-video"],
+  await queryClient.prefetchQuery({
+    queryKey: ["preview-video", videoId],
     queryFn: () => getPreviewVideo(videoId),
   });
 
-  await query.prefetchQuery({
+  await queryClient.prefetchQuery({
     queryKey: ["user-profile"],
     queryFn: getUserProfile,
   });
 
-  await query.prefetchQuery({
-    queryKey: ["video-comments"],
+  await queryClient.prefetchQuery({
+    queryKey: ["video-comments", videoId],
     queryFn: () => getVideoComments(videoId),
   });
 
   return (
-    <HydrationBoundary state={dehydrate(query)}>
+    <HydrationBoundary state={dehydrate(queryClient)}>
       <VideoPreview videoId={videoId} />
     </HydrationBoundary>
   );

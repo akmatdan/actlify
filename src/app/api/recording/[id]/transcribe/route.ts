@@ -38,6 +38,9 @@ export async function POST(
     // Parse the content string as JSON since it comes as a stringified JSON from GPT
     const content = JSON.parse(body.content);
 
+    // Extract suggested tasks if they exist
+    const aiSuggestedTasks = body.suggestedTasks || []; // Ensure it's an array
+
     // --- Add logging before update ---
     console.log("[API /transcribe] Attempting to update video:", {
       videoId: body.videoId,
@@ -46,8 +49,7 @@ export async function POST(
       description: content.summary,
       transcriptExists: !!body.transcript,
       transcriptLength: body.transcript?.length ?? 0,
-      // Avoid logging the full transcript unless necessary for debugging
-      // transcriptSample: body.transcript?.substring(0, 50) + '...'
+      suggestedTasksCount: aiSuggestedTasks.length, // Log just the count instead of the whole array
     });
     // --- End logging ---
 
@@ -61,11 +63,109 @@ export async function POST(
         title: content.title,
         description: content.summary,
         transcript: body.transcript,
+        // processing: false,
       },
     });
 
+    // Create SuggestedTask entries directly after video update
+    if (transcribed && aiSuggestedTasks.length > 0) {
+      try {
+        // Create SuggestedTask entries for each AI task
+        await client.suggestedTask.createMany({
+          data: aiSuggestedTasks.map((text: string) => ({
+            videoId: body.videoId,
+            text,
+            confidence: 0.9, // Default high confidence for OpenAI suggestions
+            startTime: 0, // No timestamp for these
+            endTime: 0,
+            speaker: null,
+          })),
+          skipDuplicates: true,
+        });
+        console.log(
+          `[API /transcribe] Created ${aiSuggestedTasks.length} AI suggested tasks`
+        );
+      } catch (taskError) {
+        console.error(
+          `[API /transcribe] Error creating AI suggested tasks:`,
+          taskError
+        );
+        // Continue execution even if this part fails
+      }
+    }
+
+    // --- Create AssemblyAI Action Item Tasks ---
+    if (
+      transcribed &&
+      body.actionItems &&
+      Array.isArray(body.actionItems) &&
+      body.actionItems.length > 0
+    ) {
+      console.log(
+        `[API /transcribe] Received ${body.actionItems.length} action items. Data:`,
+        JSON.stringify(body.actionItems, null, 2)
+      );
+
+      // Analyze the action items structure
+      console.log(
+        `[API /transcribe] First action item sample:`,
+        body.actionItems[0]
+          ? JSON.stringify(body.actionItems[0], null, 2)
+          : "No items"
+      );
+
+      try {
+        const tasksToCreate = body.actionItems.map((item: any) => {
+          // Log individual items with timestamps
+          console.log(
+            `Action item "${item.text}" start time: ${item.start}, end time: ${item.end}`
+          );
+
+          return {
+            videoId: body.videoId,
+            text: item.text,
+            confidence: item.confidence || 0.9,
+            startTime: typeof item.start === "number" ? item.start : 0,
+            endTime: typeof item.end === "number" ? item.end : 0,
+            speaker: item.speaker || null,
+          };
+        });
+
+        console.log(
+          "[API /transcribe] Mapped tasks for creation:",
+          JSON.stringify(tasksToCreate, null, 2)
+        );
+
+        // Check if there are any tasks to create before calling createMany
+        if (tasksToCreate.length > 0) {
+          const creationResult = await client.suggestedTask.createMany({
+            data: tasksToCreate,
+            skipDuplicates: true,
+          });
+          console.log(
+            `[API /transcribe] SuggestedTask createMany result:`,
+            creationResult
+          );
+        } else {
+          console.log(
+            "[API /transcribe] No AssemblyAI action items mapped to tasks."
+          );
+        }
+      } catch (taskError) {
+        console.error(
+          `🔴 [API /transcribe] Error in suggestedTask.createMany for video ${body.videoId}:`,
+          taskError
+        );
+      }
+    } else if (transcribed) {
+      console.log(
+        `[API /transcribe] No action items found or received for video ${body.videoId}.`
+      );
+    }
+    // --- End Create AssemblyAI Action Item Tasks ---
+
     if (transcribed) {
-      console.log("🟢 Transcribed successfully");
+      console.log("🟢 Transcribed successfully (including task processing)");
 
       // Only attempt to update knowledge base if the API URL is configured
       if (process.env.VOICEFLOW_KNOWLEDGE_BASE_API) {

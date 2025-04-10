@@ -73,45 +73,6 @@ export const useVideoAnalytics = (videoId: string, userId: string) => {
     }
   };
 
-  const regenerateTranscription = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      console.log("Regenerating transcription for:", videoId);
-      const result = await generateTranscription(videoId, userId);
-      console.log("Transcription result:", result);
-
-      if (!result) {
-        throw new Error("Failed to generate transcription");
-      }
-
-      if (result.error) {
-        throw new Error(result.error);
-      }
-
-      // Update all analytics data with the new result
-      const newData = {
-        ...analyticsData,
-        transcription: result.transcription || null,
-        title: result.title || analyticsData.title,
-        description: result.description || analyticsData.description,
-        processing: false,
-      };
-
-      console.log("Updating analytics data:", newData);
-      setAnalyticsData(newData);
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error
-          ? err.message
-          : "Failed to regenerate transcription";
-      console.error("Error regenerating transcription:", errorMessage);
-      setError(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
     let pollingInterval: NodeJS.Timeout;
     let isPolling = false;
@@ -139,7 +100,7 @@ export const useVideoAnalytics = (videoId: string, userId: string) => {
               clearInterval(pollingInterval);
               isPolling = false;
             }
-          }, 5000);
+          }, 5001);
         } else {
           isPolling = false;
         }
@@ -163,6 +124,5 @@ export const useVideoAnalytics = (videoId: string, userId: string) => {
     analyticsData,
     isLoading,
     error,
-    regenerateTranscription,
   };
 };

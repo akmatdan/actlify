@@ -4,22 +4,14 @@ import { useQueryData } from "@/hooks/useQueryData";
 import { VideoProps } from "@/types/index.type";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import CopyLink from "../copy-link";
-import RichLink from "../rich-link";
-import { truncateString } from "@/lib/utils";
-import { Download, AlertTriangle, CheckCircle } from "lucide-react";
-import TabMenu from "../../tabs";
+import { Download, AlertTriangle, Loader2 } from "lucide-react";
 import AiTools from "../../ai-tools";
-import VideoTranscript from "../../video-transcript";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import Activities from "../../activities";
 import EditVideo from "../edit";
-import PaymentButton from "../../payment-button";
-import { StarsIcon, FileTextIcon, Pencil, Bot } from "lucide-react";
 import { useSocket } from "@/lib/socket";
 import Loader from "../../loader";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
 
 type Props = {
   videoId: string;
@@ -36,6 +28,14 @@ const VideoPreview = ({ videoId }: Props) => {
   );
 
   const { data: video, status, author } = (data || {}) as VideoProps;
+
+  useEffect(() => {
+    const notifyFirstView = async () => await sendEmailForFirstView(videoId);
+    if (video && video.views === 0) {
+      console.log("[VideoPreview] Triggering notifyFirstView");
+      notifyFirstView();
+    }
+  }, [video, videoId]);
 
   const liveState = videoStates[videoId];
 
@@ -75,8 +75,6 @@ const VideoPreview = ({ videoId }: Props) => {
     }
   };
 
-  const notifyFirstView = async () => await sendEmailForFirstView(videoId);
-
   // Show main loading indicator if query is loading and no video data yet
   if (isQueryLoading && !video) {
     return (
@@ -101,12 +99,6 @@ const VideoPreview = ({ videoId }: Props) => {
           (24 * 60 * 60 * 1000)
       )
     : 0;
-
-  useEffect(() => {
-    if (video && video.views === 0) {
-      notifyFirstView();
-    }
-  }, [video]);
 
   return (
     <div className="flex flex-col gap-y-6">
@@ -163,76 +155,69 @@ const VideoPreview = ({ videoId }: Props) => {
         </div>
       )}
 
-      <video
-        preload="metadata"
-        className="w-full aspect-video opacity-50 rounded-xl"
-        controls
-      >
-        <source
-          src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${video.source}#1`}
-        />
-      </video>
-      <div className="flex justify-between items-center">
-        <div className="text-[#9D9D9D] text-sm">
-          {video.views === 0 ? "No views" : `${video.views} views`}
+      {/* Create a two-column layout for video and analytics */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Left column: Video and controls */}
+        <div className="flex-1 flex flex-col gap-4 min-w-0">
+          <video
+            preload="metadata"
+            className="w-full aspect-video rounded-xl bg-black"
+            controls
+          >
+            <source
+              src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${video.source}#1`}
+            />
+          </video>
+          <div className="flex justify-between items-center flex-wrap gap-4">
+            <div className="text-[#9D9D9D] text-sm">
+              {video.views === 0 ? "No views" : `${video.views} views`}
+            </div>
+            <div className="flex items-center gap-x-3 flex-wrap">
+              <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] px-4 py-2 text-sm text-[#9D9D9D]">
+                Copy Link
+              </button>
+              <button className="rounded-full bg-white hover:bg-gray-100 px-4 py-2 text-sm text-black">
+                Get Embedded Code
+              </button>
+              <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] p-2">
+                <Download className="w-5 h-5 text-[#9D9D9D]" />
+              </button>
+            </div>
+          </div>
+
+          {video.transcript && video.description && (
+            <div className="mt-6">
+              <h3 className="text-xl font-semibold mb-3">Video Summary</h3>
+              <div className="p-4 bg-[#141414] rounded-lg">
+                {isBusy ? (
+                  <div className="flex items-center justify-center p-4">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary mr-2" />
+                    <span>Generating insights...</span>
+                  </div>
+                ) : (
+                  <div className="prose prose-invert max-w-none">
+                    <ReactMarkdown>{video.description}</ReactMarkdown>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-        <div className="flex items-center gap-x-3">
-          <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] px-4 py-2 text-sm text-[#9D9D9D]">
-            Copy Link
-          </button>
-          <button className="rounded-full bg-white hover:bg-gray-100 px-4 py-2 text-sm text-black">
-            Get Embedded Code
-          </button>
-          <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] p-2">
-            <Download className="w-5 h-5 text-[#9D9D9D]" />
-          </button>
+
+        {/* Right column: Analytics */}
+        <div className="lg:w-[450px] xl:w-[550px] min-w-0">
+          {!isBusy && !hasFailed && (
+            <AiTools
+              videoId={videoId}
+              plan={video.User?.subscription?.plan || "FREE"}
+              trial={video.User?.trial || false}
+              author={`${video.User?.firstname || "Anonymous"} ${
+                video.User?.lastname || ""
+              }`.trim()}
+            />
+          )}
         </div>
       </div>
-
-      {/* Restore original Description Section - Remove TabsContent wrapper */}
-      {video.description || (isBusy && !hasFailed) ? (
-        <div className="flex flex-col gap-y-4 mt-4">
-          <div className="flex items-center justify-between">
-            <p className="text-[#BDBDBD] text-xl font-semibold">Description</p>
-            {author && (
-              <EditVideo
-                videoId={videoId}
-                title={video.title as string}
-                description={video.description as string}
-              />
-            )}
-          </div>
-          <p className="text-[#9D9D9D] text-base">
-            {isBusy && !video?.description && !hasFailed
-              ? "Description generating..."
-              : hasFailed
-              ? `Processing failed. ${errorMessage || ""}`
-              : video.description || "No description available."}
-          </p>
-        </div>
-      ) : (
-        !isBusy &&
-        !hasFailed && (
-          <p className="text-center text-muted-foreground mt-4">
-            No description available.
-          </p>
-        )
-      )}
-
-      {/* AI Tools Section - Remove TabsContent wrapper */}
-      {!isBusy && !hasFailed && (
-        <div className="mt-6">
-          {/* You might want a heading here too, e.g., <h3 className="...">AI Tools</h3> */}
-          <AiTools
-            plan={video.User?.subscription?.plan || "FREE"}
-            trial={video.User?.trial || false}
-            videoId={videoId}
-            author={`${video.User?.firstname || "Anonymous"} ${
-              video.User?.lastname || ""
-            }`.trim()}
-          />
-        </div>
-      )}
     </div>
   );
 };

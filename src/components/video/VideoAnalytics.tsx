@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useVideoAnalytics } from "@/hooks/useVideoAnalytics";
-import { Button } from "@/components/ui/button";
+// import { Button } from "@/components/ui/button"; // Remove Button import if not used elsewhere
 import { Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -13,7 +13,11 @@ export const VideoAnalytics: React.FC<VideoAnalyticsProps> = ({
   videoId,
   userId,
 }) => {
-  const { analyticsData, isLoading, error, regenerateTranscription } =
+  const {
+    analyticsData,
+    isLoading,
+    error /*, regenerateTranscription */,
+  } = // Comment out or remove regenerateTranscription
     useVideoAnalytics(videoId, userId);
 
   useEffect(() => {
@@ -85,21 +89,15 @@ export const VideoAnalytics: React.FC<VideoAnalyticsProps> = ({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold">Advanced Transcript</h3>
-          <Button
+          {/* Remove the Button entirely */}
+          {/* <Button
             variant="outline"
             size="sm"
             onClick={regenerateTranscription}
             disabled={isLoading}
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Regenerating...
-              </>
-            ) : (
-              "Regenerate"
-            )}
-          </Button>
+            { ... button content ... }
+          </Button> */}
         </div>
         {isLoading ? (
           <div className="flex items-center space-x-2">

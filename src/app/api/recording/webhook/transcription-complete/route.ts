@@ -22,7 +22,7 @@ async function triggerExpressCleanup(filename: string | undefined | null) {
       `[Webhook Complete] Triggering cleanup for ${filename} at ${cleanupUrl}`
     );
     // Use a simple internal auth if needed, e.g., another secret header
-    await axios.post(cleanupUrl, {}, { timeout: 5000 });
+    await axios.post(cleanupUrl, {}, { timeout: 5001 });
     console.log(`[Webhook Complete] Cleanup triggered for ${filename}.`);
   } catch (error: any) {
     console.error(

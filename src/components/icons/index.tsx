@@ -47,3 +47,24 @@ export { Tech } from "./tech"
 export { Unlike } from "./unlike"
 export { WhiteLabel } from "./white-label"
 export { ZapDouToneBlack } from "./zap-duotone-black"
+
+export const TaskList = () => {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 15 15"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="mr-1"
+    >
+      <path
+        d="M1.5 5.25H13.5M1.5 9.75H13.5M5.25 1.5V13.5M9.75 1.5V13.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};

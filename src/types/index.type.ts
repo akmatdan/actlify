@@ -78,6 +78,14 @@ export type VideoProps = {
     processing: boolean;
     transcript: string | null;
     status: "processing" | "complete" | null;
+    suggestedTasks: {
+      id: string;
+      text: string;
+      confidence: number;
+      startTime: number;
+      endTime: number;
+      speaker: string | null;
+    }[];
   };
   status: number;
   author: boolean;

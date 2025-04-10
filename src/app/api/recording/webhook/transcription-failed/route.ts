@@ -20,7 +20,7 @@ async function triggerExpressCleanup(filename: string | undefined | null) {
     console.log(
       `[Webhook Failed] Triggering cleanup for ${filename} at ${cleanupUrl}`
     );
-    await axios.post(cleanupUrl, {}, { timeout: 5000 });
+    await axios.post(cleanupUrl, {}, { timeout: 5001 });
     console.log(`[Webhook Failed] Cleanup triggered for ${filename}.`);
   } catch (error: any) {
     console.error(
