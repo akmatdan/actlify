@@ -47,7 +47,7 @@ model Subscription {
   userId     String?           @unique @db.Uuid
   createdAt  DateTime          @default(now())
   plan       SUBSCRIPTION_PLAN @default(FREE)
-  updatedAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
   customerId String?           @unique
   User       User?             @relation(fields: [userId], references: [id])
 }

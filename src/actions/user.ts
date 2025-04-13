@@ -68,7 +68,11 @@ export const onAuthenticateUser = async () => {
           create: {},
         },
         subscription: {
-          create: {},
+          create: {
+            plan: "FREE",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
         workspace: {
           create: {
