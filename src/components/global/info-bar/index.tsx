@@ -1,3 +1,5 @@
+"use client";
+
 import VideoRecorderIcon from "@/components/icons/video-recorder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -134,7 +136,7 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
   };
 
   return (
-    <header className="pl-20 md:pl-[265px] fixed p-4 w-full flex items-center justify-between gap-4 bg-background z-10 border-b">
+    <header className="w-full flex items-center justify-between gap-4 bg-background z-10 border-b p-4">
       <div className="flex gap-4 justify-center items-center border rounded-full px-4 w-full max-w-lg">
         <Search size={20} className="text-muted-foreground" />
         <Input

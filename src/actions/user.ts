@@ -39,9 +39,13 @@ export const onAuthenticateUser = async () => {
       return { status: 403 };
     }
 
-    const userExist = await client.user.findUnique({
+    // First check if user exists by either clerkid or email
+    const userExist = await client.user.findFirst({
       where: {
-        clerkid: user.id,
+        OR: [
+          { clerkid: user.id },
+          { email: user.emailAddresses[0].emailAddress },
+        ],
       },
       include: {
         workspace: {
@@ -53,12 +57,41 @@ export const onAuthenticateUser = async () => {
         },
       },
     });
+
     if (userExist) {
+      // If user exists but doesn't have clerkid (was created by email first),
+      // update their record with the clerkid
+      if (!userExist.clerkid) {
+        const updatedUser = await client.user.update({
+          where: { id: userExist.id },
+          data: { clerkid: user.id },
+          include: {
+            workspace: {
+              where: {
+                User: {
+                  clerkid: user.id,
+                },
+              },
+            },
+          },
+        });
+        return { status: 200, user: updatedUser };
+      }
       return { status: 200, user: userExist };
     }
 
-    const newUser = await client.user.create({
-      data: {
+    // If no user exists at all, create a new one
+    const newUser = await client.user.upsert({
+      where: {
+        email: user.emailAddresses[0].emailAddress,
+      },
+      update: {
+        firstname: user.firstName,
+        lastname: user.lastName,
+        image: user.imageUrl,
+        clerkid: user.id,
+      },
+      create: {
         clerkid: user.id,
         email: user.emailAddresses[0].emailAddress,
         firstname: user.firstName,
@@ -76,8 +109,14 @@ export const onAuthenticateUser = async () => {
         },
         workspace: {
           create: {
-            name: `${user.firstName}'s Workspace`,
+            name: `${user.firstName || "Personal"}'s Workspace`,
             type: "PERSONAL",
+            projects: {
+              create: {
+                name: `${user.firstName || "Personal"} Project`,
+                description: "Your default personal project.",
+              },
+            },
           },
         },
       },
@@ -96,12 +135,18 @@ export const onAuthenticateUser = async () => {
         },
       },
     });
+
     if (newUser) {
       return { status: 201, user: newUser };
     }
     return { status: 400 };
   } catch (error) {
     console.log("🔴 ERROR", error);
+    // Add more detailed error logging
+    if (error instanceof Error) {
+      console.log("Error message:", error.message);
+      console.log("Error stack:", error.stack);
+    }
     return { status: 500 };
   }
 };

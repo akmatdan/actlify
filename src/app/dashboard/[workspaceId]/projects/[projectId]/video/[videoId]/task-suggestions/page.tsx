@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast, Toaster } from "sonner";
-import TaskSuggestions from "@/components/global/task-suggestions";
 
 interface AssemblyAiTask {
   id: string;
@@ -150,10 +149,7 @@ export default function TaskSuggestionsPage({
               </Button>
             </div>
           ) : (
-            <TaskSuggestions
-              assemblyAiTasks={assemblyAiTasks}
-              videoId={params.videoId}
-            />
+            ""
           )}
         </div>
       </div>

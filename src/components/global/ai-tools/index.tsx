@@ -18,11 +18,11 @@ import { useQueryData } from "@/hooks/useQueryData";
 import { getPreviewVideo } from "@/actions/workspace";
 import { io } from "socket.io-client";
 import VideoTranscript from "../video-transcript";
-import TaskSuggestions from "../task-suggestions";
 import VideoMetrics from "@/components/global/video-metrics";
 import EditVideo from "../videos/edit";
 import ReactMarkdown from "react-markdown";
 import { FileQuestion } from "lucide-react";
+import { VideoResponse, SuggestedTask } from "@/types/index.type";
 
 const socket = io(
   process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5001"
@@ -34,41 +34,6 @@ type Props = {
   videoId: string;
   author?: string;
 };
-
-interface SuggestedTask {
-  id: string;
-  text: string;
-  confidence: number;
-  startTime: number;
-  endTime: number;
-  speaker: string | null;
-}
-
-interface VideoData {
-  id: string;
-  title: string | null;
-  description: string | null;
-  transcript: string | null;
-  processing: boolean;
-  source: string;
-  aiSuggestedTasks?: string[];
-  User: {
-    firstname: string | null;
-    lastname: string | null;
-    clerkid?: string;
-    subscription?: {
-      plan: "PRO" | "FREE";
-    };
-    trial?: boolean;
-  } | null;
-  suggestedTasks?: SuggestedTask[];
-}
-
-interface VideoResponse {
-  status: number;
-  data: VideoData;
-  author?: boolean;
-}
 
 const AiTools = ({ plan, trial, videoId, author = "Anonymous" }: Props) => {
   const [activeTab, setActiveTab] = useState("Insights");
@@ -102,7 +67,7 @@ const AiTools = ({ plan, trial, videoId, author = "Anonymous" }: Props) => {
   }, [videoData, isLoading, suggestedTasks]);
 
   useEffect(() => {
-    socket.on("video-updated", (data) => {
+    socket.on("video-updated", (data: { videoId: string }) => {
       console.log("Video updated:", data);
       if (data.videoId === videoId) {
         refetch();
@@ -110,12 +75,15 @@ const AiTools = ({ plan, trial, videoId, author = "Anonymous" }: Props) => {
       }
     });
 
-    socket.on("transcription-error", (data) => {
-      if (data.videoId === videoId) {
-        toast.error(data.message || "Failed to generate transcript");
-        setIsRegenerating(false);
+    socket.on(
+      "transcription-error",
+      (data: { videoId: string; message?: string }) => {
+        if (data.videoId === videoId) {
+          toast.error(data.message || "Failed to generate transcript");
+          setIsRegenerating(false);
+        }
       }
-    });
+    );
 
     return () => {
       socket.off("video-updated");
@@ -281,20 +249,27 @@ const AiTools = ({ plan, trial, videoId, author = "Anonymous" }: Props) => {
             </div>
           )}
 
-          {activeTab === "Transcript" && transcript && (
-            <VideoTranscript transcript={transcript} videoId={videoId} />
+          {activeTab === "Transcript" && transcript && videoData?.projectId && (
+            <VideoTranscript
+              transcript={transcript}
+              videoId={videoId}
+              projectId={videoData.projectId}
+              workspaceId={
+                videoData.Folder?.WorkSpace?.id || "unknown-workspace"
+              }
+            />
           )}
+
+          {activeTab === "Transcript" &&
+            transcript &&
+            !videoData?.projectId && (
+              <div className="text-center text-muted-foreground p-4">
+                Error: Project information missing for transcript.
+              </div>
+            )}
 
           {activeTab === "Activity" && (
             <Activities videoId={videoId} author={author} />
-          )}
-
-          {activeTab === "Tasks" && (
-            <TaskSuggestions
-              assemblyAiTasks={suggestedTasks}
-              aiTasks={aiTasks}
-              videoId={videoId}
-            />
           )}
         </div>
       </div>

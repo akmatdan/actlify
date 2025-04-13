@@ -71,17 +71,32 @@ export const getWorkspaceFolders = async (workSpaceId: string) => {
 export const getAllUserVideos = async (workSpaceId: string) => {
   try {
     const user = await currentUser();
-    if (!user) return { status: 404 };
+    if (!user) return { status: 404, data: [] };
+
+    // Fetch projects within the workspace first
+    const projectsInWorkspace = await client.project.findMany({
+      where: { workspaceId: workSpaceId },
+      select: { id: true },
+    });
+
+    const projectIds = projectsInWorkspace.map((p) => p.id);
+
+    if (projectIds.length === 0) {
+      return { status: 200, data: [] }; // Return empty if no projects
+    }
+
     const videos = await client.video.findMany({
       where: {
-        OR: [{ workSpaceId }, { folderId: workSpaceId }],
+        projectId: { in: projectIds }, // Fetch videos belonging to projects in this workspace
       },
       select: {
         id: true,
         title: true,
+        description: true,
         createdAt: true,
         source: true,
         processing: true,
+        projectId: true,
         Folder: {
           select: {
             id: true,
@@ -160,7 +175,7 @@ export const createWorkspace = async (name: string) => {
   try {
     const user = await currentUser();
     if (!user) return { status: 404 };
-    const authorized = await client.user.findUnique({
+    const userData = await client.user.findUnique({
       where: {
         clerkid: user.id,
       },
@@ -170,26 +185,55 @@ export const createWorkspace = async (name: string) => {
             plan: true,
           },
         },
+        firstname: true,
       },
     });
 
-    if (authorized?.subscription?.plan === "PRO") {
-      const workspace = await client.user.update({
-        where: {
-          clerkid: user.id,
-        },
-        data: {
-          workspace: {
-            create: {
-              name,
-              type: "PUBLIC",
+    if (userData?.subscription?.plan === "PRO") {
+      const result = await client.$transaction(async (tx) => {
+        const updatedUser = await tx.user.update({
+          where: {
+            clerkid: user.id,
+          },
+          data: {
+            workspace: {
+              create: {
+                name,
+                type: "PUBLIC",
+              },
             },
           },
-        },
-      });
-      if (workspace) {
+          select: {
+            workspace: {
+              orderBy: {
+                createdAt: "desc",
+              },
+              take: 1,
+              select: {
+                id: true,
+              },
+            },
+          },
+        });
+
+        const newWorkspaceId = updatedUser.workspace[0]?.id;
+
+        if (!newWorkspaceId) {
+          throw new Error("Failed to retrieve new workspace ID.");
+        }
+
+        await tx.project.create({
+          data: {
+            name: "Untitled Project",
+            description: "Your default project.",
+            workspaceId: newWorkspaceId,
+          },
+        });
+
         return { status: 201, data: "Workspace Created" };
-      }
+      });
+
+      return result;
     }
     return {
       status: 401,
@@ -273,20 +317,21 @@ export const getFolderInfo = async (folderId: string) => {
 
 export const moveVideoLocation = async (
   videoId: string,
-  workSpaceId: string,
-  folderId: string
+  folderId: string,
+  targetProjectId: string
 ) => {
   try {
-    const location = await client.video.update({
-      where: {
-        id: videoId,
-      },
+    // TODO: Verify user has access to videoId, folderId, and targetProjectId
+
+    const updatedVideo = await client.video.update({
+      where: { id: videoId },
       data: {
-        folderId: folderId || null,
-        workSpaceId,
+        projectId: targetProjectId,
+        folderId: folderId === "root" ? null : folderId,
       },
     });
-    if (location) return { status: 200, data: "folder changed successfully" };
+    if (updatedVideo)
+      return { status: 200, data: "folder changed successfully" };
     return { status: 404, data: "workspace/folder not found" };
   } catch (error) {
     return { status: 500, data: "Oops! something went wrong" };
@@ -316,25 +361,13 @@ export const getPreviewVideo = async (videoId: string) => {
         processing: true,
         transcript: true,
         views: true,
-        User: {
-          select: {
-            id: true,
-            firstname: true,
-            lastname: true,
-            image: true,
-            clerkid: true,
-            subscription: {
-              select: {
-                plan: true,
-              },
-            },
-            trial: true,
-          },
-        },
+        projectId: true,
         Folder: {
           select: {
             id: true,
-            name: true,
+            WorkSpace: {
+              select: { id: true },
+            },
           },
         },
         suggestedTasks: {
@@ -350,6 +383,19 @@ export const getPreviewVideo = async (videoId: string) => {
             startTime: "asc",
           },
         },
+        User: {
+          select: {
+            firstname: true,
+            lastname: true,
+            clerkid: true,
+            subscription: {
+              select: {
+                plan: true,
+              },
+            },
+            trial: true,
+          },
+        },
       },
     });
 
@@ -360,7 +406,6 @@ export const getPreviewVideo = async (videoId: string) => {
       return {
         status: 200,
         data: video,
-        author: user.id === video.User?.clerkid ? true : false,
       };
     }
 
@@ -494,7 +539,7 @@ export const getWixContent = async () => {
           title: true,
           source: true,
           processing: true,
-          workSpaceId: true,
+          projectId: true,
           User: {
             select: {
               firstname: true,

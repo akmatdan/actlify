@@ -25,6 +25,7 @@ type Props = {
   source: string;
   processing: boolean;
   workspaceId: string;
+  projectId: string;
 };
 
 const VideoCard = (props: Props) => {
@@ -87,7 +88,7 @@ const VideoCard = (props: Props) => {
         />
       </div>
       <Link
-        href={`/dashboard/${props.workspaceId}/video/${props.id}`}
+        href={`/dashboard/${props.workspaceId}/projects/${props.projectId}/video/${props.id}`}
         className={cn("flex flex-col justify-between h-full")}
         aria-disabled={isBusy}
         tabIndex={isBusy ? -1 : undefined}

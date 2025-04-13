@@ -1,28 +1,18 @@
 "use client";
 
-import { TabsContent } from "@/components/ui/tabs";
-import React, { useCallback, useMemo, useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { useState, useMemo, useEffect } from "react";
 
 type Props = {
   transcript?: string;
-  userName?: string;
   videoId: string;
+  workspaceId: string;
+  projectId: string;
 };
-
-interface SuggestedTask {
-  id: string;
-  text: string;
-  confidence: number;
-  startTime: number;
-  endTime: number;
-  speaker: string | null;
-}
 
 interface TranscriptEntry {
   timestamp: string;
@@ -32,7 +22,12 @@ interface TranscriptEntry {
   isDecision?: boolean;
 }
 
-const VideoTranscript = ({ transcript, videoId }: Props) => {
+const VideoTranscript = ({
+  transcript,
+  videoId,
+  workspaceId,
+  projectId,
+}: Props) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
 
@@ -82,56 +77,85 @@ const VideoTranscript = ({ transcript, videoId }: Props) => {
     [transcript]
   );
 
+  // State to hold the enhanced entries
+  const [enhancedEntries, setEnhancedEntries] = useState<TranscriptEntry[]>([]);
+
   // Use effect to fetch and tag action items
   useEffect(() => {
-    if (!videoId || !transcript) return;
+    // Ensure all required IDs are present
+    if (!videoId || !workspaceId || !projectId || !transcript) return;
 
     const fetchActionItems = async () => {
       try {
-        const response = await fetch(`/api/videos/${videoId}/action-items`);
-        if (response.ok) {
-          const data = await response.json();
-          const actionItems = data.data?.actionItems || [];
+        // Construct the correct API URL
+        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`;
+        console.log(`[VideoTranscript] Fetching action items from: ${apiUrl}`); // Log the URL
+        const response = await fetch(apiUrl);
 
-          // Make a copy of entries to modify
-          const updatedEntries = [...transcriptEntries];
+        if (!response.ok) {
+          // Log the error response status
+          console.error(
+            `[VideoTranscript] Failed to fetch action items: ${response.status} ${response.statusText}`
+          );
+          // Optionally throw an error or handle it differently
+          // throw new Error(`Failed to fetch action items: ${response.status}`);
+          setEnhancedEntries([...transcriptEntries]); // Fallback to un-enhanced entries on fetch failure
+          return; // Stop processing if fetch failed
+        }
 
-          // Tag entries that match action items content
-          updatedEntries.forEach((entry) => {
-            const [minutes, seconds] = entry.timestamp.split(":").map(Number);
-            const entryTimeMs = (minutes * 60 + seconds) * 1000;
+        const data = await response.json();
+        const actionItems = data.data?.actionItems || [];
+        console.log(
+          `[VideoTranscript] Received ${actionItems.length} action items`
+        );
 
-            // Look for matching action items
-            const matchingItem = actionItems.find((item: any) => {
-              // Match by text content
-              const textMatch =
-                entry.text.includes(item.text) ||
-                (item.text && item.text.includes(entry.text));
+        // Make a copy of entries to modify
+        // Use transcriptEntries as the base for enhancement each time
+        const updatedEntries = transcriptEntries.map((entry) => ({
+          ...entry,
+          isActionItem: false,
+        })); // Reset isActionItem
 
-              // Or match by timestamp if from transcript
-              const timeMatch = item.startTimeMs === entryTimeMs;
+        // Tag entries that match action items content
+        updatedEntries.forEach((entry) => {
+          const [minutes, seconds] = entry.timestamp.split(":").map(Number);
+          const entryTimeMs = (minutes * 60 + seconds) * 1000;
 
-              return textMatch || timeMatch;
-            });
+          const matchingItem = actionItems.find((item: any) => {
+            // Refined matching logic (consider variations in text)
+            const textMatch =
+              item.text &&
+              entry.text &&
+              (entry.text.toLowerCase().includes(item.text.toLowerCase()) ||
+                item.text.toLowerCase().includes(entry.text.toLowerCase()));
 
-            if (matchingItem) {
-              entry.isActionItem = true;
-            }
+            const timeMatch =
+              item.startTimeMs != null && item.startTimeMs === entryTimeMs;
+
+            // Check for near timestamp matches if exact text match fails?
+            // const nearTimeMatch = item.startTimeMs != null && Math.abs(item.startTimeMs - entryTimeMs) < 1000; // within 1 second
+
+            return textMatch || timeMatch; // Prioritize text match? Or time match?
           });
 
-          // Set the updated entries - state will be used in the UI
-          setEnhancedEntries(updatedEntries);
-        }
+          if (matchingItem) {
+            entry.isActionItem = true;
+          }
+        });
+
+        setEnhancedEntries(updatedEntries);
       } catch (error) {
-        console.error("Error fetching action items for transcript:", error);
+        console.error(
+          "[VideoTranscript] Error fetching/processing action items:",
+          error
+        );
+        setEnhancedEntries([...transcriptEntries]); // Fallback on error
       }
     };
 
     fetchActionItems();
-  }, [videoId, transcript, transcriptEntries]);
-
-  // State to hold the enhanced entries
-  const [enhancedEntries, setEnhancedEntries] = useState<TranscriptEntry[]>([]);
+    // Add workspaceId and projectId to dependency array
+  }, [videoId, workspaceId, projectId, transcript, transcriptEntries]);
 
   // Use enhancedEntries if available, fall back to transcriptEntries
   const entriesToUse = useMemo(() => {
@@ -179,65 +203,89 @@ const VideoTranscript = ({ transcript, videoId }: Props) => {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-4 bg-card rounded-lg border">
-      <div className="flex gap-2 items-center sticky top-0 bg-card py-2 z-10">
+    <div className="flex flex-col gap-4 p-4 bg-neutral-900 rounded-lg border border-neutral-800">
+      {/* Toolbar - Adjusted styles to match screenshot */}
+      <div className="flex gap-3 items-center sticky top-0 bg-neutral-900 py-2 z-10 border-b border-neutral-800 -mx-4 px-4 mb-2">
         <div className="relative flex-grow">
           <Search
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"
-            size={16}
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-500"
+            size={18}
           />
           <Input
             placeholder="Search transcript..."
-            className="pl-10 h-9 bg-background"
+            className="pl-10 h-9 bg-neutral-800 border-neutral-700 rounded-md focus-visible:ring-1 focus-visible:ring-blue-600 focus-visible:ring-offset-0"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <Button
-          variant={activeFilter === "All" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setActiveFilter("All")}
-        >
-          All
-        </Button>
-        <Button
-          variant={activeFilter === "Action Items" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setActiveFilter("Action Items")}
-        >
-          Action Items
-        </Button>
-        <Button
-          variant={activeFilter === "Decisions" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setActiveFilter("Decisions")}
-        >
-          Decisions
-        </Button>
+        {/* Filter buttons - Adjusted styles */}
+        <div className="flex items-center gap-1 bg-neutral-800 p-0.5 rounded-md border border-neutral-700">
+          <Button
+            variant={activeFilter === "All" ? "secondary" : "ghost"}
+            size="sm"
+            className={`h-7 px-3 text-xs ${
+              activeFilter === "All"
+                ? "bg-neutral-600 text-white"
+                : "text-neutral-400 hover:bg-neutral-700/50 hover:text-neutral-200"
+            }`}
+            onClick={() => setActiveFilter("All")}
+          >
+            All
+          </Button>
+          <Button
+            variant={activeFilter === "Action Items" ? "secondary" : "ghost"}
+            size="sm"
+            className={`h-7 px-3 text-xs ${
+              activeFilter === "Action Items"
+                ? "bg-neutral-600 text-white"
+                : "text-neutral-400 hover:bg-neutral-700/50 hover:text-neutral-200"
+            }`}
+            onClick={() => setActiveFilter("Action Items")}
+          >
+            Action Items
+          </Button>
+          <Button
+            variant={activeFilter === "Decisions" ? "secondary" : "ghost"}
+            size="sm"
+            className={`h-7 px-3 text-xs ${
+              activeFilter === "Decisions"
+                ? "bg-neutral-600 text-white"
+                : "text-neutral-400 hover:bg-neutral-700/50 hover:text-neutral-200"
+            }`}
+            onClick={() => setActiveFilter("Decisions")}
+          >
+            Decisions
+          </Button>
+        </div>
       </div>
 
       {transcript ? (
-        <div className="flex flex-col gap-y-4 max-h-[500px] overflow-y-auto pr-2">
+        // Adjusted transcript container styles
+        <div className="flex flex-col gap-y-5 max-h-[60vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent">
           {filteredEntries.map((entry, index) => (
             <div key={index} className="flex items-start gap-3">
-              <Avatar className="h-8 w-8 mt-1">
-                <AvatarFallback>{getInitials(entry.speaker)}</AvatarFallback>
+              <Avatar className="h-8 w-8 flex-shrink-0 mt-0.5">
+                {/* Darker fallback */}
+                <AvatarFallback className="bg-neutral-700 text-neutral-300 text-xs font-medium">
+                  {getInitials(entry.speaker)}
+                </AvatarFallback>
               </Avatar>
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <span className="font-semibold text-sm text-foreground">
+                  <span className="font-semibold text-sm text-neutral-100">
                     {entry.speaker}
                   </span>
                   <span
-                    className="text-xs text-muted-foreground cursor-pointer hover:text-primary"
+                    className="text-xs text-neutral-500 cursor-pointer hover:text-primary"
                     onClick={() => handleTimestampClick(entry.timestamp)}
                   >
                     {entry.timestamp}
                   </span>
+                  {/* Badge styling adjustments */}
                   {entry.isActionItem && (
                     <Badge
                       variant="outline"
-                      className="text-orange-500 border-orange-500"
+                      className="text-orange-400 border-orange-500/40 bg-orange-900/20 px-1.5 py-0 text-[10px] font-medium"
                     >
                       Action Item
                     </Badge>
@@ -245,13 +293,15 @@ const VideoTranscript = ({ transcript, videoId }: Props) => {
                   {entry.isDecision && (
                     <Badge
                       variant="outline"
-                      className="text-blue-500 border-blue-500"
+                      className="text-blue-400 border-blue-500/40 bg-blue-900/20 px-1.5 py-0 text-[10px] font-medium"
                     >
                       Decision
                     </Badge>
                   )}
                 </div>
-                <p className="text-sm text-muted-foreground">{entry.text}</p>
+                <p className="text-sm text-neutral-300 leading-relaxed">
+                  {entry.text}
+                </p>
               </div>
             </div>
           ))}

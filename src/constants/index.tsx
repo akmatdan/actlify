@@ -4,7 +4,6 @@ import {
   FileDuoToneBlack,
   Home,
   Settings,
-  TaskList,
 } from "@/components/icons";
 
 export const MENU_ITEMS = (
@@ -15,11 +14,6 @@ export const MENU_ITEMS = (
     title: "My Library",
     href: `/dashboard/${workspaceId}`,
     icon: <FileDuoToneBlack />,
-  },
-  {
-    title: "Tasks",
-    href: `/dashboard/${workspaceId}/tasks`,
-    icon: <TaskList />,
   },
   {
     title: "Notifications",

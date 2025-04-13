@@ -1,62 +1,53 @@
 "use client";
-import { getPreviewVideo, sendEmailForFirstView } from "@/actions/workspace";
-import { useQueryData } from "@/hooks/useQueryData";
-import { VideoProps } from "@/types/index.type";
+import { sendEmailForFirstView } from "@/actions/workspace";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Download, AlertTriangle, Loader2 } from "lucide-react";
-import AiTools from "../../ai-tools";
 import EditVideo from "../edit";
 import { useSocket } from "@/lib/socket";
 import Loader from "../../loader";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
+import VideoTranscript from "../../video-transcript";
+import { VideoResponse } from "@/types/index.type";
+import VideoTasks from "../../video-tasks";
 
 type Props = {
   videoId: string;
+  initialVideoData?: VideoResponse;
 };
 
-const VideoPreview = ({ videoId }: Props) => {
+const VideoPreview = ({ videoId, initialVideoData }: Props) => {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("AI Tools");
+  const [activeContentTab, setActiveContentTab] = useState("Transcript");
   const { videoStates } = useSocket();
+  const [aiTasks, setAiTasks] = useState<any[]>([]);
+  const [isLoadingTasks, setIsLoadingTasks] = useState(false);
 
-  const { data, isLoading: isQueryLoading } = useQueryData(
-    ["preview-video"],
-    () => getPreviewVideo(videoId)
-  );
-
-  const { data: video, status, author } = (data || {}) as VideoProps;
-
-  useEffect(() => {
-    const notifyFirstView = async () => await sendEmailForFirstView(videoId);
-    if (video && video.views === 0) {
-      console.log("[VideoPreview] Triggering notifyFirstView");
-      notifyFirstView();
-    }
-  }, [video, videoId]);
+  const video = initialVideoData?.data;
+  const status = initialVideoData?.status;
+  const isAuthor = initialVideoData?.author;
+  const isQueryLoading = !initialVideoData;
 
   const liveState = videoStates[videoId];
 
-  // Determine initial status based on query result first, then socket state
-  const initialProcessing = video?.processing ?? true; // Assume processing if video data not yet loaded
+  const initialProcessing = video?.processing ?? true;
   const currentStatus =
     liveState?.status ?? (initialProcessing ? "processing" : "complete");
   const progressPercent =
     liveState?.progressPercent ?? (currentStatus === "complete" ? 100 : 0);
   const errorMessage = liveState?.errorMessage;
 
-  // Combine initial loading and socket state for busy status
   const isBusy =
-    isQueryLoading || // Check if the initial query is loading
+    isQueryLoading ||
     currentStatus === "uploading" ||
     currentStatus === "processing" ||
     currentStatus === "transcribing";
   const hasFailed = currentStatus === "failed";
 
   const getStatusText = () => {
-    if (isQueryLoading) return "Loading video details..."; // Show loading text if query is running
+    if (isQueryLoading) return "Loading video details...";
     switch (currentStatus) {
       case "uploading":
         return `Uploading video to server (${progressPercent}%)...`;
@@ -75,8 +66,34 @@ const VideoPreview = ({ videoId }: Props) => {
     }
   };
 
-  // Show main loading indicator if query is loading and no video data yet
-  if (isQueryLoading && !video) {
+  useEffect(() => {
+    const fetchAITasks = async () => {
+      if (!video?.id || isBusy || hasFailed) return;
+
+      setIsLoadingTasks(true);
+      try {
+        const response = await fetch(`/api/videos/${video.id}/tasks`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch tasks");
+        }
+        const tasks = await response.json();
+        setAiTasks(
+          tasks.map((task: any) => ({
+            ...task,
+            assignees: [{ id: "1", name: "AI Generated", initials: "AI" }],
+          }))
+        );
+      } catch (error) {
+        console.error("Error fetching AI tasks:", error);
+      } finally {
+        setIsLoadingTasks(false);
+      }
+    };
+
+    fetchAITasks();
+  }, [video?.id, isBusy, hasFailed]);
+
+  if (isQueryLoading) {
     return (
       <div className="p-4 text-center text-muted-foreground">
         Loading video details...
@@ -84,8 +101,7 @@ const VideoPreview = ({ videoId }: Props) => {
     );
   }
 
-  // Handle case where video loading failed or video not found after loading
-  if (!isQueryLoading && (status !== 200 || !video)) {
+  if (status !== 200 || !video) {
     return (
       <div className="p-4 text-center text-muted-foreground">
         Video not found or failed to load.
@@ -105,9 +121,7 @@ const VideoPreview = ({ videoId }: Props) => {
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-white text-4xl font-bold">
-            {isBusy && !video?.title
-              ? "Processing Video..."
-              : video.title || "Untitled Video"}
+            {video.title || "Untitled Video"}
           </h2>
           <div className="flex items-center gap-x-2 mt-1">
             <p className="text-[#9D9D9D] capitalize">
@@ -116,16 +130,31 @@ const VideoPreview = ({ videoId }: Props) => {
             <p className="text-[#707070]">
               {daysAgo === 0 ? "Today" : `${daysAgo}d ago`}
             </p>
+            <p className="text-[#707070]">
+              · {video.views === 0 ? "No views" : `${video.views} views`}
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-x-2">
-          {author && (
+          {isAuthor && (
             <EditVideo
               videoId={videoId}
               title={video.title as string}
               description={video.description as string}
             />
           )}
+          <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] px-4 py-2 text-sm text-[#9D9D9D]">
+            Export
+          </button>
+          <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] px-4 py-2 text-sm text-[#9D9D9D]">
+            Share
+          </button>
+          <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] px-4 py-2 text-sm text-[#9D9D9D]">
+            Recording
+          </button>
+          <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] p-2">
+            ...
+          </button>
         </div>
       </div>
 
@@ -155,9 +184,7 @@ const VideoPreview = ({ videoId }: Props) => {
         </div>
       )}
 
-      {/* Create a two-column layout for video and analytics */}
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* Left column: Video and controls */}
         <div className="flex-1 flex flex-col gap-4 min-w-0">
           <video
             preload="metadata"
@@ -165,13 +192,10 @@ const VideoPreview = ({ videoId }: Props) => {
             controls
           >
             <source
-              src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${video.source}#1`}
+              src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${video.source}#t=1`}
             />
           </video>
           <div className="flex justify-between items-center flex-wrap gap-4">
-            <div className="text-[#9D9D9D] text-sm">
-              {video.views === 0 ? "No views" : `${video.views} views`}
-            </div>
             <div className="flex items-center gap-x-3 flex-wrap">
               <button className="rounded-full bg-[#1D1D1D] hover:bg-[#252525] px-4 py-2 text-sm text-[#9D9D9D]">
                 Copy Link
@@ -185,39 +209,111 @@ const VideoPreview = ({ videoId }: Props) => {
             </div>
           </div>
 
-          {video.transcript && video.description && (
+          {video.description && !isBusy && !hasFailed && (
             <div className="mt-6">
-              <h3 className="text-xl font-semibold mb-3">Video Summary</h3>
+              <h3 className="text-xl font-semibold mb-3">AI Summary</h3>
               <div className="p-4 bg-[#141414] rounded-lg">
-                {isBusy ? (
-                  <div className="flex items-center justify-center p-4">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary mr-2" />
-                    <span>Generating insights...</span>
-                  </div>
-                ) : (
-                  <div className="prose prose-invert max-w-none">
-                    <ReactMarkdown>{video.description}</ReactMarkdown>
-                  </div>
-                )}
+                <div className="prose prose-invert max-w-none">
+                  <ReactMarkdown>{video.description}</ReactMarkdown>
+                </div>
+              </div>
+            </div>
+          )}
+          {isBusy && !hasFailed && (
+            <div className="mt-6">
+              <h3 className="text-xl font-semibold mb-3">AI Summary</h3>
+              <div className="p-4 bg-[#141414] rounded-lg flex items-center justify-center text-muted-foreground">
+                <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                <span>Generating summary...</span>
               </div>
             </div>
           )}
         </div>
 
-        {/* Right column: Analytics */}
-        <div className="lg:w-[450px] xl:w-[550px] min-w-0">
+        <div className="lg:w-[400px] xl:w-[500px] min-w-0 max-h-[calc(100vh-200px)] overflow-y-auto">
           {!isBusy && !hasFailed && (
-            <AiTools
-              videoId={videoId}
-              plan={video.User?.subscription?.plan || "FREE"}
-              trial={video.User?.trial || false}
-              author={`${video.User?.firstname || "Anonymous"} ${
-                video.User?.lastname || ""
-              }`.trim()}
-            />
+            <div className="bg-[#1D1D1D] rounded-xl p-5">
+              <h3 className="text-xl font-semibold mb-4 text-white">
+                Meeting Details
+              </h3>
+              <p className="text-muted-foreground">
+                Detailed analysis like topics, insights, speaking time, etc.,
+                will appear here. (MeetingDetailsSidebar component to be
+                implemented)
+              </p>
+            </div>
+          )}
+          {isBusy && !hasFailed && (
+            <div className="bg-[#1D1D1D] rounded-xl p-5 h-full flex items-center justify-center text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+              <span>Loading meeting details...</span>
+            </div>
           )}
         </div>
       </div>
+
+      {!isBusy && !hasFailed && (
+        <div className="mt-8 flex flex-col flex-grow">
+          <div className="flex gap-x-4 border-b border-[#2D2D2D] pb-2 mb-6">
+            <button
+              onClick={() => setActiveContentTab("Transcript")}
+              className={`pb-2 font-medium ${
+                activeContentTab === "Transcript"
+                  ? "text-white border-b-2 border-white"
+                  : "text-[#707070]"
+              }`}
+              disabled={!video.transcript}
+            >
+              Transcript
+            </button>
+            <button
+              onClick={() => setActiveContentTab("Tasks")}
+              className={`pb-2 font-medium ${
+                activeContentTab === "Tasks"
+                  ? "text-white border-b-2 border-white"
+                  : "text-[#707070]"
+              }`}
+            >
+              Tasks
+            </button>
+          </div>
+
+          <div className="flex-grow">
+            {activeContentTab === "Transcript" && video.transcript && (
+              <VideoTranscript
+                transcript={video.transcript}
+                videoId={videoId}
+                workspaceId={video.Folder?.WorkSpace?.id || "unknown-workspace"}
+                projectId={video.projectId}
+              />
+            )}
+            {activeContentTab === "Transcript" && !video.transcript && (
+              <div className="text-center py-8 text-muted-foreground">
+                Transcript not available.
+              </div>
+            )}
+            {activeContentTab === "Tasks" && (
+              <div>
+                {isLoadingTasks ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
+                    <span>Generating AI tasks...</span>
+                  </div>
+                ) : (
+                  <VideoTasks tasks={aiTasks} />
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isBusy && !hasFailed && (
+        <div className="mt-8 flex items-center justify-center text-muted-foreground py-8">
+          <Loader2 className="h-5 w-5 animate-spin mr-2" />
+          <span>Loading content...</span>
+        </div>
+      )}
     </div>
   );
 };

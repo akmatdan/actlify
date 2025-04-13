@@ -36,8 +36,16 @@ export async function GET(
         },
         workspace: {
           create: {
-            name: `${clerkUserInstance.firstName}'s Workspace`,
+            name: `${clerkUserInstance.firstName || "Personal"}'s Workspace`,
             type: "PERSONAL",
+            projects: {
+              create: {
+                name: `${
+                  clerkUserInstance.firstName || "Personal"
+                }'s Workspace Project`,
+                description: "Your default personal project.",
+              },
+            },
           },
         },
         subscription: {

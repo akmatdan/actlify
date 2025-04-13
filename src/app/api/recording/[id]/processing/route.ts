@@ -56,18 +56,37 @@ export async function POST(
 
     const dbUserId = user.id;
 
+    // Find the first project in the specified workspace
+    const firstProject = await client.project.findFirst({
+      where: { workspaceId: workspaceId },
+      orderBy: { createdAt: "asc" }, // Get the oldest/first one
+      select: { id: true },
+    });
+
+    if (!firstProject) {
+      console.error(
+        `[API /processing] No project found in Workspace ID: ${workspaceId} for User ID: ${dbUserId}`
+      );
+      return NextResponse.json(
+        { status: 404, error: "No project found in the specified workspace." },
+        { status: 404 }
+      );
+    }
+
+    const projectId = firstProject.id;
+
     console.log(
-      `[API /processing] Clerk ID: ${clerkId}, Filename: ${filename} - Found DB User ID: ${dbUserId}. Creating video record in Workspace: ${workspaceId}...`
+      `[API /processing] Clerk ID: ${clerkId}, Filename: ${filename} - Found DB User ID: ${dbUserId}. Creating video record in Project: ${projectId} (Workspace: ${workspaceId})...`
     );
 
     const newVideo = await client.video.create({
       data: {
         source: filename,
         title: "Untitled Video",
-        description: "Processing video...",
+        description: "Description...",
         processing: true,
+        projectId: projectId,
         userId: dbUserId,
-        workSpaceId: workspaceId,
       },
       select: {
         id: true,

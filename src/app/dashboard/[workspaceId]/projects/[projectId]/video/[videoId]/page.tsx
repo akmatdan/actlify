@@ -4,6 +4,7 @@ import VideoPreview from "@/components/global/videos/preview";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import React from "react";
 import getQueryClient from "@/lib/get-query-client";
+import { VideoResponse } from "@/types/index.type";
 
 type Props = {
   params: {
@@ -14,9 +15,10 @@ type Props = {
 const VideoPage = async ({ params: { videoId } }: Props) => {
   const queryClient = getQueryClient();
 
-  await queryClient.prefetchQuery({
+  // Fetch video data (already prefetched)
+  const videoQuery = await queryClient.fetchQuery<VideoResponse | undefined>({
     queryKey: ["preview-video", videoId],
-    queryFn: () => getPreviewVideo(videoId),
+    queryFn: () => getPreviewVideo(videoId), // Ensure this matches prefetch
   });
 
   await queryClient.prefetchQuery({
@@ -29,11 +31,15 @@ const VideoPage = async ({ params: { videoId } }: Props) => {
     queryFn: () => getVideoComments(videoId),
   });
 
+  // Pass fetched video data to VideoPreview
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <VideoPreview videoId={videoId} />
+      <VideoPreview videoId={videoId} initialVideoData={videoQuery} />
     </HydrationBoundary>
   );
 };
 
 export default VideoPage;
+
+// Define the type for the video response (if not already defined/imported)
+// This should match the return type of getPreviewVideo

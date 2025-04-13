@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+
 export type WorkspaceProps = {
   data: {
     subscription: {
@@ -54,6 +56,7 @@ export type VideosProps = {
     createdAt: Date;
     title: string | null;
     source: string;
+    projectId: string;
   }[];
 };
 
@@ -133,3 +136,66 @@ export type VideoCommentProps = {
     videoId: string | null;
   }[];
 };
+
+// Define the select object based on getPreviewVideo query
+const previewVideoSelect = {
+  id: true,
+  title: true,
+  source: true,
+  description: true,
+  createdAt: true,
+  processing: true,
+  transcript: true,
+  views: true,
+  projectId: true,
+  Folder: {
+    select: {
+      id: true,
+      WorkSpace: {
+        // Assuming WorkSpace is nested under Folder in Prisma schema
+        select: { id: true },
+      },
+    },
+  },
+  suggestedTasks: {
+    select: {
+      id: true,
+      text: true,
+      confidence: true,
+      startTime: true,
+      endTime: true,
+      speaker: true,
+    },
+    orderBy: {
+      startTime: "asc",
+    },
+  },
+  User: {
+    select: {
+      firstname: true,
+      lastname: true,
+      clerkid: true,
+      subscription: {
+        select: {
+          plan: true,
+        },
+      },
+      trial: true,
+    },
+  },
+} satisfies Prisma.VideoSelect;
+
+// Define the payload type based on the select object
+export type PreviewVideoPayload = Prisma.VideoGetPayload<{
+  select: typeof previewVideoSelect;
+}>;
+
+// Define the response wrapper type consistent with getPreviewVideo return
+export type VideoResponse = {
+  status: number;
+  data?: PreviewVideoPayload;
+  author?: boolean; // Keep optional author based on VideoPreview usage
+};
+
+// Export a SuggestedTask type derived from the payload for potential reuse
+export type SuggestedTask = PreviewVideoPayload["suggestedTasks"][number];

@@ -1,31 +1,31 @@
-import { getAllUserVideos, getFolderInfo } from '@/actions/workspace'
-import FolderInfo from '@/components/global/folders/forlder-info'
-import Videos from '@/components/global/videos'
+import { getAllUserVideos, getFolderInfo } from "@/actions/workspace";
+import FolderInfo from "@/components/global/folders/forlder-info";
+import Videos from "@/components/global/videos";
 import {
   dehydrate,
   HydrationBoundary,
   QueryClient,
-} from '@tanstack/react-query'
-import React from 'react'
+} from "@tanstack/react-query";
+import React from "react";
 
 type Props = {
   params: {
-    folderId: string
-    workspaceId: string
-  }
-}
+    folderId: string;
+    workspaceId: string;
+  };
+};
 
 const page = async ({ params: { folderId, workspaceId } }: Props) => {
-  const query = new QueryClient()
+  const query = new QueryClient();
   await query.prefetchQuery({
-    queryKey: ['folder-videos'],
-    queryFn: () => getAllUserVideos(folderId),
-  })
+    queryKey: ["folder-videos"],
+    queryFn: () => getAllUserVideos(workspaceId),
+  });
 
   await query.prefetchQuery({
-    queryKey: ['folder-info'],
+    queryKey: ["folder-info"],
     queryFn: () => getFolderInfo(folderId),
-  })
+  });
 
   return (
     <HydrationBoundary state={dehydrate(query)}>
@@ -36,7 +36,7 @@ const page = async ({ params: { folderId, workspaceId } }: Props) => {
         videosKey="folder-videos"
       />
     </HydrationBoundary>
-  )
-}
+  );
+};
 
-export default page
+export default page;
