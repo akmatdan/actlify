@@ -26,6 +26,7 @@ model User {
   subscription Subscription?
   videos       Video[]
   workspace    WorkSpace[]
+  tasks        Task[]
 }
 
 model Comment {
@@ -71,6 +72,7 @@ model WorkSpace {
   invite    Invite[]
   members   Member[]
   videos    Video[]
+  tasks     Task[]
   User      User?    @relation(fields: [userId], references: [id])
 }
 
@@ -84,21 +86,24 @@ model Folder {
 }
 
 model Video {
-  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title       String?    @default("Untilted Video")
-  description String?    @default("No Description")
-  source      String     @unique
-  createdAt   DateTime   @default(now())
-  folderId    String?    @db.Uuid
-  userId      String?    @db.Uuid
-  processing  Boolean    @default(true)
-  workSpaceId String?    @db.Uuid
-  views       Int        @default(0)
-  summary     String?
-  Comment     Comment[]
-  Folder      Folder?    @relation(fields: [folderId], references: [id], onDelete: Cascade)
-  User        User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  WorkSpace   WorkSpace? @relation(fields: [workSpaceId], references: [id], onDelete: Cascade)
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title          String?         @default("Untilted Video")
+  description    String?         @default("No Description")
+  source         String          @unique
+  createdAt      DateTime        @default(now())
+  folderId       String?         @db.Uuid
+  userId         String?         @db.Uuid
+  processing     Boolean         @default(true)
+  workSpaceId    String?         @db.Uuid
+  views          Int             @default(0)
+  summary        String?
+  transcript     String?
+  Comment        Comment[]
+  Folder         Folder?         @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  User           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  WorkSpace      WorkSpace?      @relation(fields: [workSpaceId], references: [id], onDelete: Cascade)
+  suggestedTasks SuggestedTask[]
+  tasks          Task[]
 }
 
 model Member {
@@ -128,6 +133,46 @@ model Invite {
   reciever    User?      @relation("reciever", fields: [recieverId], references: [id])
   sender      User?      @relation("sender", fields: [senderId], references: [id])
   WorkSpace   WorkSpace? @relation(fields: [workSpaceId], references: [id])
+}
+
+model SuggestedTask {
+  id         String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  videoId    String  @db.Uuid
+  video      Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  text       String
+  confidence Float // AssemblyAI provides this
+  startTime  Int // Start time in ms
+  endTime    Int // End time in ms
+  speaker    String? // Speaker label (e.g., 'A', 'B')
+
+  // Optional fields based on your UI mock
+  priority   String? // e.g., 'High', 'Medium', 'Low' - Requires logic or manual setting
+  detectedAt DateTime @default(now()) // Or use startTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Task {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title          String
+  description    String?
+  priority       String // "High", "Medium", "Low"
+  status         String // "To Do", "In Progress", "In Review", "Completed"
+  dueDate        DateTime
+  videoId        String?  @db.Uuid
+  workspaceId    String   @db.Uuid
+  userId         String   @db.Uuid
+  fromSuggestion Boolean  @default(false)
+  confidence     String?
+  timestamp      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  Video     Video?    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  WorkSpace WorkSpace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum Type {

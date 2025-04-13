@@ -294,38 +294,69 @@ export const moveVideoLocation = async (
 };
 
 export const getPreviewVideo = async (videoId: string) => {
+  console.log(`[getPreviewVideo] Fetching video with ID: ${videoId}`);
   try {
     const user = await currentUser();
-    if (!user) return { status: 404 };
+    if (!user) {
+      console.error("[getPreviewVideo] Failed to get current user.");
+      return { status: 404 };
+    }
+    console.log(`[getPreviewVideo] User found: ${user.id}`);
+
     const video = await client.video.findUnique({
       where: {
         id: videoId,
       },
       select: {
+        id: true,
         title: true,
-        createdAt: true,
         source: true,
         description: true,
+        createdAt: true,
         processing: true,
+        transcript: true,
         views: true,
-        summary: true,
         User: {
           select: {
+            id: true,
             firstname: true,
             lastname: true,
             image: true,
             clerkid: true,
-            trial: true,
             subscription: {
               select: {
                 plan: true,
               },
             },
+            trial: true,
+          },
+        },
+        Folder: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        suggestedTasks: {
+          select: {
+            id: true,
+            text: true,
+            confidence: true,
+            startTime: true,
+            endTime: true,
+            speaker: true,
+          },
+          orderBy: {
+            startTime: "asc",
           },
         },
       },
     });
+
     if (video) {
+      console.log(
+        `[getPreviewVideo] Found video: ${video.id}, Title: ${video.title}`
+      );
       return {
         status: 200,
         data: video,
@@ -333,8 +364,13 @@ export const getPreviewVideo = async (videoId: string) => {
       };
     }
 
+    console.warn(`[getPreviewVideo] Video not found in DB for ID: ${videoId}`);
     return { status: 404 };
   } catch (error) {
+    console.error(
+      `[getPreviewVideo] Error fetching video ID ${videoId}:`,
+      error
+    );
     return { status: 400 };
   }
 };

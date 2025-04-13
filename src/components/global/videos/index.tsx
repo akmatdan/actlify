@@ -20,7 +20,7 @@ const Videos = ({ folderId, videosKey, workspaceId }: Props) => {
     [videosKey],
     () => getAllUserVideos(folderId),
     {
-      refetchInterval: !isConnected ? 5000 : undefined, // Poll every 5 seconds if socket is disconnected
+      refetchInterval: !isConnected ? 5001 : undefined, // Poll every 5 seconds if socket is disconnected
     }
   );
 
