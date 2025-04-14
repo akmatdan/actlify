@@ -41,33 +41,22 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
   // Correct usage: mutationFn first, then options object
   const { mutate: createProjectMutate, isPending: isCreatingProject } =
     useMutationData(
-      async (values: ProjectFormValues) =>
-        createProject(workspaceId, values.name, values.description), // mutationFn
-      {
-        // Options object
-        queryKey: ["workspace-projects", workspaceId], // Key to refetch projects list on success
-        onSuccess: (data: Awaited<ReturnType<typeof createProject>>) => {
-          // Explicit type for data
-          if (data?.error) {
-            // Throw error to be caught by onError
-            throw new Error(data.error);
-          } else {
-            toast({
-              title: "Success",
-              description: "Project created successfully.",
-            });
-            form.reset();
-            onSuccess?.(); // Close modal etc.
-          }
-        },
-        onError: (error: any) => {
-          toast({
-            title: "Error",
-            description: error.message || "Failed to create project.",
-            variant: "destructive",
-          });
-        },
+      ["create-project", workspaceId], // 1. mutationKey
+      async (
+        values: ProjectFormValues // 2. mutationFn
+      ) => createProject(workspaceId, values.name, values.description),
+      "workspace-projects", // 3. queryKey (string) to invalidate
+      () => {
+        // 4. onSuccess callback
+        toast({
+          title: "Success",
+          description: "Project created successfully.",
+        });
+        form.reset();
+        onSuccess?.();
       }
+      // Note: The custom hook handles basic success/error toasts and invalidation.
+      // We don't pass the full options object here.
     );
 
   const onSubmit = (values: ProjectFormValues) => {

@@ -24,13 +24,29 @@ export async function GET(
       return new NextResponse("Video not found", { status: 404 });
     }
 
-    // Check if we already have generated tasks for this video
+    // Fetch existing tasks, including the new status field
     const existingTasks = await prisma.aITask.findMany({
       where: { videoId: params.videoId },
+      // Explicitly select needed fields, including status
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        type: true,
+        priority: true,
+        estimation: true,
+        status: true, // Ensure status is selected
+        // Add other fields if needed by the frontend task card
+      },
     });
 
     if (existingTasks.length > 0) {
-      return NextResponse.json(existingTasks);
+      // Add assignees placeholder if needed by frontend component type
+      const tasksWithAssignees = existingTasks.map((task) => ({
+        ...task,
+        assignees: [{ id: "ai", name: "AI", initials: "AI" }],
+      }));
+      return NextResponse.json(tasksWithAssignees);
     }
 
     // Generate tasks using OpenAI
@@ -44,11 +60,11 @@ export async function GET(
         {
           role: "system",
           content:
-            "You are a project manager assistant that helps break down video transcripts into actionable tasks. Generate specific, well-defined tasks based on the content discussed in the video.",
+            "You are assistant. Analyze the video transcript and generate specific, actionable tasks. For each task, provide a title, description, a relevant type/category (e.g., Planning, Development, Bug Fix, Meeting, Documentation, Research, Talking, etc.), a priority (Low, Medium, High), status (To Do, In Progress, Done), people assigned to the task (e.g., John Doe, Jane Smith, etc.), and a time estimation (e.g., 30 minutes, 2 hours, 1 day, 3 days, 1 week, 2 weeks, 1 month, etc.).",
         },
         {
           role: "user",
-          content: `Based on the following video transcript, generate a list of specific tasks that need to be completed. Focus on technical implementation details and concrete deliverables:\n\n${video.transcript}`,
+          content: `Based on the video transcript, generate a list of tasks with title, description, type, priority, status, people assigned to the task, and estimation.\n\nTranscript:\n${video.transcript}`,
         },
       ],
       functions: [
@@ -62,14 +78,29 @@ export async function GET(
                 items: {
                   type: "object",
                   properties: {
-                    title: { type: "string" },
-                    description: { type: "string" },
-                    type: { type: "string", enum: ["Dashboard", "Mobile App"] },
+                    title: {
+                      type: "string",
+                      description: "Concise name of the task.",
+                    },
+                    description: {
+                      type: "string",
+                      description: "Detailed description of the task.",
+                    },
+                    type: {
+                      type: "string",
+                      description:
+                        "Relevant category or type for the task (e.g., Planning, Development, Bug Fix, Meeting, Documentation, Research).",
+                    },
                     priority: {
                       type: "string",
                       enum: ["Low", "Medium", "High"],
+                      description: "Priority level of the task.",
                     },
-                    estimation: { type: "string" },
+                    estimation: {
+                      type: "string",
+                      description:
+                        "Estimated time to complete the task (e.g., 30 minutes, 2 hours, 1 day, 3 days, 1 week).",
+                    },
                   },
                   required: [
                     "title",
@@ -96,22 +127,37 @@ export async function GET(
     const { tasks } = JSON.parse(functionCall.arguments);
 
     // Save generated tasks to database
-    const createdTasks = await Promise.all(
-      tasks.map(async (task: any) => {
-        return prisma.aITask.create({
-          data: {
-            videoId: params.videoId,
-            title: task.title,
-            description: task.description,
-            type: task.type,
-            priority: task.priority,
-            estimation: task.estimation,
-          },
-        });
-      })
-    );
+    const createdTasksData = tasks.map((task: any) => ({
+      videoId: params.videoId,
+      title: task.title,
+      description: task.description,
+      type: task.type,
+      priority: task.priority,
+      estimation: task.estimation,
+      // status: "Pending" // Default value is set by schema
+    }));
 
-    return NextResponse.json(createdTasks);
+    await prisma.aITask.createMany({ data: createdTasksData });
+
+    // Refetch tasks including the default status to return them
+    const newTasks = await prisma.aITask.findMany({
+      where: { videoId: params.videoId },
+      select: {
+        /* ... same select as above ... */ id: true,
+        title: true,
+        description: true,
+        type: true,
+        priority: true,
+        estimation: true,
+        status: true,
+      },
+    });
+
+    const newTasksWithAssignees = newTasks.map((task) => ({
+      ...task,
+      assignees: [{ id: "ai", name: "AI", initials: "AI" }],
+    }));
+    return NextResponse.json(newTasksWithAssignees);
   } catch (error) {
     console.error("Error generating tasks:", error);
     return new NextResponse("Internal Server Error", { status: 500 });

@@ -178,13 +178,16 @@ model Task {
   description    String?
   priority       String // "High", "Medium", "Low"
   status         String // "To Do", "In Progress", "In Review", "Completed"
-  dueDate        DateTime
   userId         String   @db.Uuid
   fromSuggestion Boolean  @default(false)
   confidence     String?
   timestamp      String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  estimation     String?
+  type           String? // Add type field (optional string)
+  order          Int?     @default(0)
+  workspaceId    String?  @db.Uuid
 
   projectId String  @db.Uuid
   Project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -193,6 +196,9 @@ model Task {
   Video   Video?  @relation(fields: [videoId], references: [id], onDelete: SetNull)
 
   User User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([projectId])
 }
 
 model Project {
@@ -217,6 +223,7 @@ model AITask {
   type        String
   priority    String
   estimation  String
+  status      String   @default("Pending")
   videoId     String   @db.Uuid
   video       Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())

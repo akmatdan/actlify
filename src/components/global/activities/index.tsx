@@ -6,13 +6,19 @@ import { useQueryData } from "@/hooks/useQueryData";
 import { getVideoComments } from "@/actions/user";
 import { VideoCommentProps } from "@/types/index.type";
 import { MessageCircle, Loader2 } from "lucide-react";
+import { User as PrismaUser } from "@prisma/client";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
 
 type Props = {
   author: string;
   videoId: string;
+  currentUser: PrismaUser;
 };
 
-const Activities = ({ author, videoId }: Props) => {
+const Activities = ({ author, videoId, currentUser }: Props) => {
+  // Log the received currentUser object to check its properties
+  console.log("[Activities] Received currentUser:", currentUser);
+
   const { data, isLoading } = useQueryData(["video-comments", videoId], () =>
     getVideoComments(videoId)
   );
@@ -39,12 +45,36 @@ const Activities = ({ author, videoId }: Props) => {
       </div>
 
       <div className="flex flex-col gap-y-6">
+        {/* Comment Form Section - Show current user avatar and name */}
         <div className="flex gap-x-4">
-          <div className="w-8 h-8 rounded-full bg-[#2b2b2b] flex items-center justify-center text-[#BDBDBD] text-sm uppercase">
-            {author[0]}
+          {/* Avatar */}
+          <div className="flex-shrink-0">
+            {currentUser.image ? (
+              <Avatar className="w-8 h-8">
+                <AvatarImage
+                  src={currentUser.image}
+                  alt={currentUser.firstname ?? "User"}
+                />
+              </Avatar>
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-[#2b2b2b] flex items-center justify-center text-[#BDBDBD] text-sm uppercase">
+                {currentUser.firstname ? currentUser.firstname[0] : "U"}
+              </div>
+            )}
           </div>
-          <div className="flex-1">
-            <CommentForm author={author} videoId={videoId} />
+          {/* Name and Form */}
+          <div className="flex-1 flex flex-col gap-y-1">
+            {/* User Name */}
+            <span className="text-[#BDBDBD] text-sm font-medium">
+              {currentUser.firstname} {currentUser.lastname}
+            </span>
+            {/* Comment Form */}
+            <CommentForm
+              author={`${currentUser.firstname || ""} ${
+                currentUser.lastname || ""
+              }`.trim()}
+              videoId={videoId}
+            />
           </div>
         </div>
 

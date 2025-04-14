@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { client } from "@/lib/prisma";
 
 export async function POST(
   req: Request,
@@ -8,7 +8,7 @@ export async function POST(
     const { userId } = await req.json();
 
     // Get user's plan and analytics usage
-    const user = await prisma.user.findUnique({
+    const user = await client.user.findUnique({
       where: { id: userId },
       select: {
         subscription: {
@@ -25,6 +25,17 @@ export async function POST(
           code: "USER_NOT_FOUND",
         }),
         { status: 404 }
+      );
+    }
+
+    // Add check for missing subscription
+    if (!user.subscription) {
+      return new Response(
+        JSON.stringify({
+          error: "User subscription data is missing",
+          code: "SUBSCRIPTION_MISSING",
+        }),
+        { status: 400 } // Or 500 if this indicates a server issue
       );
     }
 
@@ -45,14 +56,14 @@ export async function POST(
     // Increment analytics usage for free users before processing
     // This ensures we count the attempt even if processing fails
     if (user.subscription.plan === "FREE") {
-      await prisma.user.update({
+      await client.user.update({
         where: { id: userId },
         data: { analyticsUsage: { increment: 1 } },
       });
     }
 
     // Get the video
-    const video = await prisma.video.findUnique({
+    const video = await client.video.findUnique({
       where: { id: params.videoId },
       select: { source: true },
     });

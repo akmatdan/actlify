@@ -332,17 +332,28 @@ export const getUserProfile = async () => {
   try {
     const user = await currentUser();
     if (!user) return { status: 404 };
-    const profileIdAndImage = await client.user.findUnique({
+    // Fetch the full user profile matching PrismaUser type
+    const profile = await client.user.findUnique({
       where: {
         clerkid: user.id,
       },
+      // Select all fields needed for PrismaUser type
       select: {
-        image: true,
         id: true,
+        createdAt: true,
+        email: true,
+        firstname: true,
+        lastname: true,
+        clerkid: true,
+        image: true,
+        trial: true,
+        firstView: true,
+        analyticsUsage: true,
+        // Add other fields if required by PrismaUser type
       },
     });
 
-    if (profileIdAndImage) return { status: 200, data: profileIdAndImage };
+    if (profile) return { status: 200, data: profile };
   } catch (error) {
     return { status: 400 };
   }

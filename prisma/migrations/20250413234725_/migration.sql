@@ -159,13 +159,17 @@ CREATE TABLE "Task" (
     "description" TEXT,
     "priority" TEXT NOT NULL,
     "status" TEXT NOT NULL,
-    "dueDate" TIMESTAMP(3) NOT NULL,
+    "dueDate" TIMESTAMP(3),
     "userId" UUID NOT NULL,
     "fromSuggestion" BOOLEAN NOT NULL DEFAULT false,
     "confidence" TEXT,
     "timestamp" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "estimation" TEXT,
+    "type" TEXT,
+    "order" INTEGER DEFAULT 0,
+    "workspaceId" UUID,
     "projectId" UUID NOT NULL,
     "videoId" UUID,
 
@@ -182,6 +186,22 @@ CREATE TABLE "Project" (
     "workspaceId" UUID NOT NULL,
 
     CONSTRAINT "Project_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AITask" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "title" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "type" TEXT NOT NULL,
+    "priority" TEXT NOT NULL,
+    "estimation" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'Pending',
+    "videoId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AITask_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -201,6 +221,15 @@ CREATE UNIQUE INDEX "Media_userId_key" ON "Media"("userId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Video_source_key" ON "Video"("source");
+
+-- CreateIndex
+CREATE INDEX "Task_userId_idx" ON "Task"("userId");
+
+-- CreateIndex
+CREATE INDEX "Task_projectId_idx" ON "Task"("projectId");
+
+-- CreateIndex
+CREATE INDEX "AITask_videoId_idx" ON "AITask"("videoId");
 
 -- AddForeignKey
 ALTER TABLE "Comment" ADD CONSTRAINT "Comment_commentId_fkey" FOREIGN KEY ("commentId") REFERENCES "Comment"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -279,3 +308,6 @@ ALTER TABLE "Task" ADD CONSTRAINT "Task_userId_fkey" FOREIGN KEY ("userId") REFE
 
 -- AddForeignKey
 ALTER TABLE "Project" ADD CONSTRAINT "Project_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "WorkSpace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AITask" ADD CONSTRAINT "AITask_videoId_fkey" FOREIGN KEY ("videoId") REFERENCES "Video"("id") ON DELETE CASCADE ON UPDATE CASCADE;

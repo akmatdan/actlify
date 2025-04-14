@@ -60,7 +60,7 @@ export async function GET(
  * Fetches a video with its associated suggested tasks
  */
 async function fetchVideoWithTasks(videoId: string) {
-  return await (client as any).video.findUnique({
+  return await client.video.findUnique({
     where: {
       id: videoId,
     },

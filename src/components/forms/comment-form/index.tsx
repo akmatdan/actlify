@@ -25,7 +25,6 @@ const CommentForm = ({ author, videoId, close, commentId }: Props) => {
         className="relative"
         onFocus={() => setIsFocused(true)}
         onBlur={(e) => {
-          // Don't blur if clicking the submit button
           if (!e.currentTarget.contains(e.relatedTarget)) {
             setIsFocused(false);
           }
@@ -45,7 +44,10 @@ const CommentForm = ({ author, videoId, close, commentId }: Props) => {
           <div className="flex justify-end gap-x-2 mt-2">
             <Button
               type="button"
-              onClick={() => setIsFocused(false)}
+              variant="ghost"
+              onClick={() => {
+                setIsFocused(false);
+              }}
               className="bg-transparent hover:bg-[#252525] text-[#BDBDBD] text-sm font-medium px-4 py-2 rounded-full"
             >
               Cancel
@@ -55,7 +57,9 @@ const CommentForm = ({ author, videoId, close, commentId }: Props) => {
               disabled={isPending}
               className="bg-[#a22fe0] hover:bg-[#8f29c5] text-white text-sm font-medium px-4 py-2 rounded-full disabled:opacity-50"
             >
-              <Loader state={isPending}>Comment</Loader>
+              <Loader state={isPending}>
+                {commentId ? "Reply" : "Comment"}
+              </Loader>
             </Button>
           </div>
         )}

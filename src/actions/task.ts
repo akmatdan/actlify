@@ -44,4 +44,24 @@ export const getTasksByProjectId = async (
   }
 };
 
+export const updateTaskOrder = async (
+  taskId: string,
+  newOrder: number
+): Promise<{ success: boolean; error: string | null }> => {
+  try {
+    await client.task.update({
+      where: { id: taskId },
+      data: { order: newOrder },
+    });
+
+    return { success: true, error: null };
+  } catch (error) {
+    console.error("Error updating task order:", error);
+    return {
+      success: false,
+      error: "Failed to update task order. Please try again.",
+    };
+  }
+};
+
 // TODO: Add actions for creating, updating, deleting tasks

@@ -1,32 +1,30 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useMutationData } from '@/hooks/useMutationData'
-import { useSearch } from '@/hooks/useSearch'
-import { User } from 'lucide-react'
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMutationData } from "@/hooks/useMutationData";
+import { useSearch } from "@/hooks/useSearch";
+import { User } from "lucide-react";
 
-import React from 'react'
-import Loader from '../loader'
-import { inviteMembers } from '@/actions/user'
+import React from "react";
+import Loader from "../loader";
+import { inviteMembers } from "@/actions/user";
 
 type Props = {
-  workspaceId: string
-}
+  workspaceId: string;
+};
 
 const Search = ({ workspaceId }: Props) => {
   const { query, onSearchQuery, isFetching, onUsers } = useSearch(
-    'get-users',
-    'USERS'
-  )
-
-
+    "get-users",
+    "USERS"
+  );
 
   const { mutate, isPending } = useMutationData(
-    ['invite-member'],
+    ["invite-member"],
     (data: { recieverId: string; email: string }) =>
       inviteMembers(workspaceId, data.recieverId, data.email)
-  )
+  );
 
   return (
     <div className="flex flex-col gap-y-5">
@@ -70,13 +68,10 @@ const Search = ({ workspaceId }: Props) => {
                   onClick={() =>
                     mutate({ recieverId: user.id, email: user.email })
                   }
-                  variant={'default'}
+                  variant={"default"}
                   className="w-5/12 font-bold"
                 >
-                  <Loader
-                    state={isPending}
-                    color="#000"
-                  >
+                  <Loader state={isPending} color="#000">
                     Invite
                   </Loader>
                 </Button>
@@ -86,7 +81,7 @@ const Search = ({ workspaceId }: Props) => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default Search
+export default Search;

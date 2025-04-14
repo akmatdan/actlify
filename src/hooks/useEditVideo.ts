@@ -1,7 +1,7 @@
-import { editVideoInfoSchema } from '@/components/forms/edit-video/schema'
-import useZodForm from './useZodForm'
-import { useMutationData } from './useMutationData'
-import { editVideoInfo } from '@/actions/workspace'
+import { editVideoInfoSchema } from "@/components/forms/edit-video/schema";
+import useZodForm from "./useZodForm";
+import { useMutationData } from "./useMutationData";
+import { editVideoInfo } from "@/actions/workspace";
 
 export const useEditVideo = (
   videoId: string,
@@ -9,11 +9,11 @@ export const useEditVideo = (
   description: string
 ) => {
   const { mutate, isPending } = useMutationData(
-    ['edit-video'],
+    ["edit-video"],
     (data: { title: string; description: string }) =>
       editVideoInfo(videoId, data.title, data.description),
-    'preview-video'
-  )
+    "preview-video"
+  );
   const { errors, onFormSubmit, register } = useZodForm(
     editVideoInfoSchema,
     mutate,
@@ -21,7 +21,7 @@ export const useEditVideo = (
       title,
       description,
     }
-  )
+  );
 
-  return { onFormSubmit, register, errors, isPending }
-}
+  return { onFormSubmit, register, errors, isPending };
+};

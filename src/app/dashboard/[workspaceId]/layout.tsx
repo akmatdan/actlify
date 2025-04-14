@@ -13,8 +13,8 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 import Sidebar from "@/components/global/sidebar";
-import GlobalHeader from "@/components/global/global-header";
 import InfoBar from "@/components/global/info-bar";
+import GlobalHeader from "@/components/global/global-header";
 
 type Props = {
   params: { workspaceId: string };
@@ -32,6 +32,8 @@ const Layout = async ({ params: { workspaceId }, children }: Props) => {
   }
 
   if (!hasAccess.data?.workspace) return null;
+
+  const currentWorkspace = hasAccess.data.workspace;
 
   const query = new QueryClient();
 
@@ -52,6 +54,7 @@ const Layout = async ({ params: { workspaceId }, children }: Props) => {
         <main className="flex-1 flex flex-col overflow-hidden">
           <InfoBar activeWorkspaceId={workspaceId} />
           <div className="flex-1 overflow-y-auto p-6">
+            <GlobalHeader workspace={currentWorkspace} />
             <div className="mt-4">{children}</div>
           </div>
         </main>

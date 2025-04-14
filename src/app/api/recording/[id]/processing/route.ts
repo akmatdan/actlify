@@ -41,6 +41,7 @@ export async function POST(
         subscription: {
           select: { plan: true },
         },
+        analyticsUsage: true,
       },
     });
 
@@ -105,6 +106,7 @@ export async function POST(
     return NextResponse.json({
       status: 200,
       plan: user.subscription?.plan ?? "FREE",
+      analyticsUsage: user.analyticsUsage ?? 0,
       video: newVideo,
     });
   } catch (error) {

@@ -10,8 +10,13 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import VideoTranscript from "../../video-transcript";
-import { VideoResponse } from "@/types/index.type";
+import { VideoResponse, PreviewVideoPayload } from "@/types/index.type";
 import VideoTasks from "../../video-tasks";
+import AiTools from "../../ai-tools";
+import { toast } from "sonner";
+import { getUserProfile } from "@/actions/user";
+import { useQueryData } from "@/hooks/useQueryData";
+import { User as PrismaUser } from "@prisma/client";
 
 type Props = {
   videoId: string;
@@ -20,15 +25,31 @@ type Props = {
 
 const VideoPreview = ({ videoId, initialVideoData }: Props) => {
   const router = useRouter();
-  const [activeContentTab, setActiveContentTab] = useState("Transcript");
   const { videoStates } = useSocket();
-  const [aiTasks, setAiTasks] = useState<any[]>([]);
+  const [aiTasks, setAiTasks] = useState<Array<any>>([]);
   const [isLoadingTasks, setIsLoadingTasks] = useState(false);
+  const [isMerging, setIsMerging] = useState(false);
 
-  const video = initialVideoData?.data;
+  const video = initialVideoData?.data as PreviewVideoPayload | undefined;
   const status = initialVideoData?.status;
   const isAuthor = initialVideoData?.author;
   const isQueryLoading = !initialVideoData;
+  const projectId = video?.projectId;
+  const workspaceId =
+    video?.Project?.workspaceId ?? video?.Folder?.WorkSpace?.id;
+  const analyticsUsage = video?.User?.analyticsUsage ?? 0;
+
+  // Fetch current logged-in user data with correct type assertion
+  const { data: userProfileResponse } = useQueryData(
+    ["user-profile"],
+    getUserProfile,
+    {
+      enabled: !!workspaceId,
+    }
+  ) as { data?: { status: number; data?: PrismaUser } }; // Assert full response shape
+
+  // Extract the actual user profile from the response data
+  const currentUser = userProfileResponse?.data;
 
   const liveState = videoStates[videoId];
 
@@ -68,30 +89,80 @@ const VideoPreview = ({ videoId, initialVideoData }: Props) => {
 
   useEffect(() => {
     const fetchAITasks = async () => {
-      if (!video?.id || isBusy || hasFailed) return;
+      if (!video?.id || isQueryLoading || isBusy || hasFailed) return;
 
+      if (aiTasks.length > 0 || isLoadingTasks) return;
+
+      console.log(`[VideoPreview] Fetching AI tasks for video ${video.id}...`);
       setIsLoadingTasks(true);
       try {
         const response = await fetch(`/api/videos/${video.id}/tasks`);
         if (!response.ok) {
-          throw new Error("Failed to fetch tasks");
+          const errorData = await response.text();
+          console.error("Error fetching AI tasks:", response.status, errorData);
+          throw new Error(`Failed to fetch tasks: ${response.statusText}`);
         }
-        const tasks = await response.json();
-        setAiTasks(
-          tasks.map((task: any) => ({
-            ...task,
-            assignees: [{ id: "1", name: "AI Generated", initials: "AI" }],
-          }))
-        );
+        const tasksData = await response.json();
+        console.log("[VideoPreview] AI Tasks fetched:", tasksData);
+        setAiTasks(tasksData || []);
       } catch (error) {
         console.error("Error fetching AI tasks:", error);
+        toast.error("Failed to load AI-generated tasks.");
+        setAiTasks([]);
       } finally {
         setIsLoadingTasks(false);
       }
     };
 
     fetchAITasks();
-  }, [video?.id, isBusy, hasFailed]);
+  }, [
+    video?.id,
+    isQueryLoading,
+    isBusy,
+    hasFailed,
+    isLoadingTasks,
+    aiTasks.length,
+  ]);
+
+  const handleMergeTasks = async (selectedAiTaskIds: string[]) => {
+    if (!projectId) {
+      toast.error("Project ID is missing. Cannot merge tasks.");
+      return;
+    }
+    if (selectedAiTaskIds.length === 0) {
+      toast.warning("No tasks selected to merge.");
+      return;
+    }
+
+    setIsMerging(true);
+    toast.info(`Merging ${selectedAiTaskIds.length} tasks...`);
+
+    try {
+      const response = await fetch("/api/tasks/merge-ai", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ aiTaskIds: selectedAiTaskIds, projectId }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to merge tasks");
+      }
+
+      toast.success(
+        `${result.createdCount || "Selected"} tasks merged into project.`
+      );
+      setAiTasks([]);
+    } catch (error: any) {
+      console.error("Error merging tasks:", error);
+      toast.error(`Merge failed: ${error.message}`);
+    } finally {
+      setIsMerging(false);
+    }
+  };
 
   if (isQueryLoading) {
     return (
@@ -230,90 +301,50 @@ const VideoPreview = ({ videoId, initialVideoData }: Props) => {
           )}
         </div>
 
-        <div className="lg:w-[400px] xl:w-[500px] min-w-0 max-h-[calc(100vh-200px)] overflow-y-auto">
-          {!isBusy && !hasFailed && (
-            <div className="bg-[#1D1D1D] rounded-xl p-5">
-              <h3 className="text-xl font-semibold mb-4 text-white">
-                Meeting Details
-              </h3>
-              <p className="text-muted-foreground">
-                Detailed analysis like topics, insights, speaking time, etc.,
-                will appear here. (MeetingDetailsSidebar component to be
-                implemented)
-              </p>
-            </div>
-          )}
+        <div className="lg:w-[400px] xl:w-[500px] min-w-0 max-h-[calc(100vh-200px)] overflow-y-auto flex flex-col">
           {isBusy && !hasFailed && (
             <div className="bg-[#1D1D1D] rounded-xl p-5 h-full flex items-center justify-center text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin mr-2" />
-              <span>Loading meeting details...</span>
+              <span>{getStatusText()}</span>
             </div>
           )}
-        </div>
-      </div>
-
-      {!isBusy && !hasFailed && (
-        <div className="mt-8 flex flex-col flex-grow">
-          <div className="flex gap-x-4 border-b border-[#2D2D2D] pb-2 mb-6">
-            <button
-              onClick={() => setActiveContentTab("Transcript")}
-              className={`pb-2 font-medium ${
-                activeContentTab === "Transcript"
-                  ? "text-white border-b-2 border-white"
-                  : "text-[#707070]"
-              }`}
-              disabled={!video.transcript}
-            >
-              Transcript
-            </button>
-            <button
-              onClick={() => setActiveContentTab("Tasks")}
-              className={`pb-2 font-medium ${
-                activeContentTab === "Tasks"
-                  ? "text-white border-b-2 border-white"
-                  : "text-[#707070]"
-              }`}
-            >
-              Tasks
-            </button>
-          </div>
-
-          <div className="flex-grow">
-            {activeContentTab === "Transcript" && video.transcript && (
-              <VideoTranscript
-                transcript={video.transcript}
+          {hasFailed && (
+            <div className="bg-[#1D1D1D] rounded-xl p-5 h-full flex items-center justify-center text-destructive">
+              <AlertTriangle className="h-5 w-5 mr-2" />
+              <span>Processing failed. Cannot load AI tools.</span>
+            </div>
+          )}
+          {!isBusy &&
+            !hasFailed &&
+            (!video.User || !projectId || !workspaceId) && (
+              <div className="bg-[#1D1D1D] rounded-xl p-5 h-full flex items-center justify-center text-muted-foreground">
+                <AlertTriangle className="h-5 w-5 mr-2" />
+                <span>Could not load necessary data for AI tools.</span>
+              </div>
+            )}
+          {!isBusy &&
+            !hasFailed &&
+            video.User &&
+            projectId &&
+            workspaceId &&
+            currentUser && (
+              <AiTools
                 videoId={videoId}
-                workspaceId={video.Folder?.WorkSpace?.id || "unknown-workspace"}
-                projectId={video.projectId}
+                plan={video.User?.subscription?.plan ?? "FREE"}
+                trial={currentUser?.trial ?? false}
+                aiTasks={aiTasks}
+                isLoadingTasks={isLoadingTasks}
+                onMergeTasks={handleMergeTasks}
+                transcript={video.transcript}
+                isProcessing={isBusy}
+                workspaceId={workspaceId}
+                projectId={projectId}
+                analyticsUsage={currentUser?.analyticsUsage ?? 0}
+                currentUser={currentUser}
               />
             )}
-            {activeContentTab === "Transcript" && !video.transcript && (
-              <div className="text-center py-8 text-muted-foreground">
-                Transcript not available.
-              </div>
-            )}
-            {activeContentTab === "Tasks" && (
-              <div>
-                {isLoadingTasks ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
-                    <span>Generating AI tasks...</span>
-                  </div>
-                ) : (
-                  <VideoTasks tasks={aiTasks} />
-                )}
-              </div>
-            )}
-          </div>
         </div>
-      )}
-
-      {isBusy && !hasFailed && (
-        <div className="mt-8 flex items-center justify-center text-muted-foreground py-8">
-          <Loader2 className="h-5 w-5 animate-spin mr-2" />
-          <span>Loading content...</span>
-        </div>
-      )}
+      </div>
     </div>
   );
 };

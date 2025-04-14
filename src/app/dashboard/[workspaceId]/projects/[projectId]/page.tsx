@@ -1,7 +1,7 @@
 import React from "react";
 import { getProjectById, getVideosByProjectId } from "@/actions/project"; // Import actions
 import { getTasksByProjectId } from "@/actions/task";
-import { Task, Video, Project, User } from "@prisma/client";
+import { Task, Video, Project, User, Subscription } from "@prisma/client";
 import { Prisma } from "@prisma/client"; // Import Prisma namespace for combined types
 import ProjectHeader from "@/components/global/project/project-header"; // Import new component
 import ProjectViewManager from "@/components/global/project/project-view-manager"; // Import new client component
@@ -10,13 +10,18 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 // import { getAuth } from "@clerk/nextjs/server";
 import { client as prisma } from "@/lib/prisma"; // Import prisma client
 
-// Define type including workspace name AND workspace owner (User)
+// Define User with Subscription
+type UserWithSubscription = Prisma.UserGetPayload<{
+  include: { subscription: true };
+}>;
+
+// Define type including workspace name AND workspace owner (User with Subscription)
 type ProjectWithDetails = Prisma.ProjectGetPayload<{
   include: {
     WorkSpace: {
       select: {
         name: true;
-        User: true; // Include the full User object from WorkSpace
+        User: { include: { subscription: true } }; // Include user with subscription
       };
     };
   };
@@ -34,14 +39,14 @@ const ProjectDetailPage = async ({
   // const clerkId = session.userId;
 
   // --- Data Fetching ---
-  // Fetch Project, including Workspace owner
+  // Fetch Project, including Workspace owner and their subscription
   const project = await prisma.project.findUnique({
     where: { id: projectId },
     include: {
       WorkSpace: {
         select: {
           name: true,
-          User: true, // Include the full User object from WorkSpace
+          User: { include: { subscription: true } }, // Include user with subscription
         },
       },
     },
@@ -105,6 +110,22 @@ const ProjectDetailPage = async ({
   }
   // TODO: Add better error handling for tasks/videos if needed
 
+  const currentProjectUser = project.WorkSpace?.User;
+  const plan = currentProjectUser?.subscription?.plan || "FREE";
+
+  if (!currentProjectUser) {
+    // Handle case where the project creator (workspace owner) is missing
+    // This might be an error state or you might assign a default user/plan
+    console.error(
+      `Project ${projectId} has no associated workspace owner user.`
+    );
+    return (
+      <div className="p-6 text-center text-destructive">
+        Error: Project owner not found.
+      </div>
+    );
+  }
+
   // --- Rendering ---
   return (
     <div className="flex flex-col h-full">
@@ -112,10 +133,17 @@ const ProjectDetailPage = async ({
       <ProjectHeader
         project={project as ProjectWithDetails}
         members={combinedMembers}
+        plan={plan} // Pass plan to header
       />
 
       <div className="flex-grow flex flex-col overflow-hidden mt-4">
-        <ProjectViewManager initialTasks={tasks} />
+        <ProjectViewManager
+          initialTasks={tasks}
+          projectId={projectId}
+          workspaceId={workspaceId}
+          currentUser={currentProjectUser} // Pass the non-null user
+          plan={plan} // Pass the determined plan
+        />
       </div>
     </div>
   );

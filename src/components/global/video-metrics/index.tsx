@@ -8,57 +8,116 @@ import {
   FileText,
   BarChart3,
   MessageCircle,
+  HelpCircle,
+  Smile,
+  Frown,
+  Meh,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 
 interface VideoMetricsProps {
   transcript: string | null | undefined;
-  actionItemsCount: number;
-  decisionCount: number;
-  duration: string;
-  participantCount: number;
 }
 
-const VideoMetrics: React.FC<VideoMetricsProps> = ({
-  transcript,
-  actionItemsCount,
-  decisionCount,
-  duration,
-  participantCount,
-}) => {
-  // Calculate speaking time percentages
-  const getSpeakingTime = () => {
-    if (!transcript) return [];
+// Basic sentiment keywords
+const positiveWords = new Set([
+  "great",
+  "good",
+  "excellent",
+  "awesome",
+  "love",
+  "happy",
+  "success",
+  "agree",
+  "support",
+  "benefit",
+  "achieved",
+  "completed",
+]);
+const negativeWords = new Set([
+  "problem",
+  "issue",
+  "bad",
+  "terrible",
+  "concern",
+  "challenge",
+  "difficult",
+  "disagree",
+  "blocker",
+  "risk",
+  "failed",
+  "unable",
+]);
+
+// Action item keywords
+const actionItemKeywords = new Set([
+  "action item",
+  "todo",
+  "follow up",
+  "next step",
+  "assign",
+  "task",
+  "responsible",
+  "need to",
+  "will do",
+]);
+
+// Decision keywords
+const decisionKeywords = new Set([
+  "decided",
+  "decision",
+  "agreement",
+  "agreed",
+  "conclude",
+  "conclusion",
+  "finalized",
+  "approved",
+  "confirmed",
+]);
+
+// Compile keyword regex for efficiency
+const actionItemRegex = new RegExp(
+  `\\b(${Array.from(actionItemKeywords).join("|")})\\b`,
+  "gi"
+);
+const decisionRegex = new RegExp(
+  `\\b(${Array.from(decisionKeywords).join("|")})\\b`,
+  "gi"
+);
+
+const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript }) => {
+  // --- Metric Calculation ---
+  const calculateMetrics = React.useCallback(() => {
+    if (!transcript) {
+      return {
+        duration: "0 min",
+        participantCount: 0,
+        actionItemsCount: 0,
+        decisionCount: 0,
+        questionCount: 0,
+        sentimentScore: 0, // 0 for neutral, >0 positive, <0 negative
+        sentimentLabel: "Neutral",
+        sentimentIcon: Meh,
+        speakingTimes: [],
+        keyTopics: [],
+      };
+    }
+
+    let duration = "0 min";
+    let participantCount = 0;
+    let actionItemsCount = 0;
+    let decisionCount = 0;
+    let questionCount = 0;
+    let positiveScore = 0;
+    let negativeScore = 0;
 
     const speakerMap = new Map<string, number>();
-    let totalLines = 0;
+    const speakerSet = new Set<string>();
+    const wordCount = new Map<string, number>();
+    let totalLinesWithSpeaker = 0;
+    let latestTimestampMinutes = -1; // Track the latest timestamp found
 
-    transcript.split("\n").forEach((line) => {
-      const match = line.match(/^\s*\[(\d{2}:\d{2})\]\s*([^:]+?):/);
-      if (match) {
-        const speaker = match[2].trim();
-        speakerMap.set(speaker, (speakerMap.get(speaker) || 0) + 1);
-        totalLines++;
-      }
-    });
-
-    // Sort by speaking time (most to least)
-    return Array.from(speakerMap.entries())
-      .map(([name, lines]) => ({
-        name,
-        percentage: Math.round((lines / totalLines) * 100),
-        lines,
-      }))
-      .sort((a, b) => b.percentage - a.percentage)
-      .slice(0, 5); // Show top 5 speakers
-  };
-
-  // Extract key topics
-  const getKeyTopics = () => {
-    if (!transcript) return [];
-
-    // Words to ignore
+    // Stop words for topic extraction
     const stopWords = new Set([
       "a",
       "an",
@@ -137,11 +196,9 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({
       "okay",
       "yeah",
       "yes",
-      "no",
-      "um",
       "uh",
+      "um",
       "well",
-      "so",
       "know",
       "going",
       "get",
@@ -150,88 +207,270 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({
       "really",
       "see",
       "want",
-      "wanted",
       "needs",
       "need",
       "have",
       "has",
       "had",
+      "do",
+      "does",
+      "did",
+      "let's",
+      "actually",
+      "also",
+      "make",
+      "mean",
+      "right",
+      "thats",
+      "this",
+      "that",
+      "these",
+      "those",
+      // Add more domain-specific stop words if needed
     ]);
 
-    // Count word occurrences
-    const wordCount = new Map<string, number>();
-    const content = transcript.toLowerCase();
+    // --- Transcript Line-by-Line Processing ---
+    const lines = transcript.split("\n");
+    lines.forEach((line) => {
+      const lowerLine = line.toLowerCase();
+      let lineContentForAnalysis = lowerLine; // Default to full line
 
-    // Extract words from the transcript
-    content.split(/\s+/).forEach((word) => {
-      // Clean up the word (remove punctuation)
-      const cleaned = word.replace(/[^\w]/g, "");
-      if (cleaned.length > 3 && !stopWords.has(cleaned)) {
-        wordCount.set(cleaned, (wordCount.get(cleaned) || 0) + 1);
+      // 1. Check for Speaker pattern first
+      const speakerMatch = lowerLine.match(
+        // Optional timestamp, capture speaker name (not just digits, not too long) before colon
+        /^\\s*(?:\\[\\d{2}:\\d{2}(?:\\.\\d+)?\\]\\s*)?([^:]{1,30}?):(.*)/
+      );
+
+      if (speakerMatch && speakerMatch[1] && isNaN(parseInt(speakerMatch[1]))) {
+        // Check if speaker name isn't just a number
+        const speaker = speakerMatch[1].trim();
+        lineContentForAnalysis = speakerMatch[2] || ""; // Use content after colon for analysis
+
+        if (speaker && speaker.length < 30) {
+          // Basic sanity check
+          speakerSet.add(speaker);
+          speakerMap.set(speaker, (speakerMap.get(speaker) || 0) + 1);
+          totalLinesWithSpeaker++;
+        }
+      } else {
+        // If no speaker match, use the whole line for keyword/topic analysis
+        lineContentForAnalysis = lowerLine;
       }
+
+      // 2. Process Duration - Find the latest timestamp across all lines
+      const timeMatches = line.match(/\\[(\\d{2}):(\\d{2})(?:\\.\\d+)?\\]/g); // Match MM:SS or MM:SS.ms
+      if (timeMatches) {
+        timeMatches.forEach((ts) => {
+          const match = ts.match(/\\[(\\d{2}):(\\d{2})(?:\\.\\d+)?\\]/);
+          if (match) {
+            const hours = parseInt(match[1]); // Assuming HH:MM if > 59, else MM:SS format
+            const minutes = parseInt(match[2]);
+            const currentTotalMinutes = (hours > 59 ? 0 : hours * 60) + minutes; // Handle HH:MM vs MM:SS
+            if (
+              !isNaN(currentTotalMinutes) &&
+              currentTotalMinutes > latestTimestampMinutes
+            ) {
+              latestTimestampMinutes = currentTotalMinutes;
+            }
+          }
+        });
+      }
+
+      // 3. Process Content for Keywords, Questions, Topics
+
+      // Action Items & Decisions (using regex on relevant line content)
+      if (lineContentForAnalysis.match(actionItemRegex)) {
+        actionItemsCount++;
+      }
+      if (lineContentForAnalysis.match(decisionRegex)) {
+        decisionCount++;
+      }
+
+      // Questions (check original line for '?')
+      if (line.includes("?")) {
+        questionCount++;
+      }
+
+      // Sentiment & Key Topics (word processing on relevant line content)
+      lineContentForAnalysis.split(/\\s+/).forEach((word) => {
+        // Clean: keep letters, numbers, apostrophes, hyphens. Remove leading/trailing junk.
+        const cleaned = word.replace(/[^a-zA-Z0-9'-]/g, "").trim();
+
+        // Basic check to filter out speaker-like artifacts or pure numbers
+        if (
+          !cleaned ||
+          cleaned.length <= 2 ||
+          /^\\d+$/.test(cleaned) ||
+          /speaker/i.test(cleaned)
+        ) {
+          return;
+        }
+
+        // Sentiment Scoring
+        if (positiveWords.has(cleaned)) positiveScore++;
+        if (negativeWords.has(cleaned)) negativeScore++;
+
+        // Topic Word Counting
+        if (!stopWords.has(cleaned)) {
+          // Check stop words *after* cleaning
+          wordCount.set(cleaned, (wordCount.get(cleaned) || 0) + 1);
+        }
+      });
     });
 
-    // Get top topics
-    return Array.from(wordCount.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([word, count]) => {
-        // Calculate a relative percentage for visualization
-        const percentage = Math.min(100, Math.max(20, Math.round(count / 3)));
-        return { word, count, percentage };
-      });
-  };
+    // --- Post-Processing ---
 
-  const speakingTimes = getSpeakingTime();
-  const keyTopics = getKeyTopics();
+    // Format Duration based on the latest timestamp found
+    if (latestTimestampMinutes >= 0) {
+      if (latestTimestampMinutes < 60) {
+        duration = `${latestTimestampMinutes} min`;
+      } else {
+        const displayHours = Math.floor(latestTimestampMinutes / 60);
+        const displayMinutes = latestTimestampMinutes % 60;
+        duration = `${displayHours}h ${displayMinutes}m`;
+      }
+    }
+
+    participantCount = speakerSet.size;
+
+    // Final Sentiment Calculation
+    const sentimentScore = positiveScore - negativeScore;
+    let sentimentLabel = "Neutral";
+    let sentimentIcon = Meh;
+    if (sentimentScore > 5) {
+      // Threshold can be adjusted
+      sentimentLabel = "Positive";
+      sentimentIcon = Smile;
+    } else if (sentimentScore < -5) {
+      // Threshold can be adjusted
+      sentimentLabel = "Negative";
+      sentimentIcon = Frown;
+    }
+
+    // Speaking Time Calculation
+    const speakingTimes = Array.from(speakerMap.entries())
+      .map(([name, lines]) => ({
+        name,
+        percentage:
+          totalLinesWithSpeaker > 0
+            ? Math.round((lines / totalLinesWithSpeaker) * 100)
+            : 0,
+        lines,
+      }))
+      .sort((a, b) => b.percentage - a.percentage)
+      .slice(0, 5); // Show top 5 speakers
+
+    // Key Topics Calculation
+    const totalWords = Array.from(wordCount.values()).reduce(
+      (sum, count) => sum + count,
+      1
+    ); // Avoid division by zero
+    const keyTopics = Array.from(wordCount.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 7) // Show top 7 topics
+      .map(([word, count]) => ({
+        word,
+        count,
+        // More relative percentage for bar height
+        percentage: Math.min(
+          100,
+          Math.max(10, Math.round((count / totalWords) * 500))
+        ), // Adjust multiplier for scaling
+      }));
+
+    return {
+      duration,
+      participantCount,
+      actionItemsCount,
+      decisionCount,
+      questionCount,
+      sentimentScore,
+      sentimentLabel,
+      sentimentIcon,
+      speakingTimes,
+      keyTopics,
+    };
+  }, [transcript]);
+
+  const metrics = calculateMetrics();
+
+  // Handle case where transcript is loading or null
+  if (!transcript) {
+    // Optional: Render a loading state or placeholder
+    return (
+      <div className="text-center text-muted-foreground p-8">
+        Calculating insights...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* Meeting Summary Card */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#141414] p-4 rounded-lg">
-          <div className="flex items-center gap-2 mb-1">
-            <Clock className="h-4 w-4 text-blue-400" />
-            <span className="text-gray-400 text-sm">Duration</span>
-          </div>
-          <p className="text-xl font-bold">{duration}</p>
-        </div>
-
-        <div className="bg-[#141414] p-4 rounded-lg">
-          <div className="flex items-center gap-2 mb-1">
-            <Users className="h-4 w-4 text-green-400" />
-            <span className="text-gray-400 text-sm">Participants</span>
-          </div>
-          <p className="text-xl font-bold">{participantCount}</p>
-        </div>
-
+      {/* Meeting Summary Card - Updated with new metrics */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {" "}
+        {/* Adjusted grid for 6 items */}
         <div className="bg-[#141414] p-4 rounded-lg">
           <div className="flex items-center gap-2 mb-1">
             <CheckSquare className="h-4 w-4 text-purple-400" />
             <span className="text-gray-400 text-sm">Action Items</span>
           </div>
-          <p className="text-xl font-bold">{actionItemsCount}</p>
+          <p className="text-xl font-bold">{metrics.actionItemsCount}</p>
         </div>
-
         <div className="bg-[#141414] p-4 rounded-lg">
           <div className="flex items-center gap-2 mb-1">
             <FileText className="h-4 w-4 text-yellow-400" />
             <span className="text-gray-400 text-sm">Decisions</span>
           </div>
-          <p className="text-xl font-bold">{decisionCount}</p>
+          <p className="text-xl font-bold">{metrics.decisionCount}</p>
+        </div>
+        {/* New Metric: Questions */}
+        <div className="bg-[#141414] p-4 rounded-lg">
+          <div className="flex items-center gap-2 mb-1">
+            <HelpCircle className="h-4 w-4 text-orange-400" />
+            <span className="text-gray-400 text-sm">Questions Asked</span>
+          </div>
+          <p className="text-xl font-bold">{metrics.questionCount}</p>
+        </div>
+        {/* New Metric: Sentiment */}
+        <div className="bg-[#141414] p-4 rounded-lg">
+          <div className="flex items-center gap-2 mb-1">
+            <metrics.sentimentIcon
+              className={`h-4 w-4 ${
+                metrics.sentimentLabel === "Positive"
+                  ? "text-green-400"
+                  : metrics.sentimentLabel === "Negative"
+                  ? "text-red-400"
+                  : "text-gray-400"
+              }`}
+            />
+            <span className="text-gray-400 text-sm">Sentiment</span>
+          </div>
+          <p
+            className={`text-xl font-bold ${
+              metrics.sentimentLabel === "Positive"
+                ? "text-green-400"
+                : metrics.sentimentLabel === "Negative"
+                ? "text-red-400"
+                : "text-gray-300"
+            }`}
+          >
+            {metrics.sentimentLabel}
+          </p>
         </div>
       </div>
 
-      {/* Speaking Time Card */}
+      {/* Speaking Time Card (remains similar) */}
       <div className="bg-[#141414] p-5 rounded-lg">
-        <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          {" "}
+          {/* Increased mb */}
           <MessageCircle className="w-5 h-5 text-blue-400" />
-          Speaking Time
+          Speaking Time Distribution (Top 5)
         </h3>
-
-        {speakingTimes.length > 0 ? (
+        {metrics.speakingTimes.length > 0 ? (
           <div className="space-y-3">
-            {speakingTimes.map((speaker, index) => (
+            {metrics.speakingTimes.map((speaker, index) => (
               <div key={index} className="space-y-1">
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-gray-300 truncate max-w-[70%]">
@@ -249,38 +488,45 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 text-sm">
-            Speaking time data not available.
+          <p className="text-sm text-gray-500">
+            No speaker data found in transcript.
           </p>
         )}
       </div>
 
-      {/* Key Topics Card */}
+      {/* Key Topics Card - Updated Visualization */}
       <div className="bg-[#141414] p-5 rounded-lg">
-        <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-yellow-400" />
-          Key Topics
+        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          {" "}
+          {/* Increased mb */}
+          <BarChart3 className="w-5 h-5 text-teal-400" /> {/* Changed Icon */}
+          Key Topics Discussed (Top 7)
         </h3>
-
-        {keyTopics.length > 0 ? (
+        {metrics.keyTopics.length > 0 ? (
           <div className="space-y-3">
-            {keyTopics.map((topic, index) => (
-              <div key={index} className="space-y-1">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-300 capitalize">{topic.word}</span>
-                  <span className="text-gray-400">{topic.count} mentions</span>
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-2">
+            {metrics.keyTopics.map((topic, index) => (
+              <div key={index} className="flex items-center gap-3">
+                <span className="text-sm text-gray-300 w-24 truncate capitalize">
+                  {topic.word}
+                </span>
+                <div className="flex-1 bg-gray-700 rounded-full h-3 relative">
                   <div
-                    className="bg-yellow-500 h-2 rounded-full"
+                    className="bg-teal-500 h-3 rounded-full" // Changed color
                     style={{ width: `${topic.percentage}%` }}
                   />
+                  {/* Optional: Display count inside or next to bar if space allows */}
+                  {/* <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs text-white font-medium">{topic.count}</span> */}
                 </div>
+                <span className="text-xs text-gray-500 w-8 text-right">
+                  {topic.count}
+                </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 text-sm">Topic data not available.</p>
+          <p className="text-sm text-gray-500">
+            Not enough data to determine key topics.
+          </p>
         )}
       </div>
     </div>

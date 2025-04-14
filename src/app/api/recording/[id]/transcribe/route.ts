@@ -25,6 +25,11 @@ export async function POST(
       },
       select: {
         id: true,
+        // Select subscription and usage to check plan and increment
+        subscription: {
+          select: { plan: true },
+        },
+        analyticsUsage: true,
       },
     });
 
@@ -166,6 +171,26 @@ export async function POST(
 
     if (transcribed) {
       console.log("🟢 Transcribed successfully (including task processing)");
+
+      // --- Increment analyticsUsage for FREE users ---
+      if (user.subscription?.plan === "FREE") {
+        try {
+          await client.user.update({
+            where: { id: databaseUserId },
+            data: { analyticsUsage: { increment: 1 } },
+          });
+          console.log(
+            `[API /transcribe] Incremented analyticsUsage for FREE user ${databaseUserId}`
+          );
+        } catch (incrementError) {
+          console.error(
+            `🔴 [API /transcribe] Failed to increment analyticsUsage for user ${databaseUserId}:`,
+            incrementError
+          );
+          // Decide if this should be a critical error or just logged
+        }
+      }
+      // --- End Increment ---
 
       // Only attempt to update knowledge base if the API URL is configured
       if (process.env.VOICEFLOW_KNOWLEDGE_BASE_API) {

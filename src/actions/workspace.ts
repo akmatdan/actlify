@@ -370,6 +370,11 @@ export const getPreviewVideo = async (videoId: string) => {
             },
           },
         },
+        Project: {
+          select: {
+            workspaceId: true,
+          },
+        },
         suggestedTasks: {
           select: {
             id: true,
@@ -385,14 +390,20 @@ export const getPreviewVideo = async (videoId: string) => {
         },
         User: {
           select: {
+            id: true,
+            email: true,
             firstname: true,
             lastname: true,
             clerkid: true,
+            image: true,
+            createdAt: true,
+            firstView: true,
             subscription: {
               select: {
                 plan: true,
               },
             },
+            analyticsUsage: true,
             trial: true,
           },
         },
@@ -402,6 +413,10 @@ export const getPreviewVideo = async (videoId: string) => {
     if (video) {
       console.log(
         `[getPreviewVideo] Found video: ${video.id}, Title: ${video.title}`
+      );
+      // Log the fetched user data including analyticsUsage
+      console.log(
+        `[getPreviewVideo] Fetched User Data: Plan=${video.User?.subscription?.plan}, Usage=${video.User?.analyticsUsage}`
       );
       return {
         status: 200,

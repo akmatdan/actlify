@@ -123,16 +123,21 @@ async function getVideoAndWorkspace(
   videoId: string,
   providedWorkspaceId?: string
 ) {
-  const video = await (client as any).video.findUnique({
+  const video = await client.video.findUnique({
     where: {
       id: videoId,
     },
     include: {
-      WorkSpace: true,
+      Project: {
+        include: {
+          WorkSpace: true,
+        },
+      },
     },
   });
 
-  const targetWorkspaceId = providedWorkspaceId || video?.WorkSpace?.id;
+  const targetWorkspaceId =
+    providedWorkspaceId || video?.Project?.WorkSpace?.id;
 
   return { video, targetWorkspaceId };
 }
@@ -144,7 +149,7 @@ async function getSuggestedTasksByIds(
   taskIds: string[],
   videoId: string
 ): Promise<SuggestedTask[]> {
-  return await (client as any).suggestedTask.findMany({
+  return await client.suggestedTask.findMany({
     where: {
       id: {
         in: taskIds,
@@ -163,28 +168,30 @@ async function createTasksFromSuggestions(
   workspaceId: string,
   userId: string
 ) {
+  const video = await client.video.findUnique({
+    where: { id: videoId },
+    select: { projectId: true },
+  });
+
+  if (!video?.projectId) {
+    throw new Error("Video's project not found");
+  }
+
   return await Promise.all(
     suggestedTasks.map(async (suggestedTask) => {
-      // Set default due date (7 days from now)
-      const dueDate = new Date();
-      dueDate.setDate(dueDate.getDate() + 7);
-
-      // Calculate confidence level for priority
       const priority = calculatePriority(suggestedTask.confidence);
-
-      // Format timestamp for display
       const timestamp = formatTimestamp(suggestedTask.startTime);
 
-      return (client as any).task.create({
+      return client.task.create({
         data: {
           title: suggestedTask.text,
           description: `Task suggested from video at ${timestamp}`,
           priority,
           status: "To Do",
-          dueDate,
           videoId,
           workspaceId,
           userId,
+          projectId: video.projectId,
           fromSuggestion: true,
           confidence: suggestedTask.confidence.toString(),
           timestamp,

@@ -152,9 +152,13 @@ const previewVideoSelect = {
     select: {
       id: true,
       WorkSpace: {
-        // Assuming WorkSpace is nested under Folder in Prisma schema
         select: { id: true },
       },
+    },
+  },
+  Project: {
+    select: {
+      workspaceId: true,
     },
   },
   suggestedTasks: {
@@ -180,6 +184,7 @@ const previewVideoSelect = {
           plan: true,
         },
       },
+      analyticsUsage: true,
       trial: true,
     },
   },
@@ -194,8 +199,10 @@ export type PreviewVideoPayload = Prisma.VideoGetPayload<{
 export type VideoResponse = {
   status: number;
   data?: PreviewVideoPayload;
-  author?: boolean; // Keep optional author based on VideoPreview usage
+  author?: boolean;
 };
 
 // Export a SuggestedTask type derived from the payload for potential reuse
 export type SuggestedTask = PreviewVideoPayload["suggestedTasks"][number];
+
+export * from "./task";

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useAIService } from "./useAIService";
+import { useAIService } from "@/hooks/useAIService";
 
 interface VideoAnalyticsData {
   transcription: string | null;
