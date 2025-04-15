@@ -8,18 +8,18 @@ datasource db {
 }
 
 model User {
-  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email          String         @unique
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email          String            @unique
   firstname      String?
   lastname       String?
-  createdAt      DateTime       @default(now())
-  clerkid        String         @unique
+  createdAt      DateTime          @default(now())
+  clerkid        String            @unique
   image          String?
-  trial          Boolean        @default(false)
-  firstView      Boolean        @default(false)
+  trial          Boolean           @default(false)
+  firstView      Boolean           @default(false)
   comment        Comment[]
-  reciever       Invite[]       @relation("reciever")
-  sender         Invite[]       @relation("sender")
+  reciever       Invite[]          @relation("reciever")
+  sender         Invite[]          @relation("sender")
   studio         Media?
   members        Member[]
   notification   Notification[]
@@ -27,8 +27,10 @@ model User {
   videos         Video[]
   workspace      WorkSpace[]
   tasks          Task[]
-  analyticsUsage Int            @default(0)
+  analyticsUsage Int               @default(0)
   Folder         Folder[]
+  extractedTasks ExtractedTask[]
+  integrations   UserIntegration[]
 }
 
 model Comment {
@@ -117,6 +119,7 @@ model Video {
   suggestedTasks SuggestedTask[]
   Task           Task[]
   aiTasks        AITask[]
+  extractedTasks ExtractedTask[]
 }
 
 model Member {
@@ -232,6 +235,21 @@ model AITask {
   @@index([videoId])
 }
 
+model ExtractedTask {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  raw_text  String   @db.Text // The raw text matched by the regex
+  status    String   @default("pending_review") // e.g., pending_review, added_to_tasks, dismissed
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  video   Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  videoId String @db.Uuid // Specify Uuid type to match Video.id
+
+  // Optional: Add user if needed, maybe the user who initiated the extraction?
+  user   User?   @relation(fields: [userId], references: [clerkid]) // Assuming clerkid is the user identifier
+  userId String?
+}
+
 enum Type {
   PERSONAL
   PUBLIC
@@ -245,4 +263,28 @@ enum PRESET {
 enum SUBSCRIPTION_PLAN {
   PRO
   FREE
+}
+
+// Define Enum for Integration Providers
+enum IntegrationProvider {
+  LOOM
+  ZOOM
+}
+
+// Model for Storing User Integrations (OAuth Tokens, etc.)
+model UserIntegration {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String              @db.Uuid
+  provider       IntegrationProvider // LOOM, ZOOM, etc.
+  accessToken    String              @db.Text // Access tokens can be long
+  refreshToken   String?             @db.Text // Refresh tokens might be optional or long
+  tokenExpiresAt DateTime? // When the access token expires
+  scope          String? // Store granted permissions if needed
+  externalUserId String? // Store the Loom User ID if needed
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider]) // A user can only have one integration per provider
 }

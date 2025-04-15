@@ -396,9 +396,6 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
               <Menu />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="p-0 w-[300px]">
-            <SidebarContent />
-          </SheetContent>
         </Sheet>
       </div>
     </>
