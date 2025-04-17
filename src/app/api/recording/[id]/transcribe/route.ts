@@ -45,6 +45,8 @@ export async function POST(
 
     // Extract suggested tasks if they exist
     const aiSuggestedTasks = body.suggestedTasks || []; // Ensure it's an array
+    // Extract key topic phrases if they exist
+    const keyTopicPhrases = body.keyTopicPhrases || []; // Ensure it's an array
 
     // --- Add logging before update ---
     console.log("[API /transcribe] Attempting to update video:", {
@@ -54,7 +56,8 @@ export async function POST(
       description: content.summary,
       transcriptExists: !!body.transcript,
       transcriptLength: body.transcript?.length ?? 0,
-      suggestedTasksCount: aiSuggestedTasks.length, // Log just the count instead of the whole array
+      suggestedTasksCount: aiSuggestedTasks.length,
+      keyTopicPhrasesCount: keyTopicPhrases.length, // Log count
     });
     // --- End logging ---
 
@@ -69,6 +72,7 @@ export async function POST(
         description: content.summary,
         transcript: body.transcript,
         // processing: false,
+        keyTopicPhrases: keyTopicPhrases, // Add the phrases here
       },
     });
 

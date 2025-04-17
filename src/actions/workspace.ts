@@ -6,6 +6,17 @@ import { sendEmail } from "./user";
 import { createClient, OAuthStrategy } from "@wix/sdk";
 import { items } from "@wix/data";
 import axios from "axios";
+import { PrismaClient, Task, User } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+// Define TaskWithUser type locally in this file
+// (Consider moving to a shared types file later)
+type TaskWithUser = Task & {
+  User: User | null;
+  // Add other potential relations included in getProjectTasks if needed
+  // assignees?: User[];
+};
 
 export const verifyAccessToWorkspace = async (workspaceId: string) => {
   try {
@@ -46,83 +57,108 @@ export const verifyAccessToWorkspace = async (workspaceId: string) => {
 };
 
 export const getWorkspaceFolders = async (workSpaceId: string) => {
+  // Remove mock data logic
+  // console.log("⚠️ RETURNING MOCK FOLDER DATA FOR SCREENSHOT ⚠️");
+  // const mockFolders = [...];
+  // return { status: 200, data: mockFolders };
+
+  // --- Restore Original Code ---
   try {
-    const isFolders = await client.folder.findMany({
+    const user = await currentUser(); // Re-add user check if needed for authorization
+    if (!user) return { status: 403, data: [] };
+
+    // Verify user has access to this workspace (example check)
+    const access = await verifyAccessToWorkspace(workSpaceId);
+    if (access.status !== 200) {
+      return { status: 403, data: [] };
+    }
+
+    const folders = await prisma.folder.findMany({
       where: {
         workSpaceId,
+        // Add other conditions like userId if folders are user-specific within workspace
+        // userId: user.id // Example if folders are tied to user
       },
       include: {
         _count: {
           select: {
-            videos: true,
+            videos: true, // Ensure video count is included
           },
         },
       },
+      orderBy: {
+        createdAt: "desc", // Or your preferred order
+      },
     });
-    if (isFolders && isFolders.length > 0) {
-      return { status: 200, data: isFolders };
-    }
-    return { status: 404, data: [] };
+
+    // Return data even if empty, status 200 indicates success
+    return { status: 200, data: folders };
   } catch (error) {
-    return { status: 403, data: [] };
+    console.error(
+      `Error fetching folders for workspace ${workSpaceId}:`,
+      error
+    );
+    return { status: 500, data: [], message: "Failed to fetch folders" }; // Return empty array on error
   }
 };
 
-export const getAllUserVideos = async (workSpaceId: string) => {
+export const getAllUserVideos = async (projectId: string) => {
+  // Remove mock data logic
+  // console.log(`⚠️ RETURNING MOCK VIDEO DATA FOR PROJECT: ${projectId} ⚠️`);
+  // const mockVideos = [...];
+  // return { status: 200, data: mockVideos as any };
+
+  // --- Restore Original Code ---
+  console.log(`Fetching all videos for PROJECT: ${projectId}`);
+  if (!projectId) {
+    console.error("getAllUserVideos (by Project): projectId is required");
+    // Consider throwing error for useQuery or return structured error
+    return { status: 400, data: [], message: "Project ID is required" };
+  }
+
   try {
-    const user = await currentUser();
-    if (!user) return { status: 404, data: [] };
+    const user = await currentUser(); // Check user
+    if (!user) return { status: 403, data: [] };
 
-    // Fetch projects within the workspace first
-    const projectsInWorkspace = await client.project.findMany({
-      where: { workspaceId: workSpaceId },
-      select: { id: true },
-    });
+    // TODO: Add check if user has access to this projectId
 
-    const projectIds = projectsInWorkspace.map((p) => p.id);
-
-    if (projectIds.length === 0) {
-      return { status: 200, data: [] }; // Return empty if no projects
-    }
-
-    const videos = await client.video.findMany({
+    const videos = await prisma.video.findMany({
       where: {
-        projectId: { in: projectIds }, // Fetch videos belonging to projects in this workspace
+        projectId: projectId,
+        // Add other conditions like userId if needed
       },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        createdAt: true,
-        source: true,
-        processing: true,
-        projectId: true,
+      include: {
+        User: {
+          // Select necessary User fields
+          select: {
+            id: true,
+            firstname: true,
+            lastname: true,
+            image: true,
+            // Avoid fetching sensitive fields unless needed
+          },
+        },
         Folder: {
+          // Select necessary Folder fields
           select: {
             id: true,
             name: true,
           },
         },
-        User: {
-          select: {
-            firstname: true,
-            lastname: true,
-            image: true,
-          },
-        },
       },
       orderBy: {
-        createdAt: "asc",
+        createdAt: "desc",
       },
     });
-
-    if (videos && videos.length > 0) {
-      return { status: 200, data: videos };
-    }
-
-    return { status: 404 };
+    console.log(`Found ${videos.length} videos for project ${projectId}`);
+    return { status: 200, data: videos };
   } catch (error) {
-    return { status: 400 };
+    console.error(`Error fetching videos for project ${projectId}:`, error);
+    return {
+      status: 500,
+      data: [],
+      message: "Failed to fetch videos for the project",
+    };
   }
 };
 
@@ -391,20 +427,20 @@ export const getPreviewVideo = async (videoId: string) => {
         User: {
           select: {
             id: true,
+            createdAt: true,
             email: true,
             firstname: true,
             lastname: true,
             clerkid: true,
             image: true,
-            createdAt: true,
+            trial: true,
             firstView: true,
+            analyticsUsage: true,
             subscription: {
               select: {
                 plan: true,
               },
             },
-            analyticsUsage: true,
-            trial: true,
           },
         },
       },
@@ -599,5 +635,105 @@ export const howToPost = async () => {
     }
   } catch (error) {
     return { status: 400 };
+  }
+};
+
+export const getFolderVideos = async (folderId: string) => {
+  console.log(`Fetching videos for folder: ${folderId}`);
+  if (!folderId) {
+    console.error("getFolderVideos: folderId is required");
+    return { status: 400, message: "Folder ID is required" };
+  }
+
+  // TODO: Add authorization checks if necessary - can the current user access this folder?
+
+  try {
+    const videos = await client.video.findMany({
+      where: {
+        folderId: folderId,
+        // Add other conditions like 'deleted: false' if applicable
+      },
+      include: {
+        User: true, // Include user data if needed by the video card
+      },
+      orderBy: {
+        createdAt: "desc", // Or your desired order
+      },
+    });
+
+    console.log(`Found ${videos.length} videos in folder ${folderId}`);
+    return { status: 200, data: videos };
+  } catch (error) {
+    console.error(`Error fetching videos for folder ${folderId}:`, error);
+    return { status: 500, message: "Failed to fetch videos for the folder" };
+  }
+};
+
+export const getWorkspaceProjects = async (workspaceId: string) => {
+  console.log(`Fetching projects for workspace: ${workspaceId}`);
+  if (!workspaceId) {
+    console.error("getWorkspaceProjects: workspaceId is required");
+    return { status: 400, message: "Workspace ID is required" };
+  }
+
+  // TODO: Add authorization checks - can user view this workspace?
+
+  try {
+    const projects = await client.project.findMany({
+      where: {
+        workspaceId: workspaceId,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      // Select only needed fields if applicable
+      // select: { id: true, name: true }
+    });
+    console.log(
+      `Found ${projects.length} projects in workspace ${workspaceId}`
+    );
+    return { status: 200, data: projects };
+  } catch (error) {
+    console.error(
+      `Error fetching projects for workspace ${workspaceId}:`,
+      error
+    );
+    return { status: 500, message: "Failed to fetch projects" };
+  }
+};
+
+export const getProjectTasks = async (
+  projectId: string
+): Promise<TaskWithUser[]> => {
+  console.log(`Fetching tasks for project: ${projectId}`);
+  if (!projectId) {
+    console.error("getProjectTasks: projectId is required");
+    throw new Error("Project ID is required");
+  }
+
+  // TODO: Add authorization checks if necessary
+
+  try {
+    const tasks = await prisma.task.findMany({
+      where: {
+        projectId: projectId,
+      },
+      include: {
+        User: true,
+        // TODO: Check if assignees relation needs to be included based on TaskWithUser type
+      },
+      // Correct orderBy format: Array of objects
+      orderBy: [{ status: "asc" }, { order: "asc" }, { createdAt: "desc" }],
+    });
+
+    console.log(`Found ${tasks.length} tasks for project ${projectId}`);
+    // Type assertion might still be needed if Prisma's inferred type doesn't exactly match
+    return tasks as TaskWithUser[];
+  } catch (error) {
+    console.error(`Error fetching tasks for project ${projectId}:`, error);
+    // Log the original error for detailed debugging
+    console.error("Underlying Prisma Error:", error);
+    // Re-throw the generic error so useQuery can catch it
+    throw new Error("Failed to fetch tasks for the project");
   }
 };

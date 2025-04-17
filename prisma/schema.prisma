@@ -97,16 +97,17 @@ model Folder {
 }
 
 model Video {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title       String?  @default("Untilted Video")
-  description String?  @default("No Description")
-  source      String   @unique
-  createdAt   DateTime @default(now())
-  userId      String?  @db.Uuid
-  processing  Boolean  @default(true)
-  views       Int      @default(0)
-  summary     String?
-  transcript  String?
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String?  @default("Untilted Video")
+  description     String?  @default("No Description")
+  source          String   @unique
+  createdAt       DateTime @default(now())
+  userId          String?  @db.Uuid
+  processing      Boolean  @default(true)
+  views           Int      @default(0)
+  summary         String?
+  transcript      String?
+  keyTopicPhrases String[] @default([])
 
   projectId String  @db.Uuid
   Project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)

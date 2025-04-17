@@ -10,6 +10,7 @@ import { TaskDetailSheet, TaskDetailSheetProps } from "./task-detail-sheet"; // 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"; // Import React Query hooks
 import ListView from "./list-view";
 import { ReceivedTask } from "../task-detail-sheet";
+import { getProjectTasks } from "@/actions/workspace"; // Import the new action
 
 type TaskWithUser = Task & {
   User: User | null;
@@ -85,23 +86,16 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
   const queryClient = useQueryClient();
   const [activeView, setActiveView] = useState("kanban");
 
-  // Use React Query to fetch tasks
+  // Use React Query to fetch tasks using the action
   const {
     data: tasks = [],
     isLoading,
     error,
-  } = useQuery<TaskWithUser[]>({
-    // Default to empty array
-    queryKey: ["tasks", projectId],
-    queryFn: async () => {
-      const response = await fetch(`/api/projects/${projectId}/tasks`);
-      if (!response.ok) {
-        throw new Error("Network response was not ok while fetching tasks");
-      }
-      const fetchedTasks = await response.json();
-      return fetchedTasks;
-    },
-    enabled: !!projectId, // Only run query if projectId is available
+  } = useQuery<TaskWithUser[], Error>({
+    // Specify Error type for error handling
+    queryKey: ["tasks", projectId], // Keep the query key
+    queryFn: () => getProjectTasks(projectId), // Use the backend action directly
+    enabled: !!projectId,
   });
 
   // State for task detail sheet
@@ -437,14 +431,14 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
     deleteTaskMutation.mutate(taskId);
   };
 
-  // Handle loading and error states from useQuery
-  if (isLoading) return <div className="p-4 text-center">Loading tasks...</div>; // Or a spinner
-  if (error)
+  // Display error state
+  if (error) {
     return (
-      <div className="p-4 text-center text-destructive">
+      <div className="text-red-500 p-4">
         Error loading tasks: {error.message}
       </div>
     );
+  }
 
   return (
     <>

@@ -138,7 +138,6 @@ const ProjectDetailPage = async ({
 
       <div className="flex-grow flex flex-col overflow-hidden mt-4">
         <ProjectViewManager
-          initialTasks={tasks}
           projectId={projectId}
           workspaceId={workspaceId}
           currentUser={currentProjectUser} // Pass the non-null user

@@ -1,5 +1,5 @@
 "use client";
-import { getAllUserVideos } from "@/actions/workspace";
+import { getAllUserVideos, getFolderVideos } from "@/actions/workspace";
 import VideoRecorderDuotone from "@/components/icons/video-recorder-duotone";
 import { useQueryData } from "@/hooks/useQueryData";
 import { cn } from "@/lib/utils";
@@ -9,22 +9,30 @@ import VideoCard from "./video-card";
 import { useSocket } from "@/lib/socket";
 
 type Props = {
-  folderId: string;
-  videosKey: string;
   workspaceId: string;
+  folderId?: string | null;
+  projectId: string;
 };
 
-const Videos = ({ folderId, videosKey, workspaceId }: Props) => {
+const Videos = ({ folderId, projectId, workspaceId }: Props) => {
   const { isConnected } = useSocket();
-  const { data: videoData, isLoading } = useQueryData(
-    [videosKey],
-    () => getAllUserVideos(folderId),
-    {
-      refetchInterval: !isConnected ? 5001 : undefined, // Poll every 5 seconds if socket is disconnected
-    }
-  );
 
-  const { status: videosStatus, data: videos } = videoData as VideosProps;
+  const queryKey = folderId
+    ? ["folder-videos", folderId]
+    : ["project-videos", projectId];
+
+  const queryFn = folderId
+    ? () => getFolderVideos(folderId)
+    : () => getAllUserVideos(projectId);
+
+  const { data: videoDataResult, isLoading } = useQueryData(queryKey, queryFn, {
+    refetchInterval: !isConnected ? 5001 : undefined,
+  });
+
+  const { status: videosStatus, data: videos } = (videoDataResult || {
+    status: 0,
+    data: [],
+  }) as VideosProps;
 
   if (isLoading) {
     return (
@@ -52,8 +60,8 @@ const Videos = ({ folderId, videosKey, workspaceId }: Props) => {
       </div>
       <section
         className={cn(
-          videosStatus !== 200
-            ? "p-5"
+          videosStatus !== 200 || !videos || videos.length === 0
+            ? "flex items-center justify-center p-8"
             : "grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
         )}
       >
@@ -62,7 +70,11 @@ const Videos = ({ folderId, videosKey, workspaceId }: Props) => {
             <VideoCard key={video.id} workspaceId={workspaceId} {...video} />
           ))
         ) : (
-          <p className="text-[#BDBDBD]">No videos in workspace</p>
+          <p className="text-[#BDBDBD]">
+            {folderId
+              ? "No videos in this folder"
+              : "No videos in this project"}
+          </p>
         )}
       </section>
     </div>

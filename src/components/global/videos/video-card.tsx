@@ -23,6 +23,7 @@ type Props = {
   createdAt: Date;
   title: string | null;
   source: string;
+  posterUrl?: string | null;
   processing: boolean;
   workspaceId: string;
   projectId: string;
@@ -52,7 +53,7 @@ const VideoCard = (props: Props) => {
       case "processing":
         return `Processing...`;
       case "transcribing":
-        return "Transcribing...";
+        return "Analyzing...";
       case "failed":
         return "Failed";
       case "complete":
@@ -94,18 +95,26 @@ const VideoCard = (props: Props) => {
         tabIndex={isBusy ? -1 : undefined}
       >
         <div className="relative aspect-video bg-black/50 ">
-          <video
-            ref={videoRef}
-            controls={false}
-            preload="metadata"
-            className={cn("w-full h-full object-cover z-10")}
-          >
-            <source
-              src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${props.source}#t=1`}
+          {props.posterUrl ? (
+            <img
+              src={props.posterUrl}
+              alt={props.title || "Video thumbnail"}
+              className="w-full h-full object-cover"
             />
-          </video>
+          ) : (
+            <video
+              ref={videoRef}
+              controls={false}
+              preload="metadata"
+              className={cn("w-full h-full object-cover")}
+            >
+              <source
+                src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${props.source}#t=1`}
+              />
+            </video>
+          )}
         </div>
-        <div className="px-5 py-3 flex flex-col gap-y-2 z-20">
+        <div className="px-5 py-3 flex flex-col gap-y-2">
           <h2 className="text-sm font-semibold text-[#BDBDBD] truncate">
             {props.title || "Untitled Video"}
           </h2>
@@ -137,7 +146,7 @@ const VideoCard = (props: Props) => {
       </Link>
 
       {isBusy && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center backdrop-blur-sm bg-black/75 rounded-xl border border-neutral-700 shadow-lg p-4 text-center">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center backdrop-blur-sm bg-black/75 rounded-lg border border-neutral-700 shadow-lg p-4 text-center">
           <Loader2 className="h-6 w-6 text-white animate-spin mb-2" />
           <p className="text-white text-sm font-medium mb-1">
             {getStatusText()}

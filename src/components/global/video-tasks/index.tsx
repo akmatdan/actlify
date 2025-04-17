@@ -45,6 +45,20 @@ import {
 import { toast } from "sonner";
 import axios from "axios";
 
+// Helper function to format milliseconds to MM:SS
+const formatTimestamp = (ms: number | undefined | null): string | null => {
+  if (ms === null || ms === undefined || isNaN(ms) || ms < 0) {
+    return null;
+  }
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
+    2,
+    "0"
+  )}`;
+};
+
 interface Task {
   id: string;
   title: string;
@@ -60,6 +74,8 @@ interface Task {
   priority: "Low" | "Medium" | "High" | string;
   status?: string;
   order?: number;
+  startTime?: number | null; // Use number | null to match backend potential null values
+  endTime?: number | null;
 }
 
 interface VideoTasksProps {
@@ -184,6 +200,15 @@ const SortableTaskCard = ({
               <Badge variant="outline" className="text-xs px-1.5 py-0.5">
                 <Clock size={10} className="mr-1" />
                 {task.estimation}
+              </Badge>
+            )}
+            {formatTimestamp(task.startTime) && (
+              <Badge
+                variant="outline"
+                className="text-xs px-1.5 py-0.5 font-mono"
+              >
+                <Clock size={10} className="mr-1" />
+                {formatTimestamp(task.startTime)}
               </Badge>
             )}
           </div>

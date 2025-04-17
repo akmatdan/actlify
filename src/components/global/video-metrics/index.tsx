@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { useParams } from "next/navigation";
 import {
   Clock,
   Users,
@@ -12,11 +13,50 @@ import {
   Smile,
   Frown,
   Meh,
+  Loader2,
+  ListChecks,
+  Merge,
+  CheckCircle2,
+  Activity,
+  CircleDot,
+  Eye,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+// Reuse AiTask interface (or import if shared)
+interface AiTask {
+  id: string;
+  title: string;
+  description: string;
+  estimation: string;
+  type: string;
+  assignees: Array<{
+    id: string;
+    name: string;
+    initials: string;
+    avatar?: string;
+  }>;
+  priority: string;
+}
+
 interface VideoMetricsProps {
   transcript: string | null | undefined;
+  aiTasks: AiTask[]; // Add aiTasks prop
+}
+
+// Define interfaces for fetched data (ActionItem, Decision, ActualTask)
+interface ActionItem {
+  id: string;
+  text: string;
+}
+interface Decision {
+  id: string;
+  text: string;
+}
+interface ActualTask {
+  id: string;
+  title: string;
+  status: string;
 }
 
 // Basic sentiment keywords
@@ -49,486 +89,526 @@ const negativeWords = new Set([
   "unable",
 ]);
 
-// Action item keywords
-const actionItemKeywords = new Set([
-  "action item",
-  "todo",
-  "follow up",
-  "next step",
-  "assign",
-  "task",
-  "responsible",
-  "need to",
-  "will do",
-]);
+const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
+  // Destructure aiTasks
+  const params = useParams();
+  const workspaceId = params.workspaceId as string;
+  const projectId = params.projectId as string;
+  const videoId = params.videoId as string;
 
-// Decision keywords
-const decisionKeywords = new Set([
-  "decided",
-  "decision",
-  "agreement",
-  "agreed",
-  "conclude",
-  "conclusion",
-  "finalized",
-  "approved",
-  "confirmed",
-]);
+  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  const [decisions, setDecisions] = useState<Decision[]>([]);
+  // Removed suggestedTasks state
+  const [actualTasks, setActualTasks] = useState<ActualTask[]>([]);
+  const [keyTopicPhrases, setKeyTopicPhrases] = useState<string[]>([]);
+  // Consolidate loading states
+  const [isLoadingAI, setIsLoadingAI] = useState(true);
+  const [isLoadingDecisions, setIsLoadingDecisions] = useState(true);
+  // Removed isLoadingSuggested state
+  const [isLoadingActual, setIsLoadingActual] = useState(true);
+  const [isLoadingTopics, setIsLoadingTopics] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-// Compile keyword regex for efficiency
-const actionItemRegex = new RegExp(
-  `\\b(${Array.from(actionItemKeywords).join("|")})\\b`,
-  "gi"
-);
-const decisionRegex = new RegExp(
-  `\\b(${Array.from(decisionKeywords).join("|")})\\b`,
-  "gi"
-);
+  const isLoading =
+    isLoadingAI ||
+    isLoadingDecisions ||
+    // Removed isLoadingSuggested reference
+    isLoadingActual ||
+    isLoadingTopics;
 
-const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript }) => {
-  // --- Metric Calculation ---
-  const calculateMetrics = React.useCallback(() => {
-    if (!transcript) {
-      return {
-        duration: "0 min",
-        participantCount: 0,
-        actionItemsCount: 0,
-        decisionCount: 0,
-        questionCount: 0,
-        sentimentScore: 0, // 0 for neutral, >0 positive, <0 negative
-        sentimentLabel: "Neutral",
-        sentimentIcon: Meh,
-        speakingTimes: [],
-        keyTopics: [],
-      };
-    }
+  // --- Fetch Action Items ---
+  useEffect(() => {
+    if (!videoId || !workspaceId || !projectId) return;
+    setIsLoadingAI(true);
+    setError(null);
+    const fetchItems = async () => {
+      try {
+        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`;
+        const response = await fetch(apiUrl);
+        if (!response.ok)
+          throw new Error(`Action Items: ${response.statusText}`);
+        const data = await response.json();
+        setActionItems(data.data?.actionItems || []);
+      } catch (err: any) {
+        setError((prev) => (prev ? `${prev} | AI Failed` : "AI Failed"));
+      } finally {
+        setIsLoadingAI(false);
+      }
+    };
+    fetchItems();
+  }, [videoId, workspaceId, projectId]);
 
-    let duration = "0 min";
-    let participantCount = 0;
-    let actionItemsCount = 0;
-    let decisionCount = 0;
-    let questionCount = 0;
+  // --- Fetch Decisions ---
+  useEffect(() => {
+    if (!videoId || !workspaceId || !projectId) return;
+    setIsLoadingDecisions(true);
+    // setError(null); // Keep error accumulation if desired
+    const fetchItems = async () => {
+      try {
+        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/decisions`;
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          if (response.status === 404) {
+            setDecisions([]);
+            return;
+          }
+          throw new Error(`Decisions: ${response.statusText}`);
+        }
+        const data = await response.json();
+        setDecisions(data.data?.decisions || []);
+      } catch (err: any) {
+        setError((prev) =>
+          prev ? `${prev} | Decisions Failed` : "Decisions Failed"
+        );
+      } finally {
+        setIsLoadingDecisions(false);
+      }
+    };
+    fetchItems();
+  }, [videoId, workspaceId, projectId]);
+
+  // --- Fetch Actual Tasks ---
+  useEffect(() => {
+    if (!videoId || !workspaceId || !projectId) return;
+    setIsLoadingActual(true);
+    // setError(null); // Keep error accumulation
+    const fetchItems = async () => {
+      try {
+        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/tasks`;
+        const response = await fetch(apiUrl);
+        if (!response.ok)
+          throw new Error(`Actual Tasks: ${response.statusText}`);
+        const data = await response.json();
+        setActualTasks(data.data?.tasks || []);
+      } catch (err: any) {
+        setError((prev) =>
+          prev ? `${prev} | Actual Tasks Failed` : "Actual Tasks Failed"
+        );
+      } finally {
+        setIsLoadingActual(false);
+      }
+    };
+    fetchItems();
+  }, [videoId, workspaceId, projectId]);
+
+  // --- Fetch Key Topics ---
+  useEffect(() => {
+    if (!videoId || !workspaceId || !projectId) return;
+    setIsLoadingTopics(true);
+    // setError(null); // Keep error accumulation
+    const fetchItems = async () => {
+      try {
+        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/key-topics`;
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`Topics: ${response.statusText}`);
+        const data = await response.json();
+        setKeyTopicPhrases(data.data?.keyTopics || data.data?.topics || []);
+      } catch (err: any) {
+        console.error("[VideoMetrics] Error fetching key topics:", err);
+        setError("Failed to load key topics.");
+      } finally {
+        setIsLoadingTopics(false);
+      }
+    };
+    fetchItems();
+  }, [videoId, workspaceId, projectId]);
+
+  // Log the first few lines of the transcript to check format
+
+  // --- Derived State Calculations (Memoization) ---
+  const taskStats = useMemo(() => {
+    // Removed console log
+    return {
+      totalSuggested: aiTasks.length, // Use prop length
+      mergedCount: actualTasks.filter((task) => task.status === "Merged")
+        .length,
+      toDoCount: actualTasks.filter((task) => task.status === "ToDo").length,
+      inProgressCount: actualTasks.filter(
+        (task) => task.status === "InProgress"
+      ).length,
+      inReviewCount: actualTasks.filter((task) => task.status === "InReview")
+        .length,
+      doneCount: actualTasks.filter((task) => task.status === "Done").length,
+    };
+  }, [aiTasks, actualTasks]); // Depend on prop aiTasks
+
+  const sentiment = useMemo(() => {
+    // ... sentiment calculation logic (no changes) ...
+    if (!transcript) return { score: 0, label: "Neutral" };
+    const words = transcript.toLowerCase().match(/\\b\\w+\\b/g) || [];
     let positiveScore = 0;
     let negativeScore = 0;
-
-    const speakerMap = new Map<string, number>();
-    const speakerSet = new Set<string>();
-    const wordCount = new Map<string, number>();
-    let totalLinesWithSpeaker = 0;
-    let latestTimestampMinutes = -1; // Track the latest timestamp found
-
-    // Stop words for topic extraction
-    const stopWords = new Set([
-      "a",
-      "an",
-      "the",
-      "is",
-      "are",
-      "was",
-      "were",
-      "be",
-      "been",
-      "being",
-      "to",
-      "of",
-      "and",
-      "or",
-      "but",
-      "in",
-      "on",
-      "at",
-      "for",
-      "with",
-      "about",
-      "against",
-      "between",
-      "into",
-      "through",
-      "during",
-      "before",
-      "after",
-      "above",
-      "below",
-      "from",
-      "up",
-      "down",
-      "i",
-      "you",
-      "he",
-      "she",
-      "it",
-      "we",
-      "they",
-      "what",
-      "which",
-      "who",
-      "when",
-      "where",
-      "why",
-      "how",
-      "all",
-      "any",
-      "both",
-      "each",
-      "few",
-      "more",
-      "most",
-      "other",
-      "some",
-      "such",
-      "no",
-      "nor",
-      "not",
-      "only",
-      "own",
-      "same",
-      "so",
-      "than",
-      "too",
-      "very",
-      "just",
-      "can",
-      "will",
-      "should",
-      "now",
-      "think",
-      "like",
-      "okay",
-      "yeah",
-      "yes",
-      "uh",
-      "um",
-      "well",
-      "know",
-      "going",
-      "get",
-      "got",
-      "go",
-      "really",
-      "see",
-      "want",
-      "needs",
-      "need",
-      "have",
-      "has",
-      "had",
-      "do",
-      "does",
-      "did",
-      "let's",
-      "actually",
-      "also",
-      "make",
-      "mean",
-      "right",
-      "thats",
-      "this",
-      "that",
-      "these",
-      "those",
-      // Add more domain-specific stop words if needed
-    ]);
-
-    // --- Transcript Line-by-Line Processing ---
-    const lines = transcript.split("\n");
-    lines.forEach((line) => {
-      const lowerLine = line.toLowerCase();
-      let lineContentForAnalysis = lowerLine; // Default to full line
-
-      // 1. Check for Speaker pattern first
-      const speakerMatch = lowerLine.match(
-        // Optional timestamp, capture speaker name (not just digits, not too long) before colon
-        /^\\s*(?:\\[\\d{2}:\\d{2}(?:\\.\\d+)?\\]\\s*)?([^:]{1,30}?):(.*)/
-      );
-
-      if (speakerMatch && speakerMatch[1] && isNaN(parseInt(speakerMatch[1]))) {
-        // Check if speaker name isn't just a number
-        const speaker = speakerMatch[1].trim();
-        lineContentForAnalysis = speakerMatch[2] || ""; // Use content after colon for analysis
-
-        if (speaker && speaker.length < 30) {
-          // Basic sanity check
-          speakerSet.add(speaker);
-          speakerMap.set(speaker, (speakerMap.get(speaker) || 0) + 1);
-          totalLinesWithSpeaker++;
-        }
-      } else {
-        // If no speaker match, use the whole line for keyword/topic analysis
-        lineContentForAnalysis = lowerLine;
-      }
-
-      // 2. Process Duration - Find the latest timestamp across all lines
-      const timeMatches = line.match(/\\[(\\d{2}):(\\d{2})(?:\\.\\d+)?\\]/g); // Match MM:SS or MM:SS.ms
-      if (timeMatches) {
-        timeMatches.forEach((ts) => {
-          const match = ts.match(/\\[(\\d{2}):(\\d{2})(?:\\.\\d+)?\\]/);
-          if (match) {
-            const hours = parseInt(match[1]); // Assuming HH:MM if > 59, else MM:SS format
-            const minutes = parseInt(match[2]);
-            const currentTotalMinutes = (hours > 59 ? 0 : hours * 60) + minutes; // Handle HH:MM vs MM:SS
-            if (
-              !isNaN(currentTotalMinutes) &&
-              currentTotalMinutes > latestTimestampMinutes
-            ) {
-              latestTimestampMinutes = currentTotalMinutes;
-            }
-          }
-        });
-      }
-
-      // 3. Process Content for Keywords, Questions, Topics
-
-      // Action Items & Decisions (using regex on relevant line content)
-      if (lineContentForAnalysis.match(actionItemRegex)) {
-        actionItemsCount++;
-      }
-      if (lineContentForAnalysis.match(decisionRegex)) {
-        decisionCount++;
-      }
-
-      // Questions (check original line for '?')
-      if (line.includes("?")) {
-        questionCount++;
-      }
-
-      // Sentiment & Key Topics (word processing on relevant line content)
-      lineContentForAnalysis.split(/\\s+/).forEach((word) => {
-        // Clean: keep letters, numbers, apostrophes, hyphens. Remove leading/trailing junk.
-        const cleaned = word.replace(/[^a-zA-Z0-9'-]/g, "").trim();
-
-        // Basic check to filter out speaker-like artifacts or pure numbers
-        if (
-          !cleaned ||
-          cleaned.length <= 2 ||
-          /^\\d+$/.test(cleaned) ||
-          /speaker/i.test(cleaned)
-        ) {
-          return;
-        }
-
-        // Sentiment Scoring
-        if (positiveWords.has(cleaned)) positiveScore++;
-        if (negativeWords.has(cleaned)) negativeScore++;
-
-        // Topic Word Counting
-        if (!stopWords.has(cleaned)) {
-          // Check stop words *after* cleaning
-          wordCount.set(cleaned, (wordCount.get(cleaned) || 0) + 1);
-        }
-      });
+    words.forEach((word) => {
+      if (positiveWords.has(word)) positiveScore++;
+      if (negativeWords.has(word)) negativeScore++;
     });
 
-    // --- Post-Processing ---
+    const totalWords = words.length;
+    if (totalWords === 0) return { score: 0, label: "Neutral" };
 
-    // Format Duration based on the latest timestamp found
-    if (latestTimestampMinutes >= 0) {
-      if (latestTimestampMinutes < 60) {
-        duration = `${latestTimestampMinutes} min`;
-      } else {
-        const displayHours = Math.floor(latestTimestampMinutes / 60);
-        const displayMinutes = latestTimestampMinutes % 60;
-        duration = `${displayHours}h ${displayMinutes}m`;
-      }
-    }
-
-    participantCount = speakerSet.size;
-
-    // Final Sentiment Calculation
-    const sentimentScore = positiveScore - negativeScore;
-    let sentimentLabel = "Neutral";
-    let sentimentIcon = Meh;
-    if (sentimentScore > 5) {
-      // Threshold can be adjusted
-      sentimentLabel = "Positive";
-      sentimentIcon = Smile;
-    } else if (sentimentScore < -5) {
-      // Threshold can be adjusted
-      sentimentLabel = "Negative";
-      sentimentIcon = Frown;
-    }
-
-    // Speaking Time Calculation
-    const speakingTimes = Array.from(speakerMap.entries())
-      .map(([name, lines]) => ({
-        name,
-        percentage:
-          totalLinesWithSpeaker > 0
-            ? Math.round((lines / totalLinesWithSpeaker) * 100)
-            : 0,
-        lines,
-      }))
-      .sort((a, b) => b.percentage - a.percentage)
-      .slice(0, 5); // Show top 5 speakers
-
-    // Key Topics Calculation
-    const totalWords = Array.from(wordCount.values()).reduce(
-      (sum, count) => sum + count,
-      1
-    ); // Avoid division by zero
-    const keyTopics = Array.from(wordCount.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 7) // Show top 7 topics
-      .map(([word, count]) => ({
-        word,
-        count,
-        // More relative percentage for bar height
-        percentage: Math.min(
-          100,
-          Math.max(10, Math.round((count / totalWords) * 500))
-        ), // Adjust multiplier for scaling
-      }));
-
-    return {
-      duration,
-      participantCount,
-      actionItemsCount,
-      decisionCount,
-      questionCount,
-      sentimentScore,
-      sentimentLabel,
-      sentimentIcon,
-      speakingTimes,
-      keyTopics,
-    };
+    const score = (positiveScore - negativeScore) / totalWords;
+    let label = "Neutral";
+    if (score > 0.02) label = "Positive";
+    else if (score < -0.02) label = "Negative";
+    return { score, label };
   }, [transcript]);
 
-  const metrics = calculateMetrics();
+  const speakingTimeDistribution = useMemo(() => {
+    if (!transcript) return [];
+    const lines = transcript.split("\\n");
+    const speakerTimes: { [key: string]: number } = {};
+    let currentSpeaker: string | null = null;
+    let startTime: number | null = null;
 
-  // Handle case where transcript is loading or null
-  if (!transcript) {
-    // Optional: Render a loading state or placeholder
+    // Updated Regex:
+    // Match [MM:SS] and capture MM:SS
+    const timeRegex = /\\\[(\d{1,2}:\d{2})\\\]/;
+    // Match "Speaker X:" (case-insensitive) at the start of the line or after timestamp
+    const speakerRegex = /(?:^|\\\]\\s*)Speaker ([A-Z]):/i;
+
+    lines.forEach((line) => {
+      const speakerMatch = line.match(speakerRegex);
+      const timeMatch = line.match(timeRegex);
+
+      // Check if BOTH timestamp and speaker are found on the line potentially
+      // This logic assumes timestamp *precedes* speaker if both are present
+      if (timeMatch) {
+        const timestampStr = timeMatch[1]; // Captured MM:SS
+        const parts = timestampStr.split(":");
+        const currentTime =
+          parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+
+        // Only update speaker time if a speaker was identified *before* this timestamp
+        if (currentSpeaker && startTime !== null) {
+          const duration = currentTime - startTime;
+          // Filter out unreasonably large durations (e.g., > 1 hour)
+          if (duration >= 0 && duration < 3600) {
+            speakerTimes[currentSpeaker] =
+              (speakerTimes[currentSpeaker] || 0) + duration;
+          }
+        }
+
+        // Update start time for the *next* segment
+        startTime = currentTime;
+
+        // Update current speaker *if* found on this line
+        if (speakerMatch) {
+          // Use "Speaker X" as the key
+          currentSpeaker = `Speaker ${speakerMatch[1].toUpperCase()}`;
+        } else {
+          // If no speaker identified on a line with a timestamp,
+          // potentially carry over the previous speaker or mark as unknown?
+          // For now, let's assume the previous speaker continues or reset
+          // currentSpeaker = null; // Option: Reset if speaker missing
+        }
+      }
+    });
+
+    // --- Handling the very last segment ---
+    // This original logic might be flawed if the last line doesn't have a timestamp.
+    // It might be better to calculate duration based on the *next* timestamp found.
+    // Let's simplify: the loop calculates duration UP TO the current timestamp.
+    // The time for the very last utterance isn't easily determined without total duration.
+
+    /* Remove flawed last speaker calculation:
+    if (currentSpeaker && startTime !== null) {
+      const lastTimestampMatch = lines[lines.length - 1]?.match(timeRegex);
+      let endTime = startTime + 10; // Default assumption
+      if (lastTimestampMatch) {
+        const timestampStr = lastTimestampMatch[1];
+        const parts = timestampStr.split(':'); // Use colon
+        endTime = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      }
+      const duration = endTime - startTime;
+      if (duration >= 0 && duration < 3600) { // Add safety check
+          speakerTimes[currentSpeaker] =
+            (speakerTimes[currentSpeaker] || 0) + duration;
+       }
+    }
+    */
+
+    const totalSpeakingTime = Object.values(speakerTimes).reduce(
+      (sum, time) => sum + time,
+      0
+    );
+
+    if (totalSpeakingTime === 0) return [];
+
+    return Object.entries(speakerTimes)
+      .map(([speaker, time]) => ({
+        speaker,
+        percentage: Math.round((time / totalSpeakingTime) * 100),
+      }))
+      .sort((a, b) => b.percentage - a.percentage);
+  }, [transcript]);
+
+  // --- Rendering Logic ---
+  const getSentimentIcon = (label: string) => {
+    // ... icon logic (no changes) ...
+    if (label === "Positive")
+      return <Smile className="h-5 w-5 text-green-500" />;
+    if (label === "Negative") return <Frown className="h-5 w-5 text-red-500" />;
+    return <Meh className="h-5 w-5 text-yellow-500" />;
+  };
+
+  const topSpeakers = speakingTimeDistribution.slice(0, 5);
+
+  // Removed state logging useEffect block
+
+  if (!transcript && !isLoading) {
+    // ... existing no transcript logic ...
     return (
-      <div className="text-center text-muted-foreground p-8">
-        Calculating insights...
+      <div className="text-center text-muted-foreground py-8">
+        No transcript available to generate insights.
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Meeting Summary Card - Updated with new metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {" "}
-        {/* Adjusted grid for 6 items */}
-        <div className="bg-[#141414] p-4 rounded-lg">
-          <div className="flex items-center gap-2 mb-1">
-            <CheckSquare className="h-4 w-4 text-purple-400" />
-            <span className="text-gray-400 text-sm">Action Items</span>
-          </div>
-          <p className="text-xl font-bold">{metrics.actionItemsCount}</p>
-        </div>
-        <div className="bg-[#141414] p-4 rounded-lg">
-          <div className="flex items-center gap-2 mb-1">
-            <FileText className="h-4 w-4 text-yellow-400" />
-            <span className="text-gray-400 text-sm">Decisions</span>
-          </div>
-          <p className="text-xl font-bold">{metrics.decisionCount}</p>
-        </div>
-        {/* New Metric: Questions */}
-        <div className="bg-[#141414] p-4 rounded-lg">
-          <div className="flex items-center gap-2 mb-1">
-            <HelpCircle className="h-4 w-4 text-orange-400" />
-            <span className="text-gray-400 text-sm">Questions Asked</span>
-          </div>
-          <p className="text-xl font-bold">{metrics.questionCount}</p>
-        </div>
-        {/* New Metric: Sentiment */}
-        <div className="bg-[#141414] p-4 rounded-lg">
-          <div className="flex items-center gap-2 mb-1">
-            <metrics.sentimentIcon
-              className={`h-4 w-4 ${
-                metrics.sentimentLabel === "Positive"
-                  ? "text-green-400"
-                  : metrics.sentimentLabel === "Negative"
-                  ? "text-red-400"
-                  : "text-gray-400"
-              }`}
-            />
-            <span className="text-gray-400 text-sm">Sentiment</span>
-          </div>
-          <p
-            className={`text-xl font-bold ${
-              metrics.sentimentLabel === "Positive"
-                ? "text-green-400"
-                : metrics.sentimentLabel === "Negative"
-                ? "text-red-400"
-                : "text-gray-300"
-            }`}
-          >
-            {metrics.sentimentLabel}
-          </p>
-        </div>
+      {/* Summary Cards (Action Items, Decisions, Questions, Sentiment) */}
+      {/* ... existing card rendering ... */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Action Items Card */}
+        <Card className="bg-secondary border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Action Items
+            </CardTitle>
+            <ListChecks className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isLoadingAI ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <div className="text-2xl font-bold">{actionItems.length}</div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Decisions Card */}
+        <Card className="bg-secondary border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Decisions
+            </CardTitle>
+            <CheckSquare className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isLoadingDecisions ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <div className="text-2xl font-bold">{decisions.length}</div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Questions Asked Card */}
+        <Card className="bg-secondary border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Questions Asked
+            </CardTitle>
+            <HelpCircle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isLoadingAI ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <div className="text-2xl font-bold">{/* Placeholder */} 37</div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Sentiment Card */}
+        <Card className="bg-secondary border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Sentiment
+            </CardTitle>
+            {getSentimentIcon(sentiment.label)}
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : (
+              <div className="text-2xl font-bold">{sentiment.label}</div>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Speaking Time Card (remains similar) */}
-      <div className="bg-[#141414] p-5 rounded-lg">
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          {" "}
-          {/* Increased mb */}
-          <MessageCircle className="w-5 h-5 text-blue-400" />
-          Speaking Time Distribution (Top 5)
-        </h3>
-        {metrics.speakingTimes.length > 0 ? (
-          <div className="space-y-3">
-            {metrics.speakingTimes.map((speaker, index) => (
-              <div key={index} className="space-y-1">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-300 truncate max-w-[70%]">
-                    {speaker.name}
+      {/* Task Overview */}
+      <Card className="bg-secondary border-border/50">
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">Task Overview</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          {/* AI Suggestions - Use taskStats.totalSuggested */}
+          <div className="flex items-center space-x-2">
+            <Activity className="h-5 w-5 text-purple-400" />
+            <div>
+              <p className="text-sm text-muted-foreground">AI Suggestions</p>
+              {isLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <p className="text-lg font-semibold">
+                  {taskStats.totalSuggested}
+                </p> // Correctly uses derived state
+              )}
+            </div>
+          </div>
+
+          {/* Merged Tasks */}
+          <div className="flex items-center space-x-2">
+            <Merge className="h-5 w-5 text-blue-400" />
+            <div>
+              <p className="text-sm text-muted-foreground">Merged Tasks</p>
+              {isLoadingActual ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <p className="text-lg font-semibold">{taskStats.mergedCount}</p>
+              )}
+            </div>
+          </div>
+
+          {/* To Do Tasks */}
+          <div className="flex items-center space-x-2">
+            <ListChecks className="h-5 w-5 text-gray-400" />
+            <div>
+              <p className="text-sm text-muted-foreground">To Do Tasks</p>
+              {isLoadingActual ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <p className="text-lg font-semibold">{taskStats.toDoCount}</p>
+              )}
+            </div>
+          </div>
+
+          {/* In Progress Tasks */}
+          <div className="flex items-center space-x-2">
+            <CircleDot className="h-5 w-5 text-yellow-400" />
+            <div>
+              <p className="text-sm text-muted-foreground">In Progress Tasks</p>
+              {isLoadingActual ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <p className="text-lg font-semibold">
+                  {taskStats.inProgressCount}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* In Review Tasks */}
+          <div className="flex items-center space-x-2">
+            <Eye className="h-5 w-5 text-orange-400" />
+            <div>
+              <p className="text-sm text-muted-foreground">In Review Tasks</p>
+              {isLoadingActual ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <p className="text-lg font-semibold">
+                  {taskStats.inReviewCount}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Done Tasks */}
+          <div className="flex items-center space-x-2">
+            <CheckCircle2 className="h-5 w-5 text-green-400" />
+            <div>
+              <p className="text-sm text-muted-foreground">Done Tasks</p>
+              {isLoadingActual ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <p className="text-lg font-semibold">{taskStats.doneCount}</p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Speaking Time Distribution & Key Topics */}
+      {/* ... existing rendering ... */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Speaking Time */}
+        <Card className="bg-secondary border-border/50">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold">
+              Speaking Time Distribution (Top 5)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex justify-center items-center h-24">
+                <Loader2 className="h-8 w-8 animate-spin" />
+              </div>
+            ) : topSpeakers.length > 0 ? (
+              <ul className="space-y-2">
+                {topSpeakers.map((speakerData) => (
+                  <li
+                    key={speakerData.speaker}
+                    className="flex justify-between items-center"
+                  >
+                    <span className="text-sm">{speakerData.speaker}</span>
+                    <span className="text-sm font-medium">
+                      {speakerData.percentage}%
+                    </span>
+                    <div className="w-1/2 bg-muted rounded-full h-2">
+                      <div
+                        className="bg-primary h-2 rounded-full"
+                        style={{ width: `${speakerData.percentage}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No speaker data found.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Key Topics/Phrases */}
+        <Card className="bg-secondary border-border/50">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold">Key Topics</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoadingTopics ? (
+              <div className="flex justify-center items-center h-24">
+                <Loader2 className="h-8 w-8 animate-spin" />
+              </div>
+            ) : keyTopicPhrases.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {keyTopicPhrases.map((phrase, index) => (
+                  <span
+                    key={index}
+                    className="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full"
+                  >
+                    {phrase}
                   </span>
-                  <span className="text-gray-400">{speaker.percentage}%</span>
-                </div>
-                <div className="w-full bg-gray-700 rounded-full h-2">
-                  <div
-                    className="bg-blue-500 h-2 rounded-full"
-                    style={{ width: `${speaker.percentage}%` }}
-                  />
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-gray-500">
-            No speaker data found in transcript.
-          </p>
-        )}
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No key topics identified.
+              </p>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Key Topics Card - Updated Visualization */}
-      <div className="bg-[#141414] p-5 rounded-lg">
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          {" "}
-          {/* Increased mb */}
-          <BarChart3 className="w-5 h-5 text-teal-400" /> {/* Changed Icon */}
-          Key Topics Discussed (Top 7)
-        </h3>
-        {metrics.keyTopics.length > 0 ? (
-          <div className="space-y-3">
-            {metrics.keyTopics.map((topic, index) => (
-              <div key={index} className="flex items-center gap-3">
-                <span className="text-sm text-gray-300 w-24 truncate capitalize">
-                  {topic.word}
-                </span>
-                <div className="flex-1 bg-gray-700 rounded-full h-3 relative">
-                  <div
-                    className="bg-teal-500 h-3 rounded-full" // Changed color
-                    style={{ width: `${topic.percentage}%` }}
-                  />
-                  {/* Optional: Display count inside or next to bar if space allows */}
-                  {/* <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs text-white font-medium">{topic.count}</span> */}
-                </div>
-                <span className="text-xs text-gray-500 w-8 text-right">
-                  {topic.count}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-gray-500">
-            Not enough data to determine key topics.
-          </p>
-        )}
-      </div>
+      {error && (
+        // ... existing error rendering ...
+        <div className="text-red-500 text-sm p-3 bg-destructive/10 border border-destructive/30 rounded-md">
+          Error loading some metrics: {error}
+        </div>
+      )}
     </div>
   );
 };

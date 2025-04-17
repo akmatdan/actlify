@@ -8,11 +8,15 @@ import { VideoResponse } from "@/types/index.type";
 
 type Props = {
   params: {
+    workspaceId: string;
+    projectId: string;
     videoId: string;
   };
 };
 
-const VideoPage = async ({ params: { videoId } }: Props) => {
+const VideoPage = async ({
+  params: { workspaceId, projectId, videoId },
+}: Props) => {
   const queryClient = getQueryClient();
 
   // Fetch video data (already prefetched)
@@ -34,7 +38,12 @@ const VideoPage = async ({ params: { videoId } }: Props) => {
   // Pass fetched video data to VideoPreview
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <VideoPreview videoId={videoId} initialVideoData={videoQuery} />
+      <VideoPreview
+        videoId={videoId}
+        initialVideoData={videoQuery}
+        workspaceId={workspaceId}
+        projectId={projectId}
+      />
     </HydrationBoundary>
   );
 };

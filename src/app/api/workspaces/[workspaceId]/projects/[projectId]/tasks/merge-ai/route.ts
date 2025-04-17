@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { client } from "@/lib/prisma";
 
-export async function POST(request: Request) {
+export async function POST(
+  request: Request,
+  { params }: { params: { workspaceId: string; projectId: string } } // Add params here
+) {
   try {
     const { userId: clerkId } = await auth();
     const body = await request.json();
-    const { aiTaskIds, projectId } = body;
+    // projectId is now in params, aiTaskIds is in body
+    const { aiTaskIds } = body;
+    const { projectId } = params;
 
     if (!clerkId) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -19,16 +24,11 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!projectId || typeof projectId !== "string") {
-      return NextResponse.json(
-        { message: "projectId is required." },
-        { status: 400 }
-      );
-    }
+    // Project ID is now validated via the route parameter
+    // if (!projectId || typeof projectId !== 'string') { ... }
 
     // 1. Verify user has access to the project (optional but recommended)
-    //    You might need to fetch the project and check if the user is the owner or a member.
-    //    For brevity, this step is skipped here. Assume user has access.
+    // Fetch project and check if user is member/owner using workspaceId and projectId from params
 
     // 2. Fetch the user's database ID
     const user = await client.user.findUnique({
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
         id: {
           in: aiTaskIds,
         },
-        // Optional: Add a check to ensure AI tasks belong to a video the user owns/can access
+        // Optional: Add a check like video.projectId === projectId
       },
     });
 
@@ -68,9 +68,8 @@ export async function POST(request: Request) {
       estimation: aiTask.estimation,
       type: aiTask.type,
       userId: databaseUserId,
-      projectId: projectId,
-      // dueDate: undefined, // Omit dueDate entirely
-      // Add default values for other required Task fields if any
+      projectId: projectId, // Use projectId from params
+      fromSuggestion: true,
     }));
 
     // 5. Create new Tasks and Update AITask status in a transaction
@@ -92,7 +91,7 @@ export async function POST(request: Request) {
           },
         },
         data: {
-          status: "Merged", // Set status to Merged
+          status: "Merged",
         },
       });
       console.log(

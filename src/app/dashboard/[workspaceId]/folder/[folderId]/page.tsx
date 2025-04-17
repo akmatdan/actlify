@@ -1,4 +1,8 @@
-import { getAllUserVideos, getFolderInfo } from "@/actions/workspace";
+import {
+  getAllUserVideos,
+  getFolderInfo,
+  getFolderVideos,
+} from "@/actions/workspace";
 import FolderInfo from "@/components/global/folders/forlder-info";
 import Videos from "@/components/global/videos";
 import {
@@ -12,18 +16,21 @@ type Props = {
   params: {
     folderId: string;
     workspaceId: string;
+    projectId: string;
   };
 };
 
-const page = async ({ params: { folderId, workspaceId } }: Props) => {
+const page = async ({
+  params: { folderId, workspaceId, projectId },
+}: Props) => {
   const query = new QueryClient();
   await query.prefetchQuery({
-    queryKey: ["folder-videos"],
-    queryFn: () => getAllUserVideos(workspaceId),
+    queryKey: ["folder-videos", folderId],
+    queryFn: () => getFolderVideos(folderId),
   });
 
   await query.prefetchQuery({
-    queryKey: ["folder-info"],
+    queryKey: ["folder-info", folderId],
     queryFn: () => getFolderInfo(folderId),
   });
 
@@ -33,7 +40,7 @@ const page = async ({ params: { folderId, workspaceId } }: Props) => {
       <Videos
         workspaceId={workspaceId}
         folderId={folderId}
-        videosKey="folder-videos"
+        projectId={projectId}
       />
     </HydrationBoundary>
   );

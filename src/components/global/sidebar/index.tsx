@@ -112,8 +112,7 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
       <div className="flex-shrink-0 w-full z-10 bg-[#111111]">
         <div className="flex gap-2 justify-center items-center mb-4 ">
           <Link href="/" className="flex gap-2 items-center">
-            <Image src="/opal-logo.svg" height={40} width={40} alt="logo" />
-            <span className="text-2xl whitespace-pre">Opal</span>
+            <span className="text-2xl whitespace-pre">Actlify.</span>
           </Link>
         </div>
         <Select
@@ -213,82 +212,89 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
         <nav className="w-full">
           <ul>
             {menuItems.map((item) => (
-              <SidebarItem
-                key={item.title}
-                href={item.href}
-                icon={item.icon}
-                selected={pathName === item.href}
-                title={item.title}
-                notifications={
-                  item.title === "Notifications"
-                    ? count?._count?.notification || 0
-                    : undefined
-                }
-              />
-            ))}
-
-            {/* Add DropdownMenu for Projects */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                {/* Styled like a SidebarItem */}
-                <Button
-                  variant="ghost"
-                  className="w-full flex items-center justify-start rounded-md text-sm font-medium text-neutral-400 hover:bg-neutral-700/40 hover:text-neutral-100 px-3 py-2"
-                >
-                  <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center mr-3">
-                    <List size={16} className="text-neutral-500" />
-                  </span>
-                  <span className={cn("flex-grow whitespace-pre text-left")}>
-                    Projects
-                  </span>
-                  <ChevronDown
-                    size={16}
-                    className={cn("transition-transform duration-200 ml-auto")}
-                  />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-[225px] ml-2 bg-neutral-900 border-neutral-700 text-neutral-300 z-[60]">
-                {/* Projects List */}
-                <DropdownMenuLabel>Your Projects</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {projectsLoading ? (
-                  <DropdownMenuItem disabled className="text-neutral-500">
-                    Loading...
-                  </DropdownMenuItem>
-                ) : projects && projects.length > 0 ? (
-                  projects.map((project) => (
-                    <DropdownMenuItem
-                      key={project.id}
-                      className="hover:bg-neutral-800 focus:bg-neutral-700 cursor-pointer"
-                      onSelect={() =>
-                        router.push(
-                          `/dashboard/${activeWorkspaceId}/projects/${project.id}`
-                        )
-                      }
-                    >
-                      {/* Optionally add Folder icon here: <Folder size={16} className="mr-2" /> */}
-                      {project.name}
-                    </DropdownMenuItem>
-                  ))
-                ) : (
-                  <DropdownMenuItem disabled className="text-neutral-500">
-                    No projects yet.
-                  </DropdownMenuItem>
+              <React.Fragment key={item.title}>
+                <SidebarItem
+                  href={item.href}
+                  icon={item.icon}
+                  selected={pathName === item.href}
+                  title={item.title}
+                  notifications={
+                    item.title === "Notifications"
+                      ? count?._count?.notification || 0
+                      : undefined
+                  }
+                />
+                {/* Move Projects Dropdown here, after 'My Library' */}
+                {item.title === "My Library" && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      {/* Styled like a SidebarItem */}
+                      <Button
+                        variant="ghost"
+                        className="w-full flex items-center justify-start rounded-md text-sm font-medium text-neutral-400 hover:bg-neutral-700/40 hover:text-neutral-100 px-3 py-2"
+                      >
+                        <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center mr-3">
+                          <List size={16} className="text-neutral-500" />
+                        </span>
+                        <span
+                          className={cn("flex-grow whitespace-pre text-left")}
+                        >
+                          Projects
+                        </span>
+                        <ChevronDown
+                          size={16}
+                          className={cn(
+                            "transition-transform duration-200 ml-auto"
+                          )}
+                        />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[225px] ml-2 bg-neutral-900 border-neutral-700 text-neutral-300 z-[60]">
+                      {/* Projects List */}
+                      <DropdownMenuLabel>Your Projects</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {projectsLoading ? (
+                        <DropdownMenuItem disabled className="text-neutral-500">
+                          Loading...
+                        </DropdownMenuItem>
+                      ) : projects && projects.length > 0 ? (
+                        projects.map((project) => (
+                          <DropdownMenuItem
+                            key={project.id}
+                            className="hover:bg-neutral-800 focus:bg-neutral-700 cursor-pointer"
+                            onSelect={() =>
+                              router.push(
+                                `/dashboard/${activeWorkspaceId}/projects/${project.id}`
+                              )
+                            }
+                          >
+                            {/* Optionally add Folder icon here: <Folder size={16} className="mr-2" /> */}
+                            {project.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled className="text-neutral-500">
+                          No projects yet.
+                        </DropdownMenuItem>
+                      )}
+                      {/* New Project Item */}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="hover:bg-neutral-800 focus:bg-neutral-700 cursor-pointer"
+                        onSelect={() => setIsNewProjectModalOpen(true)} // Open modal
+                      >
+                        <PlusCircle size={16} className="mr-2" />
+                        New Project
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 )}
-                {/* New Project Item */}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="hover:bg-neutral-800 focus:bg-neutral-700 cursor-pointer"
-                  onSelect={() => setIsNewProjectModalOpen(true)} // Open modal
-                >
-                  <PlusCircle size={16} className="mr-2" />
-                  New Project
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </React.Fragment>
+            ))}
+            {/* Projects DropdownMenu is now moved inside the map loop */}
           </ul>
 
-          {/* Modal for New Project (no trigger needed here, but prop is required) */}
+          {/* Modal for New Project needs to stay outside the loop/dropdown, but controlled by state */}
           <Modal
             trigger={<></>} // Provide empty fragment as trigger
             open={isNewProjectModalOpen}

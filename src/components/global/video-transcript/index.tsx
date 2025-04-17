@@ -22,6 +22,14 @@ interface TranscriptEntry {
   isDecision?: boolean;
 }
 
+// Define Decision type (should match API response)
+interface Decision {
+  id: string;
+  text: string;
+  startTimeMs?: number | null;
+  // other properties...
+}
+
 const VideoTranscript = ({
   transcript,
   videoId,
@@ -31,139 +39,156 @@ const VideoTranscript = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
 
+  // Parse only basic structure initially
   const parseTranscript = (text: string): TranscriptEntry[] => {
     if (!text) return [];
-
-    // Parse the basic transcript entries
-    const entries = text
-      .split("\n")
-      .map((line) => {
-        const match = line.match(/^\s*\[(\d{2}:\d{2})\]\s*([^:]+?):\s*(.+)$/);
-        if (match) {
-          const timestamp = match[1];
-          const speaker = match[2].trim();
-          const textContent = match[3].trim();
-
-          return {
-            timestamp,
-            speaker,
-            text: textContent,
-            isActionItem: false, // Will be set later
-            isDecision:
-              speaker.includes("Decision") ||
-              textContent.includes("decide") ||
-              textContent.includes("agreed"),
-          };
-        }
-        if (line.trim()) {
-          const entry: TranscriptEntry = {
-            timestamp: "--:--",
-            speaker: "System",
-            text: line.trim(),
-            isActionItem: false,
-            isDecision: false,
-          };
-          return entry;
-        }
-        return null;
-      })
-      .filter((entry): entry is TranscriptEntry => entry !== null);
-
-    return entries;
+    return (
+      text
+        .split("\n")
+        .map((line) => {
+          const match = line.match(/^\s*\[(\d{2}:\d{2})\]\s*([^:]+?):\s*(.+)$/);
+          if (match) {
+            return {
+              timestamp: match[1],
+              speaker: match[2].trim(),
+              text: match[3].trim(),
+              isActionItem: false, // Reset flags
+              isDecision: false, // Reset flags
+            } as TranscriptEntry; // Cast to TranscriptEntry here
+          }
+          if (line.trim()) {
+            return {
+              timestamp: "--:--",
+              speaker: "System",
+              text: line.trim(),
+              isActionItem: false,
+              isDecision: false,
+            } as TranscriptEntry; // Cast to TranscriptEntry here
+          }
+          return null;
+        })
+        // Use a more robust type guard for filtering nulls
+        .filter((entry): entry is TranscriptEntry => entry !== null)
+    );
   };
 
-  const transcriptEntries = useMemo(
+  // Memoize the basic parsed entries
+  const baseEntries = useMemo(
     () => parseTranscript(transcript || ""),
     [transcript]
   );
 
-  // State to hold the enhanced entries
+  // State to hold the final enhanced entries (after fetching both AI and Decisions)
   const [enhancedEntries, setEnhancedEntries] = useState<TranscriptEntry[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Use effect to fetch and tag action items
+  // Combined useEffect to fetch both Action Items and Decisions
   useEffect(() => {
-    // Ensure all required IDs are present
-    if (!videoId || !workspaceId || !projectId || !transcript) return;
+    if (!videoId || !workspaceId || !projectId || baseEntries.length === 0) {
+      setIsLoading(false); // Stop loading if no base data
+      return;
+    }
 
-    const fetchActionItems = async () => {
+    setIsLoading(true);
+
+    const fetchDataAndEnhance = async () => {
+      let actionItems: any[] = [];
+      let decisions: Decision[] = [];
+
       try {
-        // Construct the correct API URL
-        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`;
-        console.log(`[VideoTranscript] Fetching action items from: ${apiUrl}`); // Log the URL
-        const response = await fetch(apiUrl);
-
-        if (!response.ok) {
-          // Log the error response status
+        // Fetch Action Items
+        const aiApiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`;
+        const aiResponse = await fetch(aiApiUrl);
+        if (aiResponse.ok) {
+          const aiData = await aiResponse.json();
+          actionItems = aiData.data?.actionItems || [];
+        } else {
           console.error(
-            `[VideoTranscript] Failed to fetch action items: ${response.status} ${response.statusText}`
+            `Failed to fetch action items: ${aiResponse.statusText}`
           );
-          // Optionally throw an error or handle it differently
-          // throw new Error(`Failed to fetch action items: ${response.status}`);
-          setEnhancedEntries([...transcriptEntries]); // Fallback to un-enhanced entries on fetch failure
-          return; // Stop processing if fetch failed
+          // Optionally set an error state here
         }
 
-        const data = await response.json();
-        const actionItems = data.data?.actionItems || [];
-        console.log(
-          `[VideoTranscript] Received ${actionItems.length} action items`
-        );
+        // Fetch Decisions
+        // *** IMPORTANT: Adjust this API URL to your actual decisions endpoint ***
+        const decApiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/decisions`;
+        const decResponse = await fetch(decApiUrl);
+        if (decResponse.ok) {
+          const decData = await decResponse.json();
+          decisions = decData.data?.decisions || [];
+        } else if (decResponse.status !== 404) {
+          // Ignore 404 for decisions for now
+          console.error(`Failed to fetch decisions: ${decResponse.statusText}`);
+          // Optionally set an error state here
+        }
 
-        // Make a copy of entries to modify
-        // Use transcriptEntries as the base for enhancement each time
-        const updatedEntries = transcriptEntries.map((entry) => ({
-          ...entry,
-          isActionItem: false,
-        })); // Reset isActionItem
-
-        // Tag entries that match action items content
-        updatedEntries.forEach((entry) => {
+        // Enhance entries with fetched data
+        const updatedEntries = baseEntries.map((entry) => {
+          const newEntry = { ...entry, isActionItem: false, isDecision: false }; // Start fresh
           const [minutes, seconds] = entry.timestamp.split(":").map(Number);
-          const entryTimeMs = (minutes * 60 + seconds) * 1000;
+          const entryTimeMs =
+            isNaN(minutes) || isNaN(seconds)
+              ? -1
+              : (minutes * 60 + seconds) * 1000;
 
-          const matchingItem = actionItems.find((item: any) => {
-            // Refined matching logic (consider variations in text)
+          // Tag Action Items
+          const matchingAi = actionItems.find((item: any) => {
             const textMatch =
               item.text &&
               entry.text &&
               (entry.text.toLowerCase().includes(item.text.toLowerCase()) ||
                 item.text.toLowerCase().includes(entry.text.toLowerCase()));
-
             const timeMatch =
-              item.startTimeMs != null && item.startTimeMs === entryTimeMs;
-
-            // Check for near timestamp matches if exact text match fails?
-            // const nearTimeMatch = item.startTimeMs != null && Math.abs(item.startTimeMs - entryTimeMs) < 1000; // within 1 second
-
-            return textMatch || timeMatch; // Prioritize text match? Or time match?
+              entryTimeMs >= 0 &&
+              item.startTimeMs != null &&
+              item.startTimeMs === entryTimeMs;
+            return textMatch || timeMatch;
           });
-
-          if (matchingItem) {
-            entry.isActionItem = true;
+          if (matchingAi) {
+            newEntry.isActionItem = true;
           }
+
+          // Tag Decisions
+          const matchingDec = decisions.find((item: Decision) => {
+            const textMatch =
+              item.text &&
+              entry.text &&
+              (entry.text.toLowerCase().includes(item.text.toLowerCase()) ||
+                item.text.toLowerCase().includes(entry.text.toLowerCase()));
+            const timeMatch =
+              entryTimeMs >= 0 &&
+              item.startTimeMs != null &&
+              item.startTimeMs === entryTimeMs;
+            return textMatch || timeMatch;
+          });
+          if (matchingDec) {
+            newEntry.isDecision = true;
+          }
+
+          return newEntry;
         });
 
         setEnhancedEntries(updatedEntries);
       } catch (error) {
         console.error(
-          "[VideoTranscript] Error fetching/processing action items:",
+          "[VideoTranscript] Error fetching/processing data:",
           error
         );
-        setEnhancedEntries([...transcriptEntries]); // Fallback on error
+        setEnhancedEntries([...baseEntries]); // Fallback on error
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    fetchActionItems();
-    // Add workspaceId and projectId to dependency array
-  }, [videoId, workspaceId, projectId, transcript, transcriptEntries]);
+    fetchDataAndEnhance();
 
-  // Use enhancedEntries if available, fall back to transcriptEntries
-  const entriesToUse = useMemo(() => {
-    return enhancedEntries.length > 0 ? enhancedEntries : transcriptEntries;
-  }, [enhancedEntries, transcriptEntries]);
+    // Rerun if IDs or base transcript entries change
+  }, [videoId, workspaceId, projectId, baseEntries]);
 
+  // Filter based on the final enhanced entries
   const filteredEntries = useMemo(() => {
-    return entriesToUse.filter((entry) => {
+    if (isLoading) return []; // Show nothing while loading initially
+    return enhancedEntries.filter((entry) => {
       const searchMatch =
         entry.speaker.toLowerCase().includes(searchQuery.toLowerCase()) ||
         entry.text.toLowerCase().includes(searchQuery.toLowerCase());
@@ -180,7 +205,8 @@ const VideoTranscript = ({
           return true;
       }
     });
-  }, [entriesToUse, searchQuery, activeFilter]);
+    // Depend on enhancedEntries now, plus search/filter
+  }, [enhancedEntries, searchQuery, activeFilter, isLoading]);
 
   const handleTimestampClick = (timestamp: string) => {
     if (timestamp === "--:--") return;

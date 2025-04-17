@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { client } from "@/lib/prisma";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 
 // Schema for task update validation
 const taskUpdateSchema = z.object({
@@ -121,5 +122,70 @@ export async function PATCH(
       { error: "Internal server error" },
       { status: 500 }
     );
+  }
+}
+
+// DELETE /api/workspaces/[workspaceId]/projects/[projectId]/tasks/[taskId]
+export async function DELETE(
+  request: Request, // Use Request type
+  {
+    params,
+  }: { params: { workspaceId: string; projectId: string; taskId: string } } // Add workspaceId, projectId
+) {
+  console.log(
+    `[/api/workspaces/.../tasks/${params.taskId}] DELETE request received`
+  );
+  try {
+    const { userId } = await auth();
+    const { workspaceId, projectId, taskId } = params; // Destructure params
+
+    if (!userId) {
+      console.log(
+        `[/api/workspaces/.../tasks/${taskId}] Unauthorized: No user found`
+      );
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    if (!taskId) {
+      console.log(
+        `[/api/workspaces/.../tasks/${taskId}] Bad request: Missing taskId`
+      );
+      return new NextResponse("Task ID is required", { status: 400 });
+    }
+
+    // Optional: Add authorization check - ensure user owns project/workspace
+    // Example: Fetch project and check workspaceId and user membership
+
+    // Delete the task - Prisma handles not found error by default
+    // unless specific handling like below is desired.
+    await client.task.delete({
+      where: {
+        id: taskId,
+        // Optional: Ensure task belongs to the correct project
+        // projectId: projectId,
+      },
+    });
+    console.log(
+      `[/api/workspaces/.../tasks/${taskId}] Task deleted successfully`
+    );
+
+    return new NextResponse(null, { status: 204 }); // No content on successful delete
+  } catch (error) {
+    console.error(
+      `[/api/workspaces/.../tasks/${params.taskId}] Error deleting task:`,
+      error
+    );
+    // Handle Prisma not found error explicitly
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      console.log(
+        `[/api/workspaces/.../tasks/${params.taskId}] Task not found for deletion`
+      );
+      return new NextResponse("Task not found", { status: 404 });
+    }
+    // Generic error for other issues
+    return new NextResponse("Internal Server Error", { status: 500 });
   }
 }

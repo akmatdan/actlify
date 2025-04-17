@@ -1,6 +1,6 @@
 "use client";
 import { sendEmailForFirstView } from "@/actions/workspace";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { Download, AlertTriangle, Loader2 } from "lucide-react";
 import EditVideo from "../edit";
@@ -18,40 +18,33 @@ import { getUserProfile } from "@/actions/user";
 import { useQueryData } from "@/hooks/useQueryData";
 import { User as PrismaUser } from "@prisma/client";
 
-type Props = {
+interface VideoPreviewProps {
   videoId: string;
   initialVideoData?: VideoResponse;
-};
+  workspaceId: string;
+  projectId: string;
+}
 
-const VideoPreview = ({ videoId, initialVideoData }: Props) => {
+const VideoPreview = ({
+  videoId,
+  initialVideoData,
+  workspaceId,
+  projectId,
+}: VideoPreviewProps) => {
   const router = useRouter();
   const { videoStates } = useSocket();
   const [aiTasks, setAiTasks] = useState<Array<any>>([]);
-  const [isLoadingTasks, setIsLoadingTasks] = useState(false);
+  const [isLoadingTasks, setIsLoadingTasks] = useState(true);
   const [isMerging, setIsMerging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const video = initialVideoData?.data as PreviewVideoPayload | undefined;
   const status = initialVideoData?.status;
   const isAuthor = initialVideoData?.author;
   const isQueryLoading = !initialVideoData;
-  const projectId = video?.projectId;
-  const workspaceId =
-    video?.Project?.workspaceId ?? video?.Folder?.WorkSpace?.id;
   const analyticsUsage = video?.User?.analyticsUsage ?? 0;
 
-  // Fetch current logged-in user data with correct type assertion
-  const { data: userProfileResponse } = useQueryData(
-    ["user-profile"],
-    getUserProfile,
-    {
-      enabled: !!workspaceId,
-    }
-  ) as { data?: { status: number; data?: PrismaUser } }; // Assert full response shape
-
-  // Extract the actual user profile from the response data
-  const currentUser = userProfileResponse?.data;
-
-  const liveState = videoStates[videoId];
+  const liveState = videoId ? videoStates[videoId] : undefined;
 
   const initialProcessing = video?.processing ?? true;
   const currentStatus =
@@ -88,41 +81,58 @@ const VideoPreview = ({ videoId, initialVideoData }: Props) => {
   };
 
   useEffect(() => {
-    const fetchAITasks = async () => {
-      if (!video?.id || isQueryLoading || isBusy || hasFailed) return;
-
-      if (aiTasks.length > 0 || isLoadingTasks) return;
-
-      console.log(`[VideoPreview] Fetching AI tasks for video ${video.id}...`);
+    const fetchAiTasks = async () => {
       setIsLoadingTasks(true);
+      setError(null);
       try {
-        const response = await fetch(`/api/videos/${video.id}/tasks`);
+        if (!workspaceId || !projectId || !video?.id) {
+          console.error(
+            "Missing workspaceId, projectId, or videoId for fetching AI tasks"
+          );
+          throw new Error("Required IDs missing");
+        }
+        console.log("[VideoPreview] Fetching AI tasks with IDs:", {
+          workspaceId,
+          projectId,
+          videoId: video.id,
+        });
+
+        const response = await fetch(
+          `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${video.id}/ai-tasks`
+        );
+
         if (!response.ok) {
-          const errorData = await response.text();
-          console.error("Error fetching AI tasks:", response.status, errorData);
-          throw new Error(`Failed to fetch tasks: ${response.statusText}`);
+          throw new Error(
+            `Failed to fetch AI-generated tasks: ${response.statusText} (Status: ${response.status})`
+          );
         }
         const tasksData = await response.json();
-        console.log("[VideoPreview] AI Tasks fetched:", tasksData);
         setAiTasks(tasksData || []);
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error fetching AI tasks:", error);
-        toast.error("Failed to load AI-generated tasks.");
+        setError("Failed to load AI-generated tasks.");
         setAiTasks([]);
       } finally {
         setIsLoadingTasks(false);
       }
     };
 
-    fetchAITasks();
-  }, [
-    video?.id,
-    isQueryLoading,
-    isBusy,
-    hasFailed,
-    isLoadingTasks,
-    aiTasks.length,
-  ]);
+    // Only fetch AI tasks if we have a video ID AND a transcript is present
+    if (video?.id && video.transcript) {
+      fetchAiTasks();
+    } else {
+      // If no transcript, set loading to false and tasks to empty immediately
+      // This prevents the loading state if we know we won't fetch
+      setIsLoadingTasks(false);
+      setAiTasks([]);
+      // Optionally log why tasks aren't being fetched
+      if (video?.id && !video.transcript) {
+        console.log(
+          "[VideoPreview] Skipping fetchAiTasks because transcript is missing."
+        );
+      }
+    }
+  }, [video?.id, video?.transcript, workspaceId, projectId]); // Add video.transcript to dependencies
 
   const handleMergeTasks = async (selectedAiTaskIds: string[]) => {
     if (!projectId) {
@@ -322,27 +332,23 @@ const VideoPreview = ({ videoId, initialVideoData }: Props) => {
                 <span>Could not load necessary data for AI tools.</span>
               </div>
             )}
-          {!isBusy &&
-            !hasFailed &&
-            video.User &&
-            projectId &&
-            workspaceId &&
-            currentUser && (
-              <AiTools
-                videoId={videoId}
-                plan={video.User?.subscription?.plan ?? "FREE"}
-                trial={currentUser?.trial ?? false}
-                aiTasks={aiTasks}
-                isLoadingTasks={isLoadingTasks}
-                onMergeTasks={handleMergeTasks}
-                transcript={video.transcript}
-                isProcessing={isBusy}
-                workspaceId={workspaceId}
-                projectId={projectId}
-                analyticsUsage={currentUser?.analyticsUsage ?? 0}
-                currentUser={currentUser}
-              />
-            )}
+          {!isBusy && !hasFailed && video.User && projectId && workspaceId && (
+            <AiTools
+              videoId={videoId}
+              plan={video.User?.subscription?.plan ?? "FREE"}
+              trial={video.User?.trial ?? false}
+              aiTasks={aiTasks}
+              isLoadingTasks={isLoadingTasks}
+              onMergeTasks={handleMergeTasks}
+              transcript={video.transcript}
+              isProcessing={isBusy}
+              workspaceId={workspaceId}
+              projectId={projectId}
+              analyticsUsage={video.User?.analyticsUsage ?? 0}
+              currentUser={video.User as unknown as PrismaUser}
+              error={error}
+            />
+          )}
         </div>
       </div>
     </div>
