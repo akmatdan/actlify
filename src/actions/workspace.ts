@@ -121,17 +121,14 @@ export const getAllUserVideos = async (projectId: string) => {
       },
       include: {
         User: {
-          // Select necessary User fields
           select: {
             id: true,
             firstname: true,
             lastname: true,
             image: true,
-            // Avoid fetching sensitive fields unless needed
           },
         },
         Folder: {
-          // Select necessary Folder fields
           select: {
             id: true,
             name: true,
@@ -593,7 +590,8 @@ export const getFolderVideos = async (folderId: string) => {
         // Add other conditions like 'deleted: false' if applicable
       },
       include: {
-        User: true, // Include user data if needed by the video card
+        User: true,
+        Folder: true,
       },
       orderBy: {
         createdAt: "desc", // Or your desired order

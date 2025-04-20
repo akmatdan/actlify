@@ -144,12 +144,7 @@ const Videos = ({ folderId, projectId, workspaceId }: Props) => {
       >
         {videosStatus === 200 && videos && videos.length > 0 ? (
           videos.map((video: VideoData) => (
-            <VideoCard
-              key={video.id}
-              workspaceId={workspaceId}
-              {...video}
-              processing={video.processing}
-            />
+            <VideoCard key={video.id} workspaceId={workspaceId} {...video} />
           ))
         ) : (
           <p className="text-[#BDBDBD]">

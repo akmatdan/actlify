@@ -12,11 +12,17 @@ import axios from "axios";
 
 interface ElectronAPI {
   openRecorder: () => Promise<{ success: boolean; message?: string }>;
+  showRecorder: (context: {
+    userId: string;
+    workspaceId: string;
+    projectId: string;
+  }) => Promise<{ success: boolean; message?: string }>;
 }
 
 declare global {
   interface Window {
     electronAPI?: ElectronAPI;
+    ipcRenderer?: any;
   }
 }
 
@@ -26,31 +32,16 @@ type Props = {
 
 const InfoBar = ({ activeWorkspaceId }: Props) => {
   const { user } = useUser();
-  const { socket, isConnected } = useSocket();
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleRecordClick = async () => {
-    if (window.electronAPI) {
-      try {
-        const result = await window.electronAPI.openRecorder();
-        if (!result.success) {
-          toast.error("Could not open recorder.", {
-            description:
-              result.message || "Please ensure the recorder is available.",
-          });
-        }
-        console.log("Open recorder requested");
-      } catch (error) {
-        console.error("Error calling openRecorder:", error);
-        toast.error("Failed to communicate with recorder.");
-      }
-    } else {
-      console.warn("Electron API not available for recording.");
-      toast.info("Recording feature requires the desktop app.", {
-        description: "Please install and run the Actlify desktop application.",
-      });
-    }
+    console.warn(
+      "Recording button clicked, informing user to use desktop app."
+    );
+    toast.info("Recording feature requires the desktop app.", {
+      description: "Please install and run the Actlify desktop application.",
+    });
   };
 
   const handleUploadButtonClick = () => {
