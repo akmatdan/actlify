@@ -1,17 +1,48 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { client as prisma } from "@/lib/prisma";
-import OpenAI from "openai";
+import { PrismaClient } from "@prisma/client";
+import { client } from "@/lib/prisma";
+import { Member, User } from "@prisma/client";
+// OpenAI is no longer needed here
+// import OpenAI from "openai";
 
-const openai = new OpenAI();
+// const openai = new OpenAI();
 
-// Note: Renamed from /api/videos/[videoId]/tasks
-// Handles GETTING or GENERATING AITasks for a specific video
+// Timestamp formatter might still be useful if displaying times in UI later, keep for now
+const formatTimestamp = (ms: number | undefined | null): string | null => {
+  if (ms === null || ms === undefined || isNaN(ms) || ms < 0) {
+    return null;
+  }
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
+    2,
+    "0"
+  )}`;
+};
+
+const prisma = new PrismaClient();
+
+type MemberWithUser = Member & {
+  User: User | null;
+};
+
+const getInitials = (
+  firstname: string | null,
+  lastname: string | null
+): string => {
+  const first = firstname?.charAt(0) || "";
+  const last = lastname?.charAt(0) || "";
+  return (first + last).toUpperCase() || "NA";
+};
+
+// Handles GETTING existing AITasks for a specific video
 export async function GET(
-  request: Request,
+  req: NextRequest,
   {
     params,
-  }: { params: { workspaceId: string; projectId: string; videoId: string } } // Added workspaceId, projectId
+  }: { params: { workspaceId: string; projectId: string; videoId: string } }
 ) {
   console.log(`[/api/.../ai-tasks] GET request for videoId: ${params.videoId}`);
   try {
@@ -21,147 +52,182 @@ export async function GET(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    // Optional: Add authorization check: does user have access to workspaceId/projectId?
-
-    const video = await prisma.video.findUnique({
+    // Get workspace members to populate assignee options
+    const workspaceMembers = await client.member.findMany({
       where: {
-        id: params.videoId,
-        // Optional: Ensure video belongs to the correct project
-        // projectId: params.projectId
+        workSpaceId: params.workspaceId,
+      },
+      include: {
+        User: {
+          select: {
+            id: true,
+            firstname: true,
+            lastname: true,
+            email: true,
+            image: true,
+          },
+        },
       },
     });
 
-    if (!video) {
-      return new NextResponse("Video not found", { status: 404 });
-    }
-
-    // Fetch existing AI tasks (using the AITask model)
-    const existingAiTasks = await prisma.aITask.findMany({
-      where: { videoId: params.videoId },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        type: true,
-        priority: true,
-        estimation: true,
-        status: true,
+    // Directly fetch existing AI tasks
+    const existingAiTasks = await client.aITask.findMany({
+      where: {
+        videoId: params.videoId,
+      },
+      include: {
+        assignee: {
+          select: {
+            id: true,
+            firstname: true,
+            lastname: true,
+            email: true,
+            image: true,
+          },
+        },
       },
     });
 
     if (existingAiTasks.length > 0) {
       console.log(
-        `[/api/.../ai-tasks] Found ${existingAiTasks.length} existing AITasks`
+        `[/api/.../ai-tasks] Found and returning ${existingAiTasks.length} existing AITasks.`
       );
-      // Add assignees placeholder if needed by frontend component type
-      const tasksWithAssignees = existingAiTasks.map((task) => ({
-        ...task,
-        assignees: [{ id: "ai", name: "AI", initials: "AI" }],
-      }));
-      return NextResponse.json(tasksWithAssignees);
-    }
 
-    console.log(
-      `[/api/.../ai-tasks] No existing AITasks found. Attempting generation...`
-    );
-
-    // Generate tasks using OpenAI if none exist
-    if (!video.transcript) {
-      console.log(
-        `[/api/.../ai-tasks] No transcript available for video ${params.videoId}`
-      );
-      return new NextResponse("No transcript available to generate AI tasks", {
-        status: 400,
+      // Transform tasks to include assignee information in the expected format
+      const tasksWithAssignees = existingAiTasks.map((task) => {
+        const assignee = task.assignee;
+        return {
+          ...task,
+          assignees: assignee
+            ? [
+                {
+                  id: assignee.id,
+                  name:
+                    `${assignee.firstname || ""} ${
+                      assignee.lastname || ""
+                    }`.trim() || assignee.email,
+                  initials: getInitials(assignee.firstname, assignee.lastname),
+                  avatar: assignee.image,
+                },
+              ]
+            : [],
+          availableAssignees: workspaceMembers
+            .filter(
+              (
+                member
+              ): member is MemberWithUser & {
+                User: NonNullable<MemberWithUser["User"]>;
+              } => member.User !== null
+            )
+            .map((member) => ({
+              id: member.User.id,
+              name:
+                `${member.User.firstname || ""} ${
+                  member.User.lastname || ""
+                }`.trim() || member.User.email,
+              initials: getInitials(
+                member.User.firstname,
+                member.User.lastname
+              ),
+              avatar: member.User.image,
+            })),
+        };
       });
+
+      return NextResponse.json(tasksWithAssignees);
+    } else {
+      console.log(
+        "[/api/.../ai-tasks] No existing AITasks found for this video. Returning empty array."
+      );
+      return NextResponse.json([]);
+    }
+  } catch (error) {
+    console.error("[/api/.../ai-tasks] Error fetching AITasks:", error);
+    return NextResponse.json(
+      {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Internal Server Error fetching AI tasks",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// Add PATCH endpoint to update task assignee
+export async function PATCH(
+  request: Request,
+  {
+    params,
+  }: { params: { workspaceId: string; projectId: string; videoId: string } }
+) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    // --- OpenAI Generation Logic (copied from previous location) ---
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4-turbo-preview", // Consider model choice
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are assistant... generate specific, actionable tasks... provide title, description, type/category..., priority..., status..., people assigned..., estimation...", // Keep the detailed prompt
-        },
-        {
-          role: "user",
-          content: `Based on the video transcript, generate a list of tasks...\n\nTranscript:\n${video.transcript}`,
-        },
-      ],
-      functions: [
-        {
-          name: "generate_tasks",
-          parameters: {
-            type: "object",
-            properties: {
-              /* ... task properties ... */
-            },
-            required: ["tasks"],
+    const body = await request.json();
+    const { taskId, assigneeId } = body;
+
+    if (!taskId) {
+      return new NextResponse("Task ID is required", { status: 400 });
+    }
+
+    const updatedTask = await prisma.aITask.update({
+      where: {
+        id: taskId,
+        videoId: params.videoId,
+      },
+      data: {
+        assigneeId: assigneeId || null,
+      },
+      include: {
+        assignee: {
+          select: {
+            id: true,
+            firstname: true,
+            lastname: true,
+            email: true,
+            image: true,
           },
         },
-      ],
-      function_call: { name: "generate_tasks" },
-    });
-
-    const functionCall = completion.choices[0].message.function_call;
-    if (!functionCall || !functionCall.arguments) {
-      console.error(
-        "[/api/.../ai-tasks] Failed to get function call arguments from OpenAI"
-      );
-      throw new Error("Failed to generate tasks from OpenAI function call");
-    }
-
-    const { tasks: generatedAiTasks } = JSON.parse(functionCall.arguments);
-    console.log(
-      `[/api/.../ai-tasks] OpenAI generated ${
-        generatedAiTasks?.length || 0
-      } raw tasks.`
-    );
-
-    if (!generatedAiTasks || generatedAiTasks.length === 0) {
-      console.log("[/api/.../ai-tasks] OpenAI returned zero tasks.");
-      return NextResponse.json([]); // Return empty if AI generates none
-    }
-
-    // Save generated tasks to AITask model
-    const createdTasksData = generatedAiTasks.map((task: any) => ({
-      videoId: params.videoId,
-      title: task.title,
-      description: task.description,
-      type: task.type,
-      priority: task.priority,
-      estimation: task.estimation,
-      // status: "Pending" // Default value is set by schema
-    }));
-
-    await prisma.aITask.createMany({ data: createdTasksData });
-    console.log(
-      `[/api/.../ai-tasks] Saved ${createdTasksData.length} new AITasks to DB.`
-    );
-
-    // Refetch tasks including the default status to return them
-    const newAiTasks = await prisma.aITask.findMany({
-      where: { videoId: params.videoId },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        type: true,
-        priority: true,
-        estimation: true,
-        status: true,
       },
     });
 
-    // Add placeholder assignees
-    const newTasksWithAssignees = newAiTasks.map((task) => ({
-      ...task,
-      assignees: [{ id: "ai", name: "AI", initials: "AI" }],
-    }));
-    return NextResponse.json(newTasksWithAssignees);
+    // Transform the response to match the expected format
+    const assignee = updatedTask.assignee;
+    const transformedTask = {
+      ...updatedTask,
+      assignees: assignee
+        ? [
+            {
+              id: assignee.id,
+              name:
+                `${assignee.firstname || ""} ${
+                  assignee.lastname || ""
+                }`.trim() || assignee.email,
+              initials: getInitials(assignee.firstname, assignee.lastname),
+              avatar: assignee.image,
+            },
+          ]
+        : [],
+    };
+
+    return NextResponse.json(transformedTask);
   } catch (error) {
-    console.error("[/api/.../ai-tasks] Error:", error);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    console.error("[/api/.../ai-tasks] Error updating task assignee:", error);
+    return NextResponse.json(
+      {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Internal Server Error updating task assignee",
+      },
+      { status: 500 }
+    );
   }
 }
+
+// Remove all the previous logic for checking suggested tasks and calling OpenAI

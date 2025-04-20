@@ -76,34 +76,59 @@ export async function POST(
       },
     });
 
-    // Create SuggestedTask entries directly after video update
+    // Create AiTask entries directly after video update
     if (transcribed && aiSuggestedTasks.length > 0) {
       try {
-        // Create SuggestedTask entries for each AI task
-        await client.suggestedTask.createMany({
-          data: aiSuggestedTasks.map((text: string) => ({
+        // Validate the structure of the first task (optional but helpful for debugging)
+        if (aiSuggestedTasks[0] && typeof aiSuggestedTasks[0] === "object") {
+          console.log(
+            "[API /transcribe] First AI Suggested Task structure:",
+            JSON.stringify(aiSuggestedTasks[0])
+          );
+        } else {
+          console.warn(
+            "[API /transcribe] AI Suggested Tasks structure might be unexpected:",
+            typeof aiSuggestedTasks[0]
+          );
+        }
+
+        // Create AiTask entries for each AI task
+        const creationResult = await client.aITask.createMany({
+          data: aiSuggestedTasks.map((task: any) => ({
             videoId: body.videoId,
-            text,
-            confidence: 0.9, // Default high confidence for OpenAI suggestions
-            startTime: 0, // No timestamp for these
-            endTime: 0,
-            speaker: null,
+            title: task.title || "Untitled AI Task",
+            description: task.description || "No description",
+            type: task.type || "Action Item",
+            priority: task.priority || "Medium",
+            status: "suggested",
+            estimation: task.estimation || "Not estimated",
+            startTime: task.startTime,
+            endTime: task.endTime,
+            confidence:
+              typeof task.confidence === "number" ? task.confidence : null,
           })),
           skipDuplicates: true,
         });
         console.log(
-          `[API /transcribe] Created ${aiSuggestedTasks.length} AI suggested tasks`
+          `[API /transcribe] Created ${creationResult.count} AI tasks from suggestions.`
         );
-      } catch (taskError) {
+      } catch (aiTaskError) {
         console.error(
-          `[API /transcribe] Error creating AI suggested tasks:`,
-          taskError
+          `[API /transcribe] Error creating AI tasks from suggestions:`,
+          aiTaskError
+        );
+        // Log the data that caused the error
+        console.error(
+          "[API /transcribe] Data causing AiTask creation error:",
+          JSON.stringify(aiSuggestedTasks)
         );
         // Continue execution even if this part fails
       }
+    } else if (transcribed) {
+      console.log("[API /transcribe] No AI Suggested Tasks found or received.");
     }
 
-    // --- Create AssemblyAI Action Item Tasks ---
+    // --- Create AssemblyAI Action Item Tasks (Now using aiTask) ---
     if (
       transcribed &&
       body.actionItems &&
@@ -147,13 +172,26 @@ export async function POST(
 
         // Check if there are any tasks to create before calling createMany
         if (tasksToCreate.length > 0) {
-          const creationResult = await client.suggestedTask.createMany({
-            data: tasksToCreate,
+          const creationResultAssembly = await client.aITask.createMany({
+            data: tasksToCreate.map((item: any) => ({
+              videoId: body.videoId,
+              title: `Action Item: ${item.text.substring(0, 30)}${
+                item.text.length > 30 ? "..." : ""
+              }`,
+              description: item.text,
+              type: "Action Item",
+              priority: "Medium",
+              status: "suggested",
+              estimation: "Auto-detected",
+              startTime: item.startTime,
+              endTime: item.endTime,
+              speaker: item.speaker,
+            })),
             skipDuplicates: true,
           });
           console.log(
-            `[API /transcribe] SuggestedTask createMany result:`,
-            creationResult
+            `[API /transcribe] aiTask createMany result for AssemblyAI items:`,
+            creationResultAssembly
           );
         } else {
           console.log(

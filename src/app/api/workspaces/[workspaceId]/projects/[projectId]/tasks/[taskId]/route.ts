@@ -6,11 +6,13 @@ import { Prisma } from "@prisma/client";
 
 // Schema for task update validation
 const taskUpdateSchema = z.object({
+  title: z.string().optional(),
+  description: z.string().nullable().optional(),
   status: z.string().optional(),
+  priority: z.string().optional(),
+  type: z.string().nullable().optional(),
+  estimation: z.string().nullable().optional(),
   order: z.number().optional(),
-  text: z.string().optional(),
-  estimation: z.string().optional(),
-  type: z.string().optional(),
   dueDate: z.string().datetime().optional(),
 });
 

@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, SUBSCRIPTION_PLAN } from "@prisma/client";
 
 export type WorkspaceProps = {
   data: {
@@ -137,72 +137,138 @@ export type VideoCommentProps = {
   }[];
 };
 
-// Define the select object based on getPreviewVideo query
-const previewVideoSelect = {
+// Define the type for the User object including the subscription plan
+export type UserWithSubscription = Prisma.UserGetPayload<{
+  include: {
+    subscription: {
+      select: {
+        plan: true;
+      };
+    };
+  };
+}>;
+
+// Define a reusable select object for Video data needed in PreviewVideoPayload
+export const prismaVideoSelect = {
   id: true,
   title: true,
-  source: true,
   description: true,
+  source: true,
   createdAt: true,
+  userId: true,
   processing: true,
-  transcript: true,
   views: true,
+  summary: true,
+  transcript: true,
+  keyTopicPhrases: true,
   projectId: true,
-  Folder: {
+  folderId: true,
+  // Ensure suggestedTasks is not included here
+  aiTasks: {
+    // Select only essential fields initially
     select: {
       id: true,
-      WorkSpace: {
-        select: { id: true },
-      },
+      status: true,
+      // title: true,
+      // description: true,
+      // type: true,
+      // priority: true,
+      // estimation: true,
+      // confidence: true,
+      // startTime: true,
+      // endTime: true,
+      // speaker: true,
     },
-  },
-  Project: {
-    select: {
-      workspaceId: true,
-    },
-  },
-  suggestedTasks: {
-    select: {
-      id: true,
-      text: true,
-      confidence: true,
-      startTime: true,
-      endTime: true,
-      speaker: true,
-    },
-    orderBy: {
-      startTime: "asc",
-    },
+    // Remove orderBy as startTime is not selected
+    // orderBy: {
+    //   startTime: Prisma.SortOrder.asc,
+    // },
   },
   User: {
     select: {
       firstname: true,
       lastname: true,
       clerkid: true,
+      trial: true,
+      analyticsUsage: true,
       subscription: {
         select: {
           plan: true,
         },
       },
-      analyticsUsage: true,
-      trial: true,
     },
   },
-} satisfies Prisma.VideoSelect;
+  Folder: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+  Project: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+  // Add other relations if needed by VideoPreview component
+};
 
 // Define the payload type based on the select object
 export type PreviewVideoPayload = Prisma.VideoGetPayload<{
-  select: typeof previewVideoSelect;
+  select: typeof prismaVideoSelect;
 }>;
 
-// Define the response wrapper type consistent with getPreviewVideo return
-export type VideoResponse = {
+// Define the response structure for the getPreviewVideo action
+export interface VideoResponse {
   status: number;
   data?: PreviewVideoPayload;
   author?: boolean;
-};
+  message?: string;
+}
 
-// Export a SuggestedTask type derived from the payload for potential reuse
-export type SuggestedTask = PreviewVideoPayload["suggestedTasks"][number];
+// Other types (ensure SuggestedTask is not defined anywhere)
+
+export interface SuggestedTask {
+  id: string;
+  text: string;
+  confidence: number;
+  startTime: number;
+  endTime?: number;
+  speaker?: string | null;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  // Add other project fields as needed
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  // Add other folder fields as needed
+}
+
+// Type for AI Task data used in components like AiTools
+export interface AiTask {
+  id: string;
+  title: string;
+  description: string;
+  estimation: string | null; // Made nullable to match schema
+  type: string;
+  assignees: Array<{
+    // Placeholder for UI
+    id: string;
+    name: string;
+    initials: string;
+    avatar?: string;
+  }>;
+  priority: string;
+  status?: string; // Status from AITask model
+  confidence?: number | null; // Added from AITask model
+  startTime?: number | null; // Added from AITask model
+  endTime?: number | null; // Added from AITask model
+  speaker?: string | null; // Added from AITask model
+}
 
 export * from "./task";

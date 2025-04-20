@@ -6,10 +6,10 @@ import { Task, User } from "@prisma/client"; // Keep User import
 import { Tabs, TabsContent } from "@/components/ui/tabs"; // Keep TabsContent
 import ProjectToolbar from "./project-toolbar"; // Import toolbar
 import KanbanBoard from "./kanban-board"; // Import Kanban board
-import { TaskDetailSheet, TaskDetailSheetProps } from "./task-detail-sheet"; // Import the sheet and ReceivedTask
+import TaskDetailSheet from "../task-detail-sheet"; // Import from task-detail-sheet directory
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"; // Import React Query hooks
 import ListView from "./list-view";
-import { ReceivedTask } from "../task-detail-sheet";
+import { ReceivedTask } from "../task-detail-sheet"; // Import types from the same location
 import { getProjectTasks } from "@/actions/workspace"; // Import the new action
 
 type TaskWithUser = Task & {
@@ -192,7 +192,11 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
           throw new Error(`Invalid status: ${data.status}`);
         }
 
-        const response = await fetch(`/api/tasks/${data.taskId}`, {
+        // Use the correct, fully qualified API endpoint
+        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${data.taskId}`;
+        console.log(`[updateTaskMutation] Sending PATCH request to: ${apiUrl}`); // Log the URL
+
+        const response = await fetch(apiUrl, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -201,13 +205,21 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         });
 
         if (!response.ok) {
-          throw new Error("Failed to update task");
+          // Try to get more error details from the response
+          let errorDetails = "Failed to update task";
+          try {
+            const errorData = await response.json();
+            errorDetails = errorData.message || errorData.error || errorDetails;
+          } catch (e) {
+            /* Ignore JSON parsing error */
+          }
+          throw new Error(`${errorDetails} (Status: ${response.status})`);
         }
 
         return await response.json();
       } catch (error) {
         console.error("[updateTaskMutation] Error:", error);
-        throw error;
+        throw error; // Re-throw to be caught by onError
       }
     },
     onMutate: async (newData) => {
@@ -350,14 +362,32 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
   };
 
   // Handler called by TaskDetailSheet specifically for *creating* new tasks
-  const handleSaveTask = async (newTaskData: Task) => {
+  const handleSaveTask = async (taskData: ReceivedTask) => {
     console.log(
-      "[ProjectViewManager] handleSaveTask called with new task data:",
-      newTaskData
+      "[ProjectViewManager] handleSaveTask called with task data:",
+      taskData
     );
     try {
-      // Call the creation mutation directly
-      await createTaskMutation.mutateAsync(newTaskData); // No need to store result here
+      // Transform ReceivedTask to the format expected by the API
+      const newTaskData = {
+        title: taskData.title,
+        description: taskData.description || null,
+        priority: taskData.priority || "medium",
+        status: taskData.status || "To do",
+        estimation: taskData.estimation,
+        type: taskData.type,
+        projectId: projectId,
+        userId: currentUser.id,
+        fromSuggestion: taskData.fromSuggestion || false,
+        confidence: null,
+        timestamp: null,
+        workspaceId: workspaceId,
+        videoId: null,
+        order: 0,
+      };
+
+      // Call the creation mutation
+      await createTaskMutation.mutateAsync(newTaskData);
       console.log("[ProjectViewManager] Task creation mutation initiated.");
     } catch (err) {
       console.error(
@@ -494,7 +524,9 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         availableAssignees={availableAssignees}
         plan={plan}
         currentUser={currentUser}
+        workspaceId={workspaceId}
         projectId={projectId}
+        taskSource="project"
       />
     </>
   );

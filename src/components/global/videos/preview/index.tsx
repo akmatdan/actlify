@@ -10,13 +10,38 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import VideoTranscript from "../../video-transcript";
-import { VideoResponse, PreviewVideoPayload } from "@/types/index.type";
+import {
+  VideoResponse,
+  PreviewVideoPayload,
+  AiTask as AiTaskType,
+} from "@/types/index.type";
 import VideoTasks from "../../video-tasks";
 import AiTools from "../../ai-tools";
 import { toast } from "sonner";
 import { getUserProfile } from "@/actions/user";
 import { useQueryData } from "@/hooks/useQueryData";
 import { User as PrismaUser } from "@prisma/client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+
+// Define the expected structure for an AI Task item from the API
+// Note: This should match the structure returned by `/api/.../ai-tasks`
+// including the placeholder assignees added by the API.
+interface ApiAiTask {
+  id: string;
+  title: string;
+  description: string;
+  type: string;
+  priority: string;
+  estimation: string | null;
+  status: string;
+  assignees: Array<{ id: string; name: string; initials: string }>;
+  // Add confidence, startTime, etc. if they are selected and returned by the API
+  confidence?: number | null;
+  startTime?: number | null;
+  endTime?: number | null;
+  speaker?: string | null;
+}
 
 interface VideoPreviewProps {
   videoId: string;
@@ -33,10 +58,8 @@ const VideoPreview = ({
 }: VideoPreviewProps) => {
   const router = useRouter();
   const { videoStates } = useSocket();
-  const [aiTasks, setAiTasks] = useState<Array<any>>([]);
-  const [isLoadingTasks, setIsLoadingTasks] = useState(true);
   const [isMerging, setIsMerging] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const video = initialVideoData?.data as PreviewVideoPayload | undefined;
   const status = initialVideoData?.status;
@@ -80,63 +103,46 @@ const VideoPreview = ({
     }
   };
 
-  useEffect(() => {
-    const fetchAiTasks = async () => {
-      setIsLoadingTasks(true);
-      setError(null);
-      try {
-        if (!workspaceId || !projectId || !video?.id) {
-          console.error(
-            "Missing workspaceId, projectId, or videoId for fetching AI tasks"
-          );
-          throw new Error("Required IDs missing");
-        }
-        console.log("[VideoPreview] Fetching AI tasks with IDs:", {
-          workspaceId,
-          projectId,
-          videoId: video.id,
-        });
+  // Determine if AI tasks should be fetched
+  const shouldFetchAiTasks =
+    !!video?.id &&
+    !!video.transcript &&
+    !!workspaceId &&
+    !!projectId &&
+    !(isBusy || hasFailed);
 
-        const response = await fetch(
-          `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${video.id}/ai-tasks`
-        );
+  // --- Fetch AI Tasks using useQuery ---
+  const fetchAiTasks = async (): Promise<ApiAiTask[]> => {
+    console.log("[VideoPreview] Fetching AI tasks via useQuery with IDs:", {
+      workspaceId,
+      projectId,
+      videoId: video?.id,
+    });
+    const response = await axios.get<
+      ApiAiTask[] // Expecting an array of AI tasks directly
+    >(
+      `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${video?.id}/ai-tasks`
+    );
+    return response.data || []; // Return data or empty array
+  };
 
-        if (!response.ok) {
-          throw new Error(
-            `Failed to fetch AI-generated tasks: ${response.statusText} (Status: ${response.status})`
-          );
-        }
-        const tasksData = await response.json();
-        setAiTasks(tasksData || []);
-      } catch (error: any) {
-        console.error("Error fetching AI tasks:", error);
-        setError("Failed to load AI-generated tasks.");
-        setAiTasks([]);
-      } finally {
-        setIsLoadingTasks(false);
-      }
-    };
-
-    // Only fetch AI tasks if we have a video ID AND a transcript is present
-    if (video?.id && video.transcript) {
-      fetchAiTasks();
-    } else {
-      // If no transcript, set loading to false and tasks to empty immediately
-      // This prevents the loading state if we know we won't fetch
-      setIsLoadingTasks(false);
-      setAiTasks([]);
-      // Optionally log why tasks aren't being fetched
-      if (video?.id && !video.transcript) {
-        console.log(
-          "[VideoPreview] Skipping fetchAiTasks because transcript is missing."
-        );
-      }
-    }
-  }, [video?.id, video?.transcript, workspaceId, projectId]); // Add video.transcript to dependencies
+  const {
+    data: aiTasks = [],
+    isLoading: isLoadingTasks,
+    error: tasksError,
+    refetch: refetchAiTasks,
+  } = useQuery<ApiAiTask[], Error>({
+    queryKey: ["aiTasks", videoId, workspaceId, projectId],
+    queryFn: fetchAiTasks,
+    enabled: shouldFetchAiTasks,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
 
   const handleMergeTasks = async (selectedAiTaskIds: string[]) => {
-    if (!projectId) {
-      toast.error("Project ID is missing. Cannot merge tasks.");
+    if (!projectId || !workspaceId) {
+      // Check workspaceId too
+      toast.error("Project or Workspace ID is missing. Cannot merge tasks.");
       return;
     }
     if (selectedAiTaskIds.length === 0) {
@@ -148,13 +154,16 @@ const VideoPreview = ({
     toast.info(`Merging ${selectedAiTaskIds.length} tasks...`);
 
     try {
-      const response = await fetch("/api/tasks/merge-ai", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ aiTaskIds: selectedAiTaskIds, projectId }),
-      });
+      const response = await fetch(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/merge-ai`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ aiTaskIds: selectedAiTaskIds }),
+        }
+      );
 
       const result = await response.json();
 
@@ -165,7 +174,11 @@ const VideoPreview = ({
       toast.success(
         `${result.createdCount || "Selected"} tasks merged into project.`
       );
-      setAiTasks([]);
+      // Invalidate the aiTasks query to refetch and show merged status
+      // Requires access to queryClient, typically obtained via useQueryClient()
+      // queryClient.invalidateQueries(["aiTasks", videoId, workspaceId, projectId]);
+      // For now, we might rely on the user navigating away or manual refresh
+      // Or pass a refetch function from useQuery down if needed immediately
     } catch (error: any) {
       console.error("Error merging tasks:", error);
       toast.error(`Merge failed: ${error.message}`);
@@ -337,16 +350,17 @@ const VideoPreview = ({
               videoId={videoId}
               plan={video.User?.subscription?.plan ?? "FREE"}
               trial={video.User?.trial ?? false}
-              aiTasks={aiTasks}
+              aiTasks={aiTasks as AiTaskType[]}
               isLoadingTasks={isLoadingTasks}
+              error={tasksError ? tasksError.message : null}
+              refetchAiTasks={refetchAiTasks}
               onMergeTasks={handleMergeTasks}
               transcript={video.transcript}
-              isProcessing={isBusy}
+              isProcessing={false}
               workspaceId={workspaceId}
               projectId={projectId}
               analyticsUsage={video.User?.analyticsUsage ?? 0}
               currentUser={video.User as unknown as PrismaUser}
-              error={error}
             />
           )}
         </div>

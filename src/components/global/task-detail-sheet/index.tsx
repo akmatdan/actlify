@@ -31,6 +31,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { User as PrismaUser } from "@prisma/client"; // Ensure User is imported
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { toast } from "react-hot-toast";
+import { TaskWithUser } from "@/types/task";
+import {
+  UseQueryResult,
+  QueryObserverResult,
+  RefetchOptions,
+} from "@tanstack/react-query"; // Import necessary types
 
 // Define Plan type
 type Plan = "PRO" | "FREE";
@@ -51,7 +59,7 @@ export interface ReceivedTask {
   id: string;
   title: string;
   description: string;
-  estimation: string;
+  estimation: string | null;
   type: string;
   assignees: Array<{
     id: string;
@@ -76,6 +84,11 @@ export interface ReceivedTask {
 // Adjust based on what parent's handleSaveTask expects
 export type SaveTaskData = Omit<ReceivedTask, "id" | "assignees">;
 
+// Define the type for the refetch function if passed down
+type RefetchFn = (
+  options?: RefetchOptions
+) => Promise<QueryObserverResult<any[], Error>>;
+
 interface TaskDetailSheetProps {
   task: ReceivedTask | null;
   open: boolean;
@@ -84,17 +97,27 @@ interface TaskDetailSheetProps {
   availableAssignees?: PrismaUser[];
   currentUser?: PrismaUser; // Add current user prop
   plan: Plan; // Add plan prop
+  workspaceId?: string; // Add workspaceId
+  projectId?: string; // Add projectId
+  taskSource: "project" | "aiSuggestion"; // <-- Add taskSource prop
+  refetchAiTasks?: RefetchFn; // <-- Add optional refetch prop
 }
 
-const TaskDetailSheet: React.FC<TaskDetailSheetProps> = ({
+export const TaskDetailSheet = ({
   task,
   open,
   onOpenChange,
   onSaveTask,
   availableAssignees = [],
-  currentUser, // Destructure current user
-  plan, // Destructure plan
-}) => {
+  currentUser,
+  plan,
+  workspaceId,
+  projectId,
+  taskSource, // <-- Destructure taskSource
+  refetchAiTasks, // <-- Destructure optional refetch function
+}: TaskDetailSheetProps): JSX.Element | null => {
+  const queryClient = useQueryClient();
+
   // --- Form State ---
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -147,40 +170,172 @@ const TaskDetailSheet: React.FC<TaskDetailSheetProps> = ({
   }, [task, currentUser, plan]); // Add plan to dependencies, remove workspaceType
   // -----------------
 
-  const handleSave = () => {
-    if (onSaveTask && task) {
-      // Construct task data, potentially modifying assignees based on selection
-      const assigneesToSave = selectedAssigneeId
-        ? availableAssignees.filter((u) => u.id === selectedAssigneeId)
-        : [];
+  const { mutate: updateTask, isPending: isSaving } = useMutation<
+    TaskWithUser,
+    Error,
+    Partial<ReceivedTask>
+  >({
+    mutationFn: async (updatedTaskData) => {
+      // --- Determine API endpoint based on taskSource ---
+      if (!task?.id || task.id.startsWith("new-")) return null; // Don't update new tasks here
 
-      // Map User back to the structure ReceivedTask expects for assignees
-      const mappedAssignees = assigneesToSave.map((user) => ({
-        id: user.id,
-        name:
-          `${user.firstname ?? ""} ${user.lastname ?? ""}`.trim() || user.email,
-        initials: getInitials(user.firstname, user.lastname),
-        avatar: user.image ?? undefined,
-      }));
+      let apiUrl = "";
+      if (taskSource === "project") {
+        if (!workspaceId || !projectId) {
+          throw new Error(
+            "Workspace ID and Project ID are required for updating project tasks"
+          );
+        }
+        apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`;
+      } else if (taskSource === "aiSuggestion") {
+        apiUrl = `/api/aitasks/${task.id}`;
+      } else {
+        throw new Error(`Invalid task source: ${taskSource}`);
+      }
+      // -------------------------------------------------
+
+      console.log(
+        `[TaskDetailSheet] Sending ${taskSource} update request to ${apiUrl} with data:`,
+        updatedTaskData
+      );
+
+      const response = await fetch(apiUrl, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedTaskData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.message || `Failed to update ${taskSource} task`
+        );
+      }
+
+      const result = await response.json();
+      console.log(`[TaskDetailSheet] ${taskSource} Update response:`, result);
+      return result;
+    },
+    onSuccess: (data) => {
+      console.log(`[TaskDetailSheet] ${taskSource} Update successful:`, data);
+
+      // --- Use refetch or invalidate based on taskSource ---
+      if (taskSource === "project") {
+        // Still invalidate for project tasks
+        queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
+      } else if (taskSource === "aiSuggestion") {
+        if (refetchAiTasks) {
+          console.log("[TaskDetailSheet] Calling refetchAiTasks directly.");
+          refetchAiTasks({ cancelRefetch: false }) // Use refetch if available
+            .then(() =>
+              console.log("[TaskDetailSheet] refetchAiTasks completed.")
+            )
+            .catch((err) =>
+              console.error("[TaskDetailSheet] refetchAiTasks failed:", err)
+            );
+        } else {
+          // Fallback to invalidate if refetch function wasn't passed
+          console.warn(
+            "[TaskDetailSheet] refetchAiTasks not provided, falling back to invalidateQueries."
+          );
+          const videoId = (data as any)?.videoId;
+          if (videoId && workspaceId && projectId) {
+            queryClient.invalidateQueries({
+              queryKey: ["aiTasks", videoId, workspaceId, projectId],
+              refetchType: "all",
+            });
+          } else {
+            queryClient.invalidateQueries({
+              queryKey: ["aiTasks"],
+              refetchType: "all",
+            });
+          }
+        }
+      }
+      // -------------------------------------------------
+
+      toast.success(`Task updated successfully`);
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      console.error(`[TaskDetailSheet] ${taskSource} Update failed:`, error);
+      toast.error(`Failed to update task: ${error.message}`);
+    },
+  });
+
+  const handleSave = () => {
+    console.log("[TaskDetailSheet] handleSave called with task:", task?.id);
+
+    if (!task) {
+      console.error("[TaskDetailSheet] Cannot save: task is null");
+      return;
+    }
+
+    // For new tasks
+    if (task.id.startsWith("new-")) {
+      if (!onSaveTask) {
+        console.error(
+          "[TaskDetailSheet] Cannot create: onSaveTask not provided"
+        );
+        return;
+      }
 
       const saveData: ReceivedTask = {
         ...task,
-        title: title,
-        description: description,
-        priority: priority,
-        status: status, // Include status in save data
-        type: type,
-        estimation: estimation,
-        assignees: mappedAssignees,
-        fromSuggestion: task.fromSuggestion,
+        title,
+        description,
+        priority,
+        status,
+        type,
+        estimation,
+        assignees: selectedAssigneeId
+          ? availableAssignees
+              .filter((u) => u.id === selectedAssigneeId)
+              .map((user) => ({
+                id: user.id,
+                name:
+                  `${user.firstname ?? ""} ${user.lastname ?? ""}`.trim() ||
+                  user.email,
+                initials: getInitials(user.firstname, user.lastname),
+                avatar: user.image ?? undefined,
+              }))
+          : [],
       };
-      console.log("[TaskDetailSheet] Calling onSaveTask with:", saveData);
+
+      console.log("[TaskDetailSheet] Creating new task:", saveData);
       onSaveTask(saveData);
-    } else {
-      console.error(
-        "[TaskDetailSheet] onSaveTask handler not provided or task is null"
-      );
+      return;
     }
+
+    // For existing tasks
+    const updatePayload = {
+      title,
+      description,
+      priority,
+      status,
+      type,
+      estimation,
+      assigneeId: selectedAssigneeId,
+    };
+
+    // Clean payload (remove undefined/null, except for assigneeId which needs null)
+    Object.keys(updatePayload).forEach((key) => {
+      const typedKey = key as keyof typeof updatePayload;
+      // Keep null for assigneeId, remove undefined for others
+      if (typedKey !== "assigneeId" && updatePayload[typedKey] === undefined) {
+        delete updatePayload[typedKey];
+      }
+      // Optionally, remove nulls for non-assignee fields if API expects that
+      // else if (typedKey !== 'assigneeId' && updatePayload[typedKey] === null) {
+      //     delete updatePayload[typedKey];
+      // }
+    });
+
+    console.log(
+      `[TaskDetailSheet] Calling ${taskSource} update mutation with payload:`,
+      updatePayload
+    );
+    updateTask(updatePayload as Partial<ReceivedTask>); // Cast might be needed
   };
 
   if (!task) return null;
@@ -387,12 +542,17 @@ const TaskDetailSheet: React.FC<TaskDetailSheetProps> = ({
         <SheetFooter className="p-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <Button
             variant="outline"
-            onClick={() => onOpenChange(false)} // Manually trigger close
+            onClick={() => onOpenChange(false)}
+            disabled={isSaving}
           >
             Cancel
           </Button>
-          <Button onClick={handleSave}>
-            {isCreating ? "Create Task" : "Save Changes"}
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving
+              ? "Saving..."
+              : task?.id.startsWith("new-")
+              ? "Create Task"
+              : "Save Changes"}
           </Button>
         </SheetFooter>
       </SheetContent>

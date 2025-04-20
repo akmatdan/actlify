@@ -19,10 +19,10 @@ const VideoPage = async ({
 }: Props) => {
   const queryClient = getQueryClient();
 
-  // Fetch video data (already prefetched)
+  // Revert fetchQuery change, keep original generic type
   const videoQuery = await queryClient.fetchQuery<VideoResponse | undefined>({
     queryKey: ["preview-video", videoId],
-    queryFn: () => getPreviewVideo(videoId), // Ensure this matches prefetch
+    queryFn: () => getPreviewVideo(videoId),
   });
 
   await queryClient.prefetchQuery({
@@ -35,12 +35,12 @@ const VideoPage = async ({
     queryFn: () => getVideoComments(videoId),
   });
 
-  // Pass fetched video data to VideoPreview
+  // Pass fetched video data to VideoPreview using type assertion
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <VideoPreview
         videoId={videoId}
-        initialVideoData={videoQuery}
+        initialVideoData={videoQuery as VideoResponse | undefined}
         workspaceId={workspaceId}
         projectId={projectId}
       />

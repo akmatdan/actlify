@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useState, useMemo, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 
 type Props = {
   transcript?: string;
@@ -28,6 +30,16 @@ interface Decision {
   text: string;
   startTimeMs?: number | null;
   // other properties...
+}
+
+// Reuse response types from VideoMetrics if possible, or redefine here
+interface ActionItemResponse {
+  data?: {
+    actionItems: { id: string; text: string; startTimeMs?: number | null }[];
+  };
+}
+interface DecisionResponse {
+  data?: { decisions: Decision[] };
 }
 
 const VideoTranscript = ({
@@ -78,116 +90,108 @@ const VideoTranscript = ({
     [transcript]
   );
 
-  // State to hold the final enhanced entries (after fetching both AI and Decisions)
-  const [enhancedEntries, setEnhancedEntries] = useState<TranscriptEntry[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // Fetch data using useQuery
+  const enabled = !!videoId && !!workspaceId && !!projectId;
 
-  // Combined useEffect to fetch both Action Items and Decisions
-  useEffect(() => {
-    if (!videoId || !workspaceId || !projectId || baseEntries.length === 0) {
-      setIsLoading(false); // Stop loading if no base data
-      return;
-    }
+  // Fetch Action Items (Reuse query key from VideoMetrics)
+  const fetchActionItems = async () => {
+    const { data } = await axios.get<ActionItemResponse>(
+      `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`
+    );
+    return data?.data?.actionItems || [];
+  };
+  const { data: actionItems = [], isLoading: isLoadingAI } = useQuery<
+    { id: string; text: string; startTimeMs?: number | null }[],
+    Error
+  >({
+    queryKey: ["actionItems", videoId, workspaceId, projectId],
+    queryFn: fetchActionItems,
+    enabled,
+    staleTime: 5 * 60 * 1000, // Use same staleTime as VideoMetrics
+  });
 
-    setIsLoading(true);
-
-    const fetchDataAndEnhance = async () => {
-      let actionItems: any[] = [];
-      let decisions: Decision[] = [];
-
-      try {
-        // Fetch Action Items
-        const aiApiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`;
-        const aiResponse = await fetch(aiApiUrl);
-        if (aiResponse.ok) {
-          const aiData = await aiResponse.json();
-          actionItems = aiData.data?.actionItems || [];
-        } else {
-          console.error(
-            `Failed to fetch action items: ${aiResponse.statusText}`
-          );
-          // Optionally set an error state here
-        }
-
-        // Fetch Decisions
-        // *** IMPORTANT: Adjust this API URL to your actual decisions endpoint ***
-        const decApiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/decisions`;
-        const decResponse = await fetch(decApiUrl);
-        if (decResponse.ok) {
-          const decData = await decResponse.json();
-          decisions = decData.data?.decisions || [];
-        } else if (decResponse.status !== 404) {
-          // Ignore 404 for decisions for now
-          console.error(`Failed to fetch decisions: ${decResponse.statusText}`);
-          // Optionally set an error state here
-        }
-
-        // Enhance entries with fetched data
-        const updatedEntries = baseEntries.map((entry) => {
-          const newEntry = { ...entry, isActionItem: false, isDecision: false }; // Start fresh
-          const [minutes, seconds] = entry.timestamp.split(":").map(Number);
-          const entryTimeMs =
-            isNaN(minutes) || isNaN(seconds)
-              ? -1
-              : (minutes * 60 + seconds) * 1000;
-
-          // Tag Action Items
-          const matchingAi = actionItems.find((item: any) => {
-            const textMatch =
-              item.text &&
-              entry.text &&
-              (entry.text.toLowerCase().includes(item.text.toLowerCase()) ||
-                item.text.toLowerCase().includes(entry.text.toLowerCase()));
-            const timeMatch =
-              entryTimeMs >= 0 &&
-              item.startTimeMs != null &&
-              item.startTimeMs === entryTimeMs;
-            return textMatch || timeMatch;
-          });
-          if (matchingAi) {
-            newEntry.isActionItem = true;
-          }
-
-          // Tag Decisions
-          const matchingDec = decisions.find((item: Decision) => {
-            const textMatch =
-              item.text &&
-              entry.text &&
-              (entry.text.toLowerCase().includes(item.text.toLowerCase()) ||
-                item.text.toLowerCase().includes(entry.text.toLowerCase()));
-            const timeMatch =
-              entryTimeMs >= 0 &&
-              item.startTimeMs != null &&
-              item.startTimeMs === entryTimeMs;
-            return textMatch || timeMatch;
-          });
-          if (matchingDec) {
-            newEntry.isDecision = true;
-          }
-
-          return newEntry;
-        });
-
-        setEnhancedEntries(updatedEntries);
-      } catch (error) {
-        console.error(
-          "[VideoTranscript] Error fetching/processing data:",
-          error
-        );
-        setEnhancedEntries([...baseEntries]); // Fallback on error
-      } finally {
-        setIsLoading(false);
+  // Fetch Decisions (Reuse query key from VideoMetrics)
+  const fetchDecisions = async () => {
+    try {
+      const { data } = await axios.get<DecisionResponse>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/decisions`
+      );
+      return data?.data?.decisions || [];
+    } catch (error: any) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return []; // Return empty on 404
       }
-    };
+      throw error; // Re-throw other errors
+    }
+  };
+  const { data: decisions = [], isLoading: isLoadingDecisions } = useQuery<
+    Decision[],
+    Error
+  >({
+    queryKey: ["decisions", videoId, workspaceId, projectId],
+    queryFn: fetchDecisions,
+    enabled,
+    staleTime: 5 * 60 * 1000, // Use same staleTime as VideoMetrics
+  });
 
-    fetchDataAndEnhance();
+  const isLoading = isLoadingAI || isLoadingDecisions;
 
-    // Rerun if IDs or base transcript entries change
-  }, [videoId, workspaceId, projectId, baseEntries]);
+  // Enhance entries based on query results - This now becomes a useMemo calculation
+  const enhancedEntries = useMemo(() => {
+    if (isLoading || baseEntries.length === 0) {
+      return []; // Return empty while loading or if no base transcript
+    }
+    // Enhance entries with fetched data
+    return baseEntries.map((entry) => {
+      const newEntry = { ...entry, isActionItem: false, isDecision: false };
+      const [minutes, seconds] = entry.timestamp.split(":").map(Number);
+      const entryTimeMs =
+        isNaN(minutes) || isNaN(seconds) ? -1 : (minutes * 60 + seconds) * 1000;
 
-  // Filter based on the final enhanced entries
+      // Tag Action Items
+      const matchingAi = actionItems?.find(
+        (item: { id: string; text: string; startTimeMs?: number | null }) => {
+          const textMatch =
+            item.text &&
+            entry.text &&
+            (entry.text.toLowerCase().includes(item.text.toLowerCase()) ||
+              item.text.toLowerCase().includes(entry.text.toLowerCase()));
+          const timeMatch =
+            entryTimeMs >= 0 &&
+            item.startTimeMs != null &&
+            item.startTimeMs === entryTimeMs;
+          return textMatch || timeMatch;
+        }
+      );
+      if (matchingAi) {
+        newEntry.isActionItem = true;
+      }
+
+      // Tag Decisions
+      const matchingDec = decisions?.find((item) => {
+        const textMatch =
+          item.text &&
+          entry.text &&
+          (entry.text.toLowerCase().includes(item.text.toLowerCase()) ||
+            item.text.toLowerCase().includes(entry.text.toLowerCase()));
+        const timeMatch =
+          entryTimeMs >= 0 &&
+          item.startTimeMs != null &&
+          item.startTimeMs === entryTimeMs;
+        return textMatch || timeMatch;
+      });
+      if (matchingDec) {
+        newEntry.isDecision = true;
+      }
+      return newEntry;
+    });
+
+    // Depend on query results and base entries
+  }, [baseEntries, actionItems, decisions, isLoading]);
+
+  // Filter based on the enhanced entries (logic remains similar)
   const filteredEntries = useMemo(() => {
-    if (isLoading) return []; // Show nothing while loading initially
+    if (isLoading) return []; // Show nothing while loading
     return enhancedEntries.filter((entry) => {
       const searchMatch =
         entry.speaker.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -205,7 +209,6 @@ const VideoTranscript = ({
           return true;
       }
     });
-    // Depend on enhancedEntries now, plus search/filter
   }, [enhancedEntries, searchQuery, activeFilter, isLoading]);
 
   const handleTimestampClick = (timestamp: string) => {
@@ -285,8 +288,14 @@ const VideoTranscript = ({
         </div>
       </div>
 
-      {transcript ? (
-        // Adjusted transcript container styles
+      {/* Show loading indicator */}
+      {isLoading && (
+        <div className="text-center text-muted-foreground py-8">
+          Loading transcript details...
+        </div>
+      )}
+
+      {!isLoading && transcript && (
         <div className="flex flex-col gap-y-5 max-h-[60vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent">
           {filteredEntries.map((entry, index) => (
             <div key={index} className="flex items-start gap-3">
@@ -344,7 +353,9 @@ const VideoTranscript = ({
               </p>
             )}
         </div>
-      ) : (
+      )}
+
+      {!isLoading && !transcript && (
         <p className="text-center text-muted-foreground py-8">
           No transcript available yet.
         </p>

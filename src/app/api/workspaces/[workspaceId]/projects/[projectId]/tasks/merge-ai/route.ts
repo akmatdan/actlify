@@ -1,15 +1,28 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { client } from "@/lib/prisma";
+import { AITask } from "@prisma/client";
+
+interface TaskData {
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  estimation: string | null;
+  type: string;
+  userId: string;
+  projectId: string;
+  fromSuggestion: boolean;
+  order: number;
+}
 
 export async function POST(
   request: Request,
-  { params }: { params: { workspaceId: string; projectId: string } } // Add params here
+  { params }: { params: { workspaceId: string; projectId: string } }
 ) {
   try {
     const { userId: clerkId } = await auth();
     const body = await request.json();
-    // projectId is now in params, aiTaskIds is in body
     const { aiTaskIds } = body;
     const { projectId } = params;
 
@@ -24,13 +37,7 @@ export async function POST(
       );
     }
 
-    // Project ID is now validated via the route parameter
-    // if (!projectId || typeof projectId !== 'string') { ... }
-
-    // 1. Verify user has access to the project (optional but recommended)
-    // Fetch project and check if user is member/owner using workspaceId and projectId from params
-
-    // 2. Fetch the user's database ID
+    // Fetch user's database ID
     const user = await client.user.findUnique({
       where: { clerkid: clerkId },
       select: { id: true },
@@ -42,13 +49,21 @@ export async function POST(
     }
     const databaseUserId = user.id;
 
-    // 3. Fetch the selected AI Task details
+    // Get the current maximum order value for tasks in this project
+    const maxOrderTask = await client.task.findFirst({
+      where: { projectId },
+      orderBy: { order: "desc" },
+      select: { order: true },
+    });
+
+    let nextOrder = (maxOrderTask?.order || 0) + 1000;
+
+    // Fetch the selected AI Task details
     const aiTasksToMerge = await client.aITask.findMany({
       where: {
         id: {
           in: aiTaskIds,
         },
-        // Optional: Add a check like video.projectId === projectId
       },
     });
 
@@ -59,32 +74,37 @@ export async function POST(
       );
     }
 
-    // 4. Prepare data for creating new main Tasks
-    const newTasksData = aiTasksToMerge.map((aiTask) => ({
-      title: aiTask.title,
-      description: aiTask.description,
-      status: "To Do", // Default status
-      priority: aiTask.priority,
-      estimation: aiTask.estimation,
-      type: aiTask.type,
-      userId: databaseUserId,
-      projectId: projectId, // Use projectId from params
-      fromSuggestion: true,
-    }));
+    // Prepare data for creating new main Tasks with proper order
+    const newTasksData = aiTasksToMerge.map((aiTask: AITask) => {
+      const taskOrder = nextOrder;
+      nextOrder += 1000; // Increment order for next task
+      return {
+        title: aiTask.title,
+        description: aiTask.description,
+        status: "To Do",
+        priority: aiTask.priority,
+        estimation: aiTask.estimation,
+        type: aiTask.type,
+        userId: databaseUserId,
+        projectId: projectId,
+        fromSuggestion: true,
+        order: taskOrder, // Add order field
+      };
+    });
 
-    // 5. Create new Tasks and Update AITask status in a transaction
+    // Create new Tasks and Update AITask status in a transaction
     const transactionResult = await client.$transaction(async (tx) => {
-      const creationResult = await tx.task.createMany({
-        data: newTasksData,
-        skipDuplicates: false,
-      });
-
-      console.log(
-        `[Merge API] Created ${creationResult.count} new tasks in project ${projectId}`
+      // Create tasks with order
+      const createdTasks = await Promise.all(
+        newTasksData.map((taskData: TaskData) =>
+          tx.task.create({
+            data: taskData,
+          })
+        )
       );
 
-      // 6. Update the status of the original AI Tasks to "Merged"
-      const updateResult = await tx.aITask.updateMany({
+      // Update AI Tasks to Merged status
+      await tx.aITask.updateMany({
         where: {
           id: {
             in: aiTaskIds,
@@ -94,16 +114,13 @@ export async function POST(
           status: "Merged",
         },
       });
-      console.log(
-        `[Merge API] Updated ${updateResult.count} original AI tasks to Merged status`
-      );
 
-      return { createdCount: creationResult.count };
+      return { createdTasks };
     });
 
     return NextResponse.json({
-      message: `Successfully merged ${transactionResult.createdCount} tasks.`,
-      createdCount: transactionResult.createdCount,
+      message: `Successfully merged ${transactionResult.createdTasks.length} tasks.`,
+      createdTasks: transactionResult.createdTasks,
     });
   } catch (error) {
     console.error("[Merge API] Error merging AI tasks:", error);

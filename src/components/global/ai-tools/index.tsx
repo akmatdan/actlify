@@ -27,10 +27,10 @@ import VideoTranscript from "../video-transcript";
 import VideoMetrics from "@/components/global/video-metrics";
 import EditVideo from "../videos/edit";
 import ReactMarkdown from "react-markdown";
-import { VideoResponse, SuggestedTask } from "@/types/index.type";
+import { VideoResponse, SuggestedTask, AiTask } from "@/types/index.type";
 import VideoTasks, { getPriorityVariant, getTypeVariant } from "../video-tasks";
-import TaskDetailSheet from "../task-detail-sheet";
-import { User as PrismaUser } from "@prisma/client";
+import TaskDetailSheet, { ReceivedTask } from "../task-detail-sheet";
+import { User as PrismaUser, Task } from "@prisma/client";
 import {
   Tooltip,
   TooltipContent,
@@ -39,26 +39,15 @@ import {
 } from "@/components/ui/tooltip";
 import { useSubscription } from "@/hooks/useSubscription";
 import Link from "next/link";
+import {
+  UseQueryResult,
+  QueryObserverResult,
+  RefetchOptions,
+} from "@tanstack/react-query";
 
 const socket = io(
   process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5001"
 );
-
-// Define the AI Task structure (adjust if your actual type is different)
-interface AiTask {
-  id: string;
-  title: string;
-  description: string;
-  estimation: string;
-  type: string;
-  assignees: Array<{
-    id: string;
-    name: string;
-    initials: string;
-    avatar?: string;
-  }>;
-  priority: string;
-}
 
 // Define WorkspaceType (can be imported from a shared location)
 type WorkspaceType = "PERSONAL" | "PUBLIC" | "TEAM";
@@ -76,6 +65,11 @@ interface PassedUser {
   // Add any other fields directly used by Activities or TaskDetailSheet if needed
 }
 
+// Define the type for the refetch function
+type RefetchFn = (
+  options?: RefetchOptions
+) => Promise<QueryObserverResult<any[], Error>>;
+
 // Update Props type definition
 type Props = {
   plan: Plan;
@@ -92,6 +86,17 @@ type Props = {
   analyticsUsage: number;
   currentUser: PrismaUser;
   error: string | null;
+  refetchAiTasks: RefetchFn;
+};
+
+// Helper function to generate initials (copied from TaskDetailSheet/KanbanCard)
+const getInitials = (
+  firstName?: string | null,
+  lastName?: string | null
+): string => {
+  const firstInitial = firstName?.[0]?.toUpperCase() || "";
+  const lastInitial = lastName?.[0]?.toUpperCase() || "";
+  return `${firstInitial}${lastInitial}` || "?";
 };
 
 const AiTools = ({
@@ -99,16 +104,17 @@ const AiTools = ({
   trial,
   videoId,
   author = "Anonymous",
-  aiTasks, // Destructure new props
+  aiTasks,
   isLoadingTasks,
   onMergeTasks,
   transcript,
   isProcessing,
   workspaceId,
   projectId,
-  analyticsUsage, // Destructure the prop
-  currentUser, // Destructure currentUser
-  error, // Destructure error prop
+  analyticsUsage,
+  currentUser,
+  error,
+  refetchAiTasks,
 }: Props) => {
   const [activeTab, setActiveTab] = useState("Insights");
   const [selectedTask, setSelectedTask] = useState<AiTask | null>(null);
@@ -211,6 +217,26 @@ const AiTools = ({
   const tasksTooltip = hasUsedAllTrials
     ? "Upgrade to Pro for AI suggestions."
     : "Transcript needed for suggestions.";
+
+  // Transform AiTask to ReceivedTask for the sheet
+  const transformedTaskForSheet = useMemo(() => {
+    if (!selectedTask) return null;
+
+    return {
+      id: selectedTask.id,
+      title: selectedTask.title,
+      description: selectedTask.description || "",
+      estimation: selectedTask.estimation || "",
+      type: selectedTask.type || "",
+      priority: selectedTask.priority || "medium",
+      status: selectedTask.status || "Suggested",
+      // Directly use the assignees array from AiTask if the structure matches
+      assignees: selectedTask.assignees || [], // Assuming AiTask.assignees matches ReceivedTask.assignees structure
+      projectId: projectId,
+      videoId: videoId,
+      // Ensure all required fields from ReceivedTask are present
+    } as ReceivedTask; // Asserting the type here
+  }, [selectedTask, projectId, videoId]);
 
   return (
     <>
@@ -389,11 +415,15 @@ const AiTools = ({
       </TooltipProvider>
 
       <TaskDetailSheet
-        task={selectedTask}
+        task={transformedTaskForSheet}
         open={isSheetOpen}
         onOpenChange={handleSheetOpenChange}
         plan={plan}
         currentUser={currentUser}
+        workspaceId={workspaceId}
+        projectId={projectId}
+        taskSource="aiSuggestion"
+        refetchAiTasks={refetchAiTasks}
       />
     </>
   );

@@ -31,6 +31,7 @@ model User {
   Folder         Folder[]
   extractedTasks ExtractedTask[]
   integrations   UserIntegration[]
+  AITask         AITask[]
 }
 
 model Comment {
@@ -82,18 +83,17 @@ model WorkSpace {
 }
 
 model Folder {
-  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name          String          @default("Untitled Folder")
-  createdAt     DateTime        @default(now())
-  workSpaceId   String          @db.Uuid // Folder belongs to a WorkSpace
-  WorkSpace     WorkSpace       @relation(fields: [workSpaceId], references: [id], onDelete: Cascade)
-  videos        Video[] // A Folder can contain Videos
-  User          User?           @relation(fields: [userId], references: [id])
-  userId        String?         @db.Uuid
-  Comment       Comment[]
-  Member        Member[]
-  Invite        Invite[]
-  SuggestedTask SuggestedTask[]
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String    @default("Untitled Folder")
+  createdAt   DateTime  @default(now())
+  workSpaceId String    @db.Uuid // Folder belongs to a WorkSpace
+  WorkSpace   WorkSpace @relation(fields: [workSpaceId], references: [id], onDelete: Cascade)
+  videos      Video[] // A Folder can contain Videos
+  User        User?     @relation(fields: [userId], references: [id])
+  userId      String?   @db.Uuid
+  Comment     Comment[]
+  Member      Member[]
+  Invite      Invite[]
 }
 
 model Video {
@@ -117,7 +117,6 @@ model Video {
 
   User           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
   Comment        Comment[]
-  suggestedTasks SuggestedTask[]
   Task           Task[]
   aiTasks        AITask[]
   extractedTasks ExtractedTask[]
@@ -154,26 +153,6 @@ model Invite {
   WorkSpace   WorkSpace? @relation(fields: [workSpaceId], references: [id])
   Folder      Folder?    @relation(fields: [folderId], references: [id])
   folderId    String?    @db.Uuid
-}
-
-model SuggestedTask {
-  id         String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  videoId    String  @db.Uuid
-  video      Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
-  text       String
-  confidence Float // AssemblyAI provides this
-  startTime  Int // Start time in ms
-  endTime    Int // End time in ms
-  speaker    String? // Speaker label (e.g., 'A', 'B')
-
-  // Optional fields based on your UI mock
-  priority   String? // e.g., 'High', 'Medium', 'Low' - Requires logic or manual setting
-  detectedAt DateTime @default(now()) // Or use startTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  Folder    Folder?  @relation(fields: [folderId], references: [id])
-  folderId  String?  @db.Uuid
 }
 
 model Task {
@@ -221,19 +200,29 @@ model Project {
 }
 
 model AITask {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title       String
   description String
   type        String
   priority    String
   estimation  String
-  status      String   @default("Pending")
-  videoId     String   @db.Uuid
-  video       Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  status      String  @default("suggested") // e.g., suggested, merged, completed
+  videoId     String  @db.Uuid
+  video       Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  confidence  Float? // Confidence score from AI
+  startTime   Int? // Start time in milliseconds
+  endTime     Int? // End time in milliseconds
+  speaker     String? // Speaker identified for the task
+
+  // Add Assignee relation (optional)
+  assigneeId String? @db.Uuid // Foreign key for the User who is assigned (MATCH USER ID TYPE)
+  assignee   User?   @relation(fields: [assigneeId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([videoId])
+  @@index([assigneeId]) // Add index for assignee lookups
 }
 
 model ExtractedTask {

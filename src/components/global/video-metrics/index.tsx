@@ -20,15 +20,19 @@ import {
   Activity,
   CircleDot,
   Eye,
+  Waves,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import { Task as PrismaTask } from "@prisma/client";
 
 // Reuse AiTask interface (or import if shared)
 interface AiTask {
   id: string;
   title: string;
   description: string;
-  estimation: string;
+  estimation: string | null;
   type: string;
   assignees: Array<{
     id: string;
@@ -37,6 +41,7 @@ interface AiTask {
     avatar?: string;
   }>;
   priority: string;
+  status?: string;
 }
 
 interface VideoMetricsProps {
@@ -89,151 +94,149 @@ const negativeWords = new Set([
   "unable",
 ]);
 
+// Define response types for API calls
+interface ActionItemResponse {
+  data?: { actionItems: ActionItem[] };
+}
+interface DecisionResponse {
+  data?: { decisions: Decision[] };
+}
+interface ActualTaskResponse {
+  data: { tasks: PrismaTask[] };
+}
+interface KeyTopicsResponse {
+  data?: { keyTopicPhrases?: string[]; topics?: string[] };
+}
+
 const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
-  // Destructure aiTasks
   const params = useParams();
   const workspaceId = params.workspaceId as string;
   const projectId = params.projectId as string;
   const videoId = params.videoId as string;
 
-  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
-  const [decisions, setDecisions] = useState<Decision[]>([]);
-  // Removed suggestedTasks state
-  const [actualTasks, setActualTasks] = useState<ActualTask[]>([]);
-  const [keyTopicPhrases, setKeyTopicPhrases] = useState<string[]>([]);
-  // Consolidate loading states
-  const [isLoadingAI, setIsLoadingAI] = useState(true);
-  const [isLoadingDecisions, setIsLoadingDecisions] = useState(true);
-  // Removed isLoadingSuggested state
-  const [isLoadingActual, setIsLoadingActual] = useState(true);
-  const [isLoadingTopics, setIsLoadingTopics] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const enabled = !!videoId && !!workspaceId && !!projectId;
 
+  // --- Fetch Action Items --- (Using useQuery)
+  const fetchActionItems = async () => {
+    const { data } = await axios.get<ActionItemResponse>(
+      `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`
+    );
+    return data?.data?.actionItems || [];
+  };
+  const {
+    data: actionItems = [],
+    isLoading: isLoadingAI,
+    error: errorAI,
+  } = useQuery<ActionItem[], Error>({
+    queryKey: ["actionItems", videoId, workspaceId, projectId],
+    queryFn: fetchActionItems,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // --- Fetch Decisions --- (Using useQuery)
+  const fetchDecisions = async () => {
+    try {
+      const { data } = await axios.get<DecisionResponse>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/decisions`
+      );
+      return data?.data?.decisions || [];
+    } catch (error: any) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return []; // Return empty on 404
+      }
+      throw error; // Re-throw other errors
+    }
+  };
+  const {
+    data: decisions = [],
+    isLoading: isLoadingDecisions,
+    error: errorDecisions,
+  } = useQuery<Decision[], Error>({
+    queryKey: ["decisions", videoId, workspaceId, projectId],
+    queryFn: fetchDecisions,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // --- Fetch ACTUAL Project Tasks linked to this video ---
+  const fetchActualTasks = async () => {
+    const { data } = await axios.get<ActualTaskResponse>(
+      `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/tasks`
+    );
+    return data?.data?.tasks || [];
+  };
+
+  const {
+    data: actualTasks = [],
+    isLoading: isLoadingActual,
+    error: errorActual,
+  } = useQuery<PrismaTask[], Error>({
+    queryKey: ["videoProjectTasks", videoId, workspaceId, projectId],
+    queryFn: fetchActualTasks,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+  // -----------------------------------------------------
+
+  // --- Fetch Key Topics --- (Using useQuery)
+  const fetchKeyTopics = async () => {
+    const { data } = await axios.get<KeyTopicsResponse>(
+      `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/key-topics`
+    );
+    return data?.data?.keyTopicPhrases || [];
+  };
+  const {
+    data: keyTopicPhrases = [],
+    isLoading: isLoadingTopics,
+    error: errorTopics,
+  } = useQuery<string[], Error>({
+    queryKey: ["keyTopics", videoId, workspaceId, projectId],
+    queryFn: fetchKeyTopics,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Combined loading state
   const isLoading =
-    isLoadingAI ||
-    isLoadingDecisions ||
-    // Removed isLoadingSuggested reference
-    isLoadingActual ||
-    isLoadingTopics;
+    isLoadingAI || isLoadingDecisions || isLoadingActual || isLoadingTopics;
 
-  // --- Fetch Action Items ---
-  useEffect(() => {
-    if (!videoId || !workspaceId || !projectId) return;
-    setIsLoadingAI(true);
-    setError(null);
-    const fetchItems = async () => {
-      try {
-        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/action-items`;
-        const response = await fetch(apiUrl);
-        if (!response.ok)
-          throw new Error(`Action Items: ${response.statusText}`);
-        const data = await response.json();
-        setActionItems(data.data?.actionItems || []);
-      } catch (err: any) {
-        setError((prev) => (prev ? `${prev} | AI Failed` : "AI Failed"));
-      } finally {
-        setIsLoadingAI(false);
-      }
-    };
-    fetchItems();
-  }, [videoId, workspaceId, projectId]);
+  // Consolidate errors (optional, based on how you want to display them)
+  const combinedError = useMemo(() => {
+    const errors: string[] = [];
+    if (errorAI) errors.push(`Action Items: ${errorAI.message}`);
+    if (errorDecisions) errors.push(`Decisions: ${errorDecisions.message}`);
+    if (errorActual) errors.push(`Actual Tasks: ${errorActual.message}`);
+    if (errorTopics) errors.push(`Key Topics: ${errorTopics.message}`);
+    return errors.length > 0 ? errors.join(" | ") : null;
+  }, [errorAI, errorDecisions, errorActual, errorTopics]);
 
-  // --- Fetch Decisions ---
-  useEffect(() => {
-    if (!videoId || !workspaceId || !projectId) return;
-    setIsLoadingDecisions(true);
-    // setError(null); // Keep error accumulation if desired
-    const fetchItems = async () => {
-      try {
-        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/decisions`;
-        const response = await fetch(apiUrl);
-        if (!response.ok) {
-          if (response.status === 404) {
-            setDecisions([]);
-            return;
-          }
-          throw new Error(`Decisions: ${response.statusText}`);
-        }
-        const data = await response.json();
-        setDecisions(data.data?.decisions || []);
-      } catch (err: any) {
-        setError((prev) =>
-          prev ? `${prev} | Decisions Failed` : "Decisions Failed"
-        );
-      } finally {
-        setIsLoadingDecisions(false);
-      }
-    };
-    fetchItems();
-  }, [videoId, workspaceId, projectId]);
-
-  // --- Fetch Actual Tasks ---
-  useEffect(() => {
-    if (!videoId || !workspaceId || !projectId) return;
-    setIsLoadingActual(true);
-    // setError(null); // Keep error accumulation
-    const fetchItems = async () => {
-      try {
-        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/tasks`;
-        const response = await fetch(apiUrl);
-        if (!response.ok)
-          throw new Error(`Actual Tasks: ${response.statusText}`);
-        const data = await response.json();
-        setActualTasks(data.data?.tasks || []);
-      } catch (err: any) {
-        setError((prev) =>
-          prev ? `${prev} | Actual Tasks Failed` : "Actual Tasks Failed"
-        );
-      } finally {
-        setIsLoadingActual(false);
-      }
-    };
-    fetchItems();
-  }, [videoId, workspaceId, projectId]);
-
-  // --- Fetch Key Topics ---
-  useEffect(() => {
-    if (!videoId || !workspaceId || !projectId) return;
-    setIsLoadingTopics(true);
-    // setError(null); // Keep error accumulation
-    const fetchItems = async () => {
-      try {
-        const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/videos/${videoId}/key-topics`;
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error(`Topics: ${response.statusText}`);
-        const data = await response.json();
-        setKeyTopicPhrases(data.data?.keyTopics || data.data?.topics || []);
-      } catch (err: any) {
-        console.error("[VideoMetrics] Error fetching key topics:", err);
-        setError("Failed to load key topics.");
-      } finally {
-        setIsLoadingTopics(false);
-      }
-    };
-    fetchItems();
-  }, [videoId, workspaceId, projectId]);
-
-  // Log the first few lines of the transcript to check format
-
-  // --- Derived State Calculations (Memoization) ---
+  // Calculate stats using useMemo for efficiency
   const taskStats = useMemo(() => {
-    // Removed console log
+    const suggestions = aiTasks.filter(
+      (task) => task.status !== "Merged"
+    ).length;
+    const merged = aiTasks.filter((task) => task.status === "Merged").length;
+    const toDo = actualTasks.filter((task) => task.status === "To do").length;
+    const inProgress = actualTasks.filter(
+      (task) => task.status === "In progress"
+    ).length;
+    const inReview = actualTasks.filter(
+      (task) => task.status === "In review"
+    ).length;
+    const done = actualTasks.filter((task) => task.status === "Done").length;
+
     return {
-      totalSuggested: aiTasks.length, // Use prop length
-      mergedCount: actualTasks.filter((task) => task.status === "Merged")
-        .length,
-      toDoCount: actualTasks.filter((task) => task.status === "ToDo").length,
-      inProgressCount: actualTasks.filter(
-        (task) => task.status === "InProgress"
-      ).length,
-      inReviewCount: actualTasks.filter((task) => task.status === "InReview")
-        .length,
-      doneCount: actualTasks.filter((task) => task.status === "Done").length,
+      suggestions,
+      merged,
+      toDo,
+      inProgress,
+      inReview,
+      done,
     };
-  }, [aiTasks, actualTasks]); // Depend on prop aiTasks
+  }, [aiTasks, actualTasks]);
 
   const sentiment = useMemo(() => {
-    // ... sentiment calculation logic (no changes) ...
     if (!transcript) return { score: 0, label: "Neutral" };
     const words = transcript.toLowerCase().match(/\\b\\w+\\b/g) || [];
     let positiveScore = 0;
@@ -344,7 +347,6 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
 
   // --- Rendering Logic ---
   const getSentimentIcon = (label: string) => {
-    // ... icon logic (no changes) ...
     if (label === "Positive")
       return <Smile className="h-5 w-5 text-green-500" />;
     if (label === "Negative") return <Frown className="h-5 w-5 text-red-500" />;
@@ -353,10 +355,47 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
 
   const topSpeakers = speakingTimeDistribution.slice(0, 5);
 
-  // Removed state logging useEffect block
+  // Define items for the Task Overview grid
+  const overviewItems = [
+    {
+      title: "AI Task Suggestions",
+      count: taskStats.suggestions,
+      Icon: Waves,
+      color: "text-purple-400",
+    },
+    {
+      title: "Merged Tasks",
+      count: taskStats.merged,
+      Icon: Merge,
+      color: "text-blue-400",
+    },
+    {
+      title: "To Do Tasks",
+      count: taskStats.toDo,
+      Icon: ListChecks,
+      color: "text-gray-400",
+    },
+    {
+      title: "In Progress Tasks",
+      count: taskStats.inProgress,
+      Icon: Activity,
+      color: "text-yellow-400",
+    },
+    {
+      title: "In Review Tasks",
+      count: taskStats.inReview,
+      Icon: Eye,
+      color: "text-orange-400",
+    },
+    {
+      title: "Done Tasks",
+      count: taskStats.done,
+      Icon: CheckCircle2,
+      color: "text-green-400",
+    },
+  ];
 
-  if (!transcript && !isLoading) {
-    // ... existing no transcript logic ...
+  if (!transcript && !isLoading && !combinedError) {
     return (
       <div className="text-center text-muted-foreground py-8">
         No transcript available to generate insights.
@@ -366,16 +405,13 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
 
   return (
     <div className="space-y-6">
-      {/* Summary Cards (Action Items, Decisions, Questions, Sentiment) */}
-      {/* ... existing card rendering ... */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Action Items Card */}
+      <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
         <Card className="bg-secondary border-border/50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Action Items
             </CardTitle>
-            <ListChecks className="h-4 w-4 text-muted-foreground" />
+            <MessageCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             {isLoadingAI ? (
@@ -386,9 +422,8 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
           </CardContent>
         </Card>
 
-        {/* Decisions Card */}
         <Card className="bg-secondary border-border/50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Decisions
             </CardTitle>
@@ -403,27 +438,9 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
           </CardContent>
         </Card>
 
-        {/* Questions Asked Card */}
-        <Card className="bg-secondary border-border/50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Questions Asked
-            </CardTitle>
-            <HelpCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoadingAI ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
-            ) : (
-              <div className="text-2xl font-bold">{/* Placeholder */} 37</div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Sentiment Card */}
-        <Card className="bg-secondary border-border/50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+        <Card className="bg-secondary border-border/50 col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
+            <CardTitle className="text-sm font-semibold text-muted-foreground">
               Sentiment
             </CardTitle>
             {getSentimentIcon(sentiment.label)}
@@ -438,102 +455,24 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
         </Card>
       </div>
 
-      {/* Task Overview */}
       <Card className="bg-secondary border-border/50">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Task Overview</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {/* AI Suggestions - Use taskStats.totalSuggested */}
-          <div className="flex items-center space-x-2">
-            <Activity className="h-5 w-5 text-purple-400" />
-            <div>
-              <p className="text-sm text-muted-foreground">AI Suggestions</p>
-              {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <p className="text-lg font-semibold">
-                  {taskStats.totalSuggested}
-                </p> // Correctly uses derived state
-              )}
+          {overviewItems.map(({ title, count, Icon, color }) => (
+            <div key={title} className="flex items-center space-x-2">
+              <Icon className={`h-5 w-5 ${color}`} />
+              <div>
+                <p className="text-sm text-muted-foreground">{title}</p>
+                <p className="text-lg font-semibold">{count}</p>
+              </div>
             </div>
-          </div>
-
-          {/* Merged Tasks */}
-          <div className="flex items-center space-x-2">
-            <Merge className="h-5 w-5 text-blue-400" />
-            <div>
-              <p className="text-sm text-muted-foreground">Merged Tasks</p>
-              {isLoadingActual ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <p className="text-lg font-semibold">{taskStats.mergedCount}</p>
-              )}
-            </div>
-          </div>
-
-          {/* To Do Tasks */}
-          <div className="flex items-center space-x-2">
-            <ListChecks className="h-5 w-5 text-gray-400" />
-            <div>
-              <p className="text-sm text-muted-foreground">To Do Tasks</p>
-              {isLoadingActual ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <p className="text-lg font-semibold">{taskStats.toDoCount}</p>
-              )}
-            </div>
-          </div>
-
-          {/* In Progress Tasks */}
-          <div className="flex items-center space-x-2">
-            <CircleDot className="h-5 w-5 text-yellow-400" />
-            <div>
-              <p className="text-sm text-muted-foreground">In Progress Tasks</p>
-              {isLoadingActual ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <p className="text-lg font-semibold">
-                  {taskStats.inProgressCount}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* In Review Tasks */}
-          <div className="flex items-center space-x-2">
-            <Eye className="h-5 w-5 text-orange-400" />
-            <div>
-              <p className="text-sm text-muted-foreground">In Review Tasks</p>
-              {isLoadingActual ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <p className="text-lg font-semibold">
-                  {taskStats.inReviewCount}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Done Tasks */}
-          <div className="flex items-center space-x-2">
-            <CheckCircle2 className="h-5 w-5 text-green-400" />
-            <div>
-              <p className="text-sm text-muted-foreground">Done Tasks</p>
-              {isLoadingActual ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <p className="text-lg font-semibold">{taskStats.doneCount}</p>
-              )}
-            </div>
-          </div>
+          ))}
         </CardContent>
       </Card>
 
-      {/* Speaking Time Distribution & Key Topics */}
-      {/* ... existing rendering ... */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Speaking Time */}
         <Card className="bg-secondary border-border/50">
           <CardHeader>
             <CardTitle className="text-lg font-semibold">
@@ -573,7 +512,6 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
           </CardContent>
         </Card>
 
-        {/* Key Topics/Phrases */}
         <Card className="bg-secondary border-border/50">
           <CardHeader>
             <CardTitle className="text-lg font-semibold">Key Topics</CardTitle>
@@ -603,10 +541,9 @@ const VideoMetrics: React.FC<VideoMetricsProps> = ({ transcript, aiTasks }) => {
         </Card>
       </div>
 
-      {error && (
-        // ... existing error rendering ...
+      {combinedError && (
         <div className="text-red-500 text-sm p-3 bg-destructive/10 border border-destructive/30 rounded-md">
-          Error loading some metrics: {error}
+          Error loading some metrics: {combinedError}
         </div>
       )}
     </div>

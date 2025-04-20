@@ -7,6 +7,7 @@ import { createClient, OAuthStrategy } from "@wix/sdk";
 import { items } from "@wix/data";
 import axios from "axios";
 import { PrismaClient, Task, User } from "@prisma/client";
+import { prismaVideoSelect } from "@/types/index.type";
 
 const prisma = new PrismaClient();
 
@@ -103,16 +104,7 @@ export const getWorkspaceFolders = async (workSpaceId: string) => {
 };
 
 export const getAllUserVideos = async (projectId: string) => {
-  // Remove mock data logic
-  // console.log(`⚠️ RETURNING MOCK VIDEO DATA FOR PROJECT: ${projectId} ⚠️`);
-  // const mockVideos = [...];
-  // return { status: 200, data: mockVideos as any };
-
-  // --- Restore Original Code ---
-  console.log(`Fetching all videos for PROJECT: ${projectId}`);
   if (!projectId) {
-    console.error("getAllUserVideos (by Project): projectId is required");
-    // Consider throwing error for useQuery or return structured error
     return { status: 400, data: [], message: "Project ID is required" };
   }
 
@@ -150,7 +142,6 @@ export const getAllUserVideos = async (projectId: string) => {
         createdAt: "desc",
       },
     });
-    console.log(`Found ${videos.length} videos for project ${projectId}`);
     return { status: 200, data: videos };
   } catch (error) {
     console.error(`Error fetching videos for project ${projectId}:`, error);
@@ -384,66 +375,13 @@ export const getPreviewVideo = async (videoId: string) => {
     }
     console.log(`[getPreviewVideo] User found: ${user.id}`);
 
+    // TODO: Verify user has access to this video/project/workspace
+
     const video = await client.video.findUnique({
       where: {
         id: videoId,
       },
-      select: {
-        id: true,
-        title: true,
-        source: true,
-        description: true,
-        createdAt: true,
-        processing: true,
-        transcript: true,
-        views: true,
-        projectId: true,
-        Folder: {
-          select: {
-            id: true,
-            WorkSpace: {
-              select: { id: true },
-            },
-          },
-        },
-        Project: {
-          select: {
-            workspaceId: true,
-          },
-        },
-        suggestedTasks: {
-          select: {
-            id: true,
-            text: true,
-            confidence: true,
-            startTime: true,
-            endTime: true,
-            speaker: true,
-          },
-          orderBy: {
-            startTime: "asc",
-          },
-        },
-        User: {
-          select: {
-            id: true,
-            createdAt: true,
-            email: true,
-            firstname: true,
-            lastname: true,
-            clerkid: true,
-            image: true,
-            trial: true,
-            firstView: true,
-            analyticsUsage: true,
-            subscription: {
-              select: {
-                plan: true,
-              },
-            },
-          },
-        },
-      },
+      select: prismaVideoSelect,
     });
 
     if (video) {
@@ -457,17 +395,18 @@ export const getPreviewVideo = async (videoId: string) => {
       return {
         status: 200,
         data: video,
+        author: video.User?.clerkid === user.id,
       };
     }
 
     console.warn(`[getPreviewVideo] Video not found in DB for ID: ${videoId}`);
-    return { status: 404 };
+    return { status: 404, message: "Video not found" };
   } catch (error) {
     console.error(
       `[getPreviewVideo] Error fetching video ID ${videoId}:`,
       error
     );
-    return { status: 400 };
+    return { status: 500, message: "Internal server error fetching video" };
   }
 };
 
@@ -670,7 +609,6 @@ export const getFolderVideos = async (folderId: string) => {
 };
 
 export const getWorkspaceProjects = async (workspaceId: string) => {
-  console.log(`Fetching projects for workspace: ${workspaceId}`);
   if (!workspaceId) {
     console.error("getWorkspaceProjects: workspaceId is required");
     return { status: 400, message: "Workspace ID is required" };
@@ -689,9 +627,6 @@ export const getWorkspaceProjects = async (workspaceId: string) => {
       // Select only needed fields if applicable
       // select: { id: true, name: true }
     });
-    console.log(
-      `Found ${projects.length} projects in workspace ${workspaceId}`
-    );
     return { status: 200, data: projects };
   } catch (error) {
     console.error(

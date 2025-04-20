@@ -76,12 +76,23 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
   // Helper to update state for a specific video
   const updateVideoState = useCallback(
     (key: string, update: Partial<VideoStatus>) => {
-      setVideoStates((prev) => ({
-        ...prev,
-        [key]: { ...prev[key], ...update },
-      }));
+      setVideoStates((prev) => {
+        const newState = {
+          ...prev,
+          [key]: { ...prev[key], ...update },
+        };
+        return newState;
+      });
+
+      // Immediately invalidate queries when status changes
+      if (update.status) {
+        queryClient.invalidateQueries({ queryKey: ["user-videos"] });
+        queryClient.invalidateQueries({ queryKey: ["folder-videos"] });
+        queryClient.invalidateQueries({ queryKey: ["project-videos"] });
+        queryClient.invalidateQueries({ queryKey: ["preview-video", key] });
+      }
     },
-    []
+    [queryClient]
   );
 
   useEffect(() => {
@@ -103,38 +114,30 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     socketInstance.on("disconnect", () => {
       console.log("🔴 Socket disconnected");
       setIsConnected(false);
-      // Optionally clear transient states on disconnect?
-      // setVideoStates({});
     });
-
-    // --- Event Listeners ---
 
     // Video record created (Processing starts)
     socketInstance.on("video-created", (data: VideoCreatedData) => {
       console.log("🟢 Video created:", data);
-      // Use videoId as key if available, fallback to filename
       const key = data.videoId || data.filename;
       if (key) {
         updateVideoState(key, {
           status: "processing",
-          progressPercent: 0, // Reset progress
+          progressPercent: 0,
           errorMessage: undefined,
         });
       }
-      queryClient.invalidateQueries({ queryKey: ["user-videos"] });
-      queryClient.invalidateQueries({ queryKey: ["folder-videos"] });
     });
 
     // S3 upload progress
     socketInstance.on("upload-progress", (data: UploadProgressData) => {
-      // console.log("⚪ Upload progress:", data.filename, data.progress); // Can be noisy
       const key = data.videoId || data.filename;
       if (key && data.progress?.loaded && data.progress?.total) {
         const percent = Math.round(
           (data.progress.loaded * 100) / data.progress.total
         );
         updateVideoState(key, {
-          // Keep status as processing (or set to uploading initially?)
+          status: "uploading",
           progressPercent: percent,
         });
       }
@@ -145,10 +148,11 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       console.log("🟢 Upload success:", data.filename);
       const key = data.videoId || data.filename;
       if (key) {
-        updateVideoState(key, { progressPercent: 100 }); // Mark S3 upload done
-        // Status should remain 'processing' or change to 'transcribing' soon
+        updateVideoState(key, {
+          status: "processing",
+          progressPercent: 100,
+        });
       }
-      // Maybe don't invalidate here, wait for transcribing or updated event?
     });
 
     // Transcription started (AWS Transcribe)
@@ -158,7 +162,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       if (key) {
         updateVideoState(key, {
           status: "transcribing",
-          progressPercent: 100, // S3 done
+          progressPercent: 100,
           errorMessage: undefined,
         });
       }
@@ -174,24 +178,16 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       const key = data.videoId || data.filename;
       if (key) {
         if (data.processing === false) {
-          // Processing definitively complete
           updateVideoState(key, {
             status: "complete",
             progressPercent: 100,
             errorMessage: undefined,
           });
-        } else {
-          // Still processing, but maybe title/summary updated (less likely now)
+        } else if (data.status) {
           updateVideoState(key, {
-            status: "processing", // Or transcribing if we know?
+            status: data.status,
             errorMessage: undefined,
           });
-        }
-        queryClient.invalidateQueries({ queryKey: ["user-videos"] });
-        queryClient.invalidateQueries({ queryKey: ["folder-videos"] });
-        // Invalidate the specific preview video query when it's complete
-        if (data.processing === false) {
-          queryClient.invalidateQueries({ queryKey: ["preview-video", key] });
         }
       }
     });
@@ -240,14 +236,11 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    // --- End Event Listeners ---
-
     setSocket(socketInstance);
 
     return () => {
       socketInstance.disconnect();
     };
-    // Ensure updateVideoState is stable
   }, [queryClient, updateVideoState]);
 
   return (

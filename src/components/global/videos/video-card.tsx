@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import CardMenu from "./video-card-menu";
 import CopyLink from "./copy-link";
 import Link from "next/link";
@@ -32,6 +32,7 @@ type Props = {
 const VideoCard = (props: Props) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { videoStates } = useSocket();
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const daysAgo = Math.floor(
     (new Date().getTime() - props.createdAt.getTime()) / (24 * 60 * 60 * 1000)
@@ -43,31 +44,43 @@ const VideoCard = (props: Props) => {
   const progressPercent =
     liveState?.progressPercent ?? (currentStatus === "complete" ? 100 : 0);
   const errorMessage = liveState?.errorMessage;
-  const isBusy = currentStatus !== "complete" && currentStatus !== "failed";
+  const isBusy =
+    currentStatus !== "complete" &&
+    currentStatus !== "failed" &&
+    props.processing;
   const hasFailed = currentStatus === "failed";
 
+  useEffect(() => {
+    if (!isBusy && !hasFailed && videoRef.current && !isLoaded) {
+      videoRef.current.load();
+      setIsLoaded(true);
+    }
+  }, [isBusy, hasFailed, isLoaded]);
+
+  // Reset loaded state when video status changes
+  useEffect(() => {
+    if (currentStatus === "complete" && !isLoaded) {
+      setIsLoaded(false);
+    }
+  }, [currentStatus]);
+
   const getStatusText = () => {
+    if (!props.processing && currentStatus === "complete") return "Ready";
     switch (currentStatus) {
       case "uploading":
-        return `Uploading...`;
+        return `Uploading... ${Math.round(progressPercent)}%`;
       case "processing":
-        return `Processing...`;
+        return `Processing... ${Math.round(progressPercent)}%`;
       case "transcribing":
         return "Analyzing...";
       case "failed":
-        return "Failed";
+        return errorMessage || "Failed";
       case "complete":
         return "Ready";
       default:
         return "Initializing...";
     }
   };
-
-  useEffect(() => {
-    if (!isBusy && !hasFailed && props.processing && videoRef.current) {
-      videoRef.current.load();
-    }
-  }, [isBusy, hasFailed, props.processing]);
 
   return (
     <div

@@ -34,17 +34,12 @@ export async function GET(
       video.transcript
     );
 
-    // Merge both sources of action items
-    const allActionItems = [
-      ...video.suggestedTasks,
-      ...actionItemsFromTranscript,
-    ];
-
+    // Only return transcript-based items
     return NextResponse.json({
       status: 200,
       data: {
         videoId: video.id,
-        actionItems: allActionItems,
+        actionItems: actionItemsFromTranscript,
       },
     });
   } catch (error) {
@@ -67,10 +62,10 @@ async function fetchVideoWithTasks(videoId: string) {
     select: {
       id: true,
       transcript: true,
-      suggestedTasks: {
+      aiTasks: {
         select: {
           id: true,
-          text: true,
+          description: true,
           confidence: true,
           startTime: true,
           endTime: true,
