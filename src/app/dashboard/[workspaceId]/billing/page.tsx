@@ -2,7 +2,7 @@ import { getPaymentInfo, cancelSubscription } from "@/actions/user";
 import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 import React from "react";
-import NewPricingSection from "@/components/billing/NewPricingSection";
+import InAppPricingSection from "@/components/billing/InAppPricingSection";
 
 type Props = {};
 
@@ -39,7 +39,7 @@ const BillingPage = async (props: Props) => {
         </div>
       </div>
       <div className="mt-16">
-        <NewPricingSection />
+        <InAppPricingSection />
       </div>
     </>
   );

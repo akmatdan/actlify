@@ -54,18 +54,18 @@ const Footer = () => {
             Stop chasing tasks. Start achieving goals.
           </h2>
           <div className="flex gap-4">
-            <Button variant="secondary" size="lg" className="rounded-xl">
-              {" "}
-              {/* Assuming secondary is dark */}
-              Contact Sales
-            </Button>
+            <Link href="/contact-sales">
+              <Button variant="secondary" size="lg" className="rounded-xl">
+                {/* Assuming secondary is dark */}
+                Contact Sales
+              </Button>
+            </Link>
             <Link href="/auth/sign-up">
               <Button
                 variant="default"
                 size="lg"
                 className="bg-white text-black hover:bg-neutral-200 rounded-xl"
               >
-                {" "}
                 {/* Default is light */}
                 Get Started
               </Button>

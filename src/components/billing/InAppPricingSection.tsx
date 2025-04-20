@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import PaymentButton from "@/components/global/payment-button"; // Import the PaymentButton
 
 // --- Types ---
 export interface PricingTier {
@@ -24,68 +25,89 @@ export interface PricingTier {
   cta: string;
   highlighted?: boolean;
   popular?: boolean;
+  disabled?: boolean; // Added disabled state for current plan
 }
 
 // --- Data ---
 
-const ACTLIFY_FREQUENCIES = ["monthly", "yearly"]; // Example: Only monthly and yearly shown here
+const ACTLIFY_FREQUENCIES = ["monthly", "yearly"];
 
+// Updated Tiers based on public pricing + in-app context
 const ACTLIFY_TIERS: PricingTier[] = [
   {
     id: "free",
     name: "Free",
     price: {
-      monthly: "$0",
-      yearly: "$0", // Added yearly price
+      monthly: 0, // Use number for NumberFlow
+      yearly: 0,
     },
     description:
-      "Prove your meetings matter. Start turning talk into trackable tasks today.",
+      "Prove your meetings aren't useless. Upgrade when you're ready to fix them.",
     features: [
-      "3 Meetings Processed / Month",
-      "1 Workspace",
-      "Basic Task Board",
-      "AI Task Extraction",
+      "3 Basic AI analytics/month",
+      "1 Personal workspace",
+      // Removed negative features for cleaner in-app view
     ],
-    cta: "Current Plan", // Changed CTA for current plan context
+    cta: "Current Plan",
+    disabled: true, // Assuming user is on free plan
   },
   {
     id: "pro",
     name: "Pro",
     price: {
-      monthly: 29, // Assuming $29 from original code
-      yearly: 280, // Added yearly price (example discount)
+      monthly: 19,
+      yearly: 190, // 19 * 12 * 0.8 (20% discount)
     },
     description:
-      "Turn talk into team momentum with unlimited processing and powerful AI features.",
+      "What's 2 hours/week of reclaimed time worth? Probably more than $19.",
     features: [
-      "Unlimited Meetings Processed",
-      "5 Workspaces",
-      "AI Nudges & Reminders",
-      "Voice Task Updates",
-      "Accountability Scores",
+      "Public workspace & team collab (3 workspaces)",
+      "Unlimited AI tools",
+      "Dashboard",
+      "Basic integrations (Slack, Trello, Notion, Linear)",
+      "AI Nagging™ (email/Slack)",
     ],
     cta: "Upgrade to Pro",
     popular: true,
+  },
+  {
+    id: "business", // Added Business Tier
+    name: "Business",
+    price: {
+      monthly: 49,
+      yearly: 490, // 49 * 12 * 0.8 (20% discount)
+    },
+    description:
+      "Automate workflows, not just tasks. For teams tired of app-switching hell.",
+    features: [
+      "Advanced integrations (Salesforce, Jira, HubSpot)",
+      "Custom AI models",
+      "Granular permissions",
+      "Manager escalation",
+      "API access (read-only)",
+    ],
+    cta: "Upgrade to Business",
+    highlighted: false, // Explicitly false
   },
   {
     id: "enterprise",
     name: "Enterprise",
     price: {
       monthly: "Custom",
-      yearly: "Custom", // Added yearly price
+      yearly: "Custom",
     },
     description:
-      "For large teams needing advanced security, custom models, and dedicated support.",
+      "Your workflows, your rules. For enterprises where 'good enough' isn't enough.",
     features: [
-      "Everything in Pro, plus:",
-      "Unlimited Workspaces",
-      "Dedicated Support Manager",
-      "Custom AI Model Training",
-      "SSO & Advanced Security",
-      "API Access",
+      "Everything in Business, plus:",
+      "White-label branding",
+      "Custom SLAs (99.99% uptime, 3-hour support)",
+      "On-premise deployment option",
+      "Dedicated AI training",
+      "Full API Access",
     ],
     cta: "Contact Sales",
-    highlighted: false, // Can adjust if needed
+    highlighted: false,
   },
 ];
 
@@ -128,7 +150,7 @@ function Tab({ text, selected, setSelected, discount = false }: TabProps) {
               : "bg-neutral-700 text-neutral-300"
           )}
         >
-          Save 20% {/* Example Discount Text */}
+          Save 20%
         </Badge>
       )}
     </button>
@@ -144,16 +166,20 @@ function PricingCard({ tier, paymentFrequency }: PricingCardProps) {
   const price = tier.price[paymentFrequency];
   const isHighlighted = tier.highlighted;
   const isPopular = tier.popular;
+  const isDisabled = tier.disabled; // Get disabled state
 
   return (
     <Card
       className={cn(
         "relative flex flex-col gap-6 md:gap-8 overflow-hidden p-6 bg-neutral-900 border border-neutral-800 rounded-xl", // Adjusted for dark theme
-        isPopular && "ring-2 ring-purple-500" // Use accent color
+        isPopular && "ring-2 ring-purple-500", // Use accent color
+        isDisabled && "opacity-60 cursor-not-allowed" // Style for disabled card
       )}
     >
       {isPopular && (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(168,85,247,0.1),rgba(255,255,255,0))]" /> // Purple glow
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(168,85,247,0.1),rgba(255,255,255,0))]">
+          {/* Purple glow */}
+        </div>
       )}
 
       <div className="flex items-center justify-between">
@@ -204,40 +230,51 @@ function PricingCard({ tier, paymentFrequency }: PricingCardProps) {
                 "text-neutral-300" // Adjusted color
               )}
             >
-              <CheckIcon className="h-4 w-4 text-emerald-400" />{" "}
-              {/* Consistent icon */}
-              {feature}
+              <CheckIcon className="h-4 w-4 text-emerald-400 flex-shrink-0" />{" "}
+              {/* Consistent icon, added shrink */}
+              <span>{feature}</span> {/* Wrapped in span for alignment */}
             </li>
           ))}
         </ul>
       </div>
 
-      <Button
-        variant={isPopular ? "default" : "outline"} // Different button for popular
-        className={cn(
-          "w-full",
-          isPopular
-            ? "bg-purple-600 hover:bg-purple-700 text-white"
-            : "border-neutral-700 text-neutral-300 hover:bg-neutral-800 hover:text-white"
-        )}
-        // TODO: Add onClick logic or Link wrapping
-      >
-        {tier.cta}
-        <ArrowRight className="ml-2 h-4 w-4" />
-      </Button>
+      {/* Conditional Button Rendering */}
+      {tier.id === "pro" ? (
+        <PaymentButton /> // Use PaymentButton for Pro tier
+      ) : (
+        <Button
+          variant={isPopular ? "default" : "outline"}
+          disabled={isDisabled} // Disable button if card is disabled
+          className={cn(
+            "w-full",
+            isPopular // Note: isPopular might be redundant here if only Pro is popular
+              ? "bg-purple-600 hover:bg-purple-700 text-white"
+              : "border-neutral-700 text-neutral-300 hover:bg-neutral-800 hover:text-white",
+            isDisabled &&
+              "bg-neutral-700 border-neutral-700 text-neutral-500 cursor-not-allowed"
+          )}
+          // TODO: Add onClick logic or Link wrapping for other tiers (Business, Enterprise)
+        >
+          {tier.cta}
+          {!isDisabled && <ArrowRight className="ml-2 h-4 w-4" />}{" "}
+          {/* Hide arrow on disabled */}
+        </Button>
+      )}
     </Card>
   );
 }
 
-interface NewPricingSectionProps {
+interface InAppPricingSectionProps {
+  // Renamed props interface
   title?: string;
   subtitle?: string;
 }
 
-export function NewPricingSection({
+export function InAppPricingSection({
   title = "Upgrade Your Plan",
   subtitle = "Choose the plan that best fits your team's needs.",
-}: NewPricingSectionProps) {
+}: InAppPricingSectionProps) {
+  // Renamed props interface usage
   const [selectedFrequency, setSelectedFrequency] = React.useState(
     ACTLIFY_FREQUENCIES[0]
   );
@@ -268,8 +305,10 @@ export function NewPricingSection({
         )}
       </div>
 
-      {/* Adjusted grid columns for 3 tiers */}
-      <div className="grid w-full max-w-6xl gap-6 sm:grid-cols-1 lg:grid-cols-3">
+      {/* Updated grid columns for 4 tiers */}
+      <div className="grid w-full max-w-7xl gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+        {" "}
+        {/* Adjusted max-width and columns */}
         {ACTLIFY_TIERS.map((tier) => (
           <PricingCard
             key={tier.id}
@@ -282,4 +321,4 @@ export function NewPricingSection({
   );
 }
 
-export default NewPricingSection;
+export default InAppPricingSection;
