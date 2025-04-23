@@ -1,133 +1,428 @@
+"use client";
 import { Button } from "@/components/ui/button";
-import { TabsContent } from "@/components/ui/tabs";
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Loader from "../loader";
-import VideoRecorderDuotone from "@/components/icons/video-recorder-duotone";
-import { FileDuoToneBlack } from "@/components/icons";
 import {
   Bot,
-  DownloadIcon,
   FileTextIcon,
   Pencil,
   StarsIcon,
-  VideoIcon,
+  Sparkles,
+  Brain,
+  MessageSquare,
+  Wand2,
+  Loader2,
+  Info,
+  FileQuestion,
+  Merge,
+  AlertTriangle,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
+import Activities from "../activities";
+import { useQueryData } from "@/hooks/useQueryData";
+import { getPreviewVideo } from "@/actions/workspace";
+import { io } from "socket.io-client";
+import VideoTranscript from "../video-transcript";
+import VideoMetrics from "@/components/global/video-metrics";
+import EditVideo from "../videos/edit";
+import ReactMarkdown from "react-markdown";
+import { VideoResponse, SuggestedTask, AiTask } from "@/types/index.type";
+import VideoTasks, { getPriorityVariant, getTypeVariant } from "../video-tasks";
+import TaskDetailSheet, { ReceivedTask } from "../task-detail-sheet";
+import { User as PrismaUser, Task, Plan as PrismaPlan } from "@prisma/client";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useSubscription } from "@/hooks/useSubscription";
+import Link from "next/link";
+import {
+  UseQueryResult,
+  QueryObserverResult,
+  RefetchOptions,
+} from "@tanstack/react-query";
 
+const socket = io(
+  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5001"
+);
+
+// Define WorkspaceType (can be imported from a shared location)
+type WorkspaceType = "PERSONAL" | "PUBLIC" | "TEAM";
+
+// Define Plan type using the imported Prisma enum
+// type Plan = "PRO" | "FREE"; <-- Remove local type definition
+
+// Define a simpler type for the user data passed from VideoPreview
+// Only include fields actually needed by AiTools or its children (Activities)
+interface PassedUser {
+  clerkid: string; // Needed by Activities for comparison
+  firstname: string | null;
+  lastname: string | null;
+  image: string | null;
+  // Add any other fields directly used by Activities or TaskDetailSheet if needed
+}
+
+// Define the type for the refetch function
+type RefetchFn = (
+  options?: RefetchOptions
+) => Promise<QueryObserverResult<any[], Error>>;
+
+// Update Props type definition
 type Props = {
-  plan: "PRO" | "FREE";
+  plan: PrismaPlan;
   trial: boolean;
   videoId: string;
+  author?: string;
+  aiTasks: AiTask[];
+  isLoadingTasks: boolean;
+  onMergeTasks?: (selectedAiTaskIds: string[]) => void;
+  transcript: string | null;
+  isProcessing: boolean;
+  workspaceId: string;
+  projectId: string;
+  aiAnalyticsUsage: number;
+  currentUser: PrismaUser;
+  error: string | null;
+  refetchAiTasks: RefetchFn;
 };
 
-const AiTools = ({ plan, trial, videoId }: Props) => {
-  const [isGenerating, setIsGenerating] = useState(false);
+// Helper function to generate initials (copied from TaskDetailSheet/KanbanCard)
+const getInitials = (
+  firstName?: string | null,
+  lastName?: string | null
+): string => {
+  const firstInitial = firstName?.[0]?.toUpperCase() || "";
+  const lastInitial = lastName?.[0]?.toUpperCase() || "";
+  return `${firstInitial}${lastInitial}` || "?";
+};
 
-  const generateTranscript = async () => {
-    try {
-      setIsGenerating(true);
-      const response = await fetch(`/api/recording/${videoId}/transcribe`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          videoId,
-        }),
-      });
+const AiTools = ({
+  plan,
+  trial,
+  videoId,
+  author = "Anonymous",
+  aiTasks,
+  isLoadingTasks,
+  onMergeTasks,
+  transcript,
+  isProcessing,
+  workspaceId,
+  projectId,
+  aiAnalyticsUsage,
+  currentUser,
+  error,
+  refetchAiTasks,
+}: Props) => {
+  const [activeTab, setActiveTab] = useState("Insights");
+  const [selectedTask, setSelectedTask] = useState<AiTask | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
-      if (!response.ok) {
-        throw new Error("Failed to generate transcript");
-      }
+  // Use the passed aiAnalyticsUsage prop
+  const maxFreeUses = 3;
+  // Default to 0 if prop is somehow undefined/null, though it should be passed
+  const currentUsage = aiAnalyticsUsage ?? 0;
+  const hasUsedAllTrials = useMemo(
+    () => plan === PrismaPlan.FREE && currentUsage >= maxFreeUses,
+    [plan, currentUsage]
+  );
 
-      toast.success("Transcript generated successfully!");
-    } catch (error) {
-      toast.error("Failed to generate transcript. Please try again.");
-      console.error("Transcript generation error:", error);
-    } finally {
-      setIsGenerating(false);
+  const { onSubscribe } = useSubscription();
+
+  const handleTimestampClick = (timestamp: string) => {
+    const video = document.querySelector("video");
+    if (video) {
+      const [minutes, seconds] = timestamp
+        .replace(/[\[\]]/g, "")
+        .split(":")
+        .map(Number);
+      video.currentTime = minutes * 60 + seconds;
+      video.play();
     }
   };
 
-  return (
-    <TabsContent value="Ai tools">
-      <div className="p-5 bg-[#1D1D1D] rounded-xl flex flex-col gap-y-6">
-        <div className="flex items-center gap-4">
-          <div className="w-full">
-            <h2 className="text-3xl font-bold">AI Tools</h2>
-            <p className="text-[#BDBDBD]">
-              Taking your video to the next step with the power of AI!
-            </p>
-          </div>
+  const handleTaskCardClick = (task: AiTask) => {
+    setSelectedTask(task);
+    setIsSheetOpen(true);
+  };
 
-          <div className="flex gap-4 w-full justify-end">
-            {plan === "FREE" && !trial && (
-              <Button className="mt-2 text-sm" variant="secondary">
-                <Loader state={false} color="#000">
-                  Try now
-                </Loader>
-              </Button>
-            )}
-            {plan === "FREE" && (
-              <Button className="mt-2 text-sm" variant="secondary">
-                <Loader state={false} color="#000">
-                  Upgrade to Pro
-                </Loader>
-              </Button>
-            )}
-            <Button
-              className="mt-2 text-sm"
-              onClick={generateTranscript}
-              disabled={isGenerating || (plan === "FREE" && !trial)}
-            >
-              <Loader state={isGenerating} color="#000">
-                Generate
-              </Loader>
-            </Button>
-          </div>
+  const handleSheetOpenChange = (open: boolean) => {
+    setIsSheetOpen(open);
+    if (!open) {
+      setSelectedTask(null);
+    }
+  };
+
+  const transcriptUnavailablePlaceholder = useMemo(() => {
+    if (hasUsedAllTrials) {
+      return (
+        <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
+          <Lock className="h-16 w-16 mb-4 text-yellow-500" />
+          <h3 className="text-xl font-semibold mb-2 text-white">
+            Upgrade to Unlock
+          </h3>
+          <p className="max-w-md mb-4">
+            View the full transcript and unlock powerful AI insights like
+            summaries, tasks, and topics by upgrading to Pro.
+          </p>
+          <Button onClick={() => onSubscribe("pro", "monthly")}>
+            Upgrade to Pro
+          </Button>
         </div>
-        <div className="border-[1px] rounded-xl p-4 gap-4 flex flex-col bg-[#1b0f1b7f]">
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-bold text-[#a22fe0]">Opal AI</h2>
-            <StarsIcon color="#a22fe0" fill="#a22fe0" />
-          </div>
-          <div className="flex gap-2 items-start">
-            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b]">
-              <FileTextIcon color="#a22fe0" />
-            </div>
-            <div className="flex flex-col">
-              <h3 className="text-md">Transcript</h3>
-              <p className="text-muted-foreground text-sm">
-                Generate a transcript of your video using AI.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2 items-start">
-            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b]">
-              <Pencil color="#a22fe0" />
-            </div>
-            <div className="flex flex-col">
-              <h3 className="text-md">Summary</h3>
-              <p className="text-muted-foreground text-sm">
-                Generate a description for your video using AI.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2 items-start">
-            <div className="p-2 rounded-full border-[#2d2d2d] border-[2px] bg-[#2b2b2b]">
-              <Bot color="#a22fe0" />
-            </div>
-            <div className="flex flex-col">
-              <h3 className="text-md">AI Agent</h3>
-              <p className="text-muted-foreground text-sm">
-                Viewers can ask questions on your video and our AI agent will
-                respond.
-              </p>
-            </div>
-          </div>
-        </div>
+      );
+    }
+    // Default message if transcript is processing or unavailable for other reasons
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
+        <FileQuestion className="h-16 w-16 mb-4" />
+        <h3 className="text-xl font-semibold mb-2">No Transcript Available</h3>
+        <p className="max-w-md">
+          AI features require a transcript. Processing may still be in progress.
+        </p>
       </div>
-    </TabsContent>
+    );
+  }, [hasUsedAllTrials, onSubscribe]);
+
+  const taskSuggestionsTranscriptRequiredPlaceholder = useMemo(
+    () => (
+      <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
+        <FileQuestion className="h-16 w-16 mb-4" />
+        <h3 className="text-xl font-semibold mb-2">Transcript Required</h3>
+        <p className="max-w-md">
+          AI Task Suggestions require the video transcript to be available.
+        </p>
+        {hasUsedAllTrials && (
+          <Button
+            variant="link"
+            className="text-primary h-auto p-0 mt-4"
+            onClick={() => onSubscribe("pro", "monthly")}
+          >
+            Upgrade to Pro for unlimited AI features.
+          </Button>
+        )}
+      </div>
+    ),
+    [hasUsedAllTrials, onSubscribe]
+  );
+
+  // Tooltip messages
+  const transcriptTooltip = hasUsedAllTrials
+    ? "Upgrade to Pro to view transcript."
+    : "Transcript not available yet.";
+  const tasksTooltip = hasUsedAllTrials
+    ? "Upgrade to Pro for AI suggestions."
+    : "Transcript needed for suggestions.";
+
+  // Transform AiTask to ReceivedTask for the sheet
+  const transformedTaskForSheet = useMemo(() => {
+    if (!selectedTask) return null;
+
+    return {
+      id: selectedTask.id,
+      title: selectedTask.title,
+      description: selectedTask.description || "",
+      estimation: selectedTask.estimation || "",
+      type: selectedTask.type || "",
+      priority: selectedTask.priority || "medium",
+      status: selectedTask.status || "Suggested",
+      // Directly use the assignees array from AiTask if the structure matches
+      assignees: selectedTask.assignees || [], // Assuming AiTask.assignees matches ReceivedTask.assignees structure
+      projectId: projectId,
+      videoId: videoId,
+      // Ensure all required fields from ReceivedTask are present
+    } as ReceivedTask; // Asserting the type here
+  }, [selectedTask, projectId, videoId]);
+
+  return (
+    <>
+      <TooltipProvider>
+        <div className="bg-[#1D1D1D] rounded-xl flex flex-col">
+          <div className="flex flex-col gap-y-4 p-5 flex-1 overflow-hidden">
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-3xl font-bold">Video Analytics</h2>
+                  {plan === PrismaPlan.PRO && (
+                    <span className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                      PRO
+                    </span>
+                  )}
+                </div>
+                <p className="text-[#BDBDBD]">
+                  {plan === PrismaPlan.PRO
+                    ? "Unlock the full potential of your content with advanced AI capabilities"
+                    : "Taking your video to the next step with the power of AI!"}
+                </p>
+                {plan === PrismaPlan.FREE && (
+                  <div className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground bg-secondary p-2 rounded-md border border-border">
+                    <Info className="h-4 w-4" />
+                    <span>
+                      {currentUsage} / {maxFreeUses} free AI uses used.
+                      {hasUsedAllTrials && " Upgrade for more."}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex gap-x-4 border-b border-[#2D2D2D] pb-2">
+              <button
+                onClick={() => setActiveTab("Insights")}
+                className={`font-medium ${
+                  activeTab === "Insights" ? "text-white" : "text-[#707070]"
+                }`}
+                disabled={isProcessing}
+              >
+                Insights
+              </button>
+              <Tooltip delayDuration={100}>
+                <TooltipTrigger asChild>
+                  <span tabIndex={0}>
+                    <button
+                      onClick={() => setActiveTab("Transcript")}
+                      className={`font-medium ${
+                        activeTab === "Transcript"
+                          ? "text-white"
+                          : "text-[#707070]"
+                      }`}
+                      disabled={isProcessing || !transcript}
+                      style={{
+                        pointerEvents:
+                          isProcessing || !transcript ? "none" : "auto",
+                      }}
+                    >
+                      Transcript
+                    </button>
+                  </span>
+                </TooltipTrigger>
+                {!isProcessing && !transcript && (
+                  <TooltipContent side="bottom">
+                    <p className="text-xs">{transcriptTooltip}</p>
+                  </TooltipContent>
+                )}
+              </Tooltip>
+              <Tooltip delayDuration={100}>
+                <TooltipTrigger asChild>
+                  <span tabIndex={0}>
+                    <button
+                      onClick={() => setActiveTab("Tasks")}
+                      className={`font-medium ${
+                        activeTab === "Tasks" ? "text-white" : "text-[#707070]"
+                      }`}
+                      disabled={isProcessing || !transcript}
+                      style={{
+                        pointerEvents:
+                          isProcessing || !transcript ? "none" : "auto",
+                      }}
+                    >
+                      Task Suggestions
+                    </button>
+                  </span>
+                </TooltipTrigger>
+                {!isProcessing && !transcript && (
+                  <TooltipContent side="bottom">
+                    <p className="text-xs">{tasksTooltip}</p>
+                  </TooltipContent>
+                )}
+              </Tooltip>
+              <button
+                onClick={() => setActiveTab("Activity")}
+                className={`font-medium ${
+                  activeTab === "Activity" ? "text-white" : "text-[#707070]"
+                }`}
+                disabled={isProcessing}
+              >
+                Activity
+              </button>
+            </div>
+
+            <div className="pt-4 flex-1 overflow-y-auto">
+              {activeTab === "Insights" && (
+                <div className="space-y-6">
+                  {transcript ? (
+                    <VideoMetrics transcript={transcript} aiTasks={aiTasks} />
+                  ) : (
+                    transcriptUnavailablePlaceholder
+                  )}
+                </div>
+              )}
+
+              {activeTab === "Transcript" && transcript && (
+                <VideoTranscript
+                  transcript={transcript}
+                  videoId={videoId}
+                  workspaceId={workspaceId}
+                  projectId={projectId}
+                />
+              )}
+              {activeTab === "Transcript" &&
+                !transcript &&
+                transcriptUnavailablePlaceholder}
+
+              {activeTab === "Tasks" && (
+                <>
+                  {isLoadingTasks ? (
+                    <div className="flex items-center justify-center py-12 text-muted-foreground">
+                      <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                      <span>Generating AI Task Suggestions...</span>
+                    </div>
+                  ) : !transcript ? (
+                    taskSuggestionsTranscriptRequiredPlaceholder
+                  ) : error ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center text-destructive">
+                      <AlertTriangle className="h-16 w-16 mb-4" />
+                      <h3 className="text-xl font-semibold mb-2">
+                        Error Loading Tasks
+                      </h3>
+                      <p className="max-w-md">{error}</p>
+                    </div>
+                  ) : aiTasks.length > 0 ? (
+                    <VideoTasks
+                      tasks={aiTasks}
+                      onMergeTasks={onMergeTasks}
+                      onTaskCardClick={handleTaskCardClick}
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
+                      <Brain className="h-16 w-16 mb-4" />
+                      <h3 className="text-xl font-semibold mb-2">
+                        No AI Task Suggestions Generated
+                      </h3>
+                      <p className="max-w-md">
+                        AI analysis did not find any actionable tasks in this
+                        video.
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {activeTab === "Activity" && (
+                <Activities
+                  videoId={videoId}
+                  author={author}
+                  currentUser={currentUser}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </TooltipProvider>
+
+      <TaskDetailSheet
+        task={transformedTaskForSheet}
+        open={isSheetOpen}
+        onOpenChange={handleSheetOpenChange}
+        plan={plan}
+        currentUser={currentUser}
+        workspaceId={workspaceId}
+        projectId={projectId}
+        taskSource="aiSuggestion"
+        refetchAiTasks={refetchAiTasks}
+      />
+    </>
   );
 };
 

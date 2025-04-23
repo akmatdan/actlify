@@ -5,7 +5,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import nodemailer from "nodemailer";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_CLIENT_SECRET as string);
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
 export const sendEmail = async (
   to: string,
@@ -39,9 +39,13 @@ export const onAuthenticateUser = async () => {
       return { status: 403 };
     }
 
-    const userExist = await client.user.findUnique({
+    // First check if user exists by either clerkid or email
+    const userExist = await client.user.findFirst({
       where: {
-        clerkid: user.id,
+        OR: [
+          { clerkid: user.id },
+          { email: user.emailAddresses[0].emailAddress },
+        ],
       },
       include: {
         workspace: {
@@ -53,12 +57,41 @@ export const onAuthenticateUser = async () => {
         },
       },
     });
+
     if (userExist) {
+      // If user exists but doesn't have clerkid (was created by email first),
+      // update their record with the clerkid
+      if (!userExist.clerkid) {
+        const updatedUser = await client.user.update({
+          where: { id: userExist.id },
+          data: { clerkid: user.id },
+          include: {
+            workspace: {
+              where: {
+                User: {
+                  clerkid: user.id,
+                },
+              },
+            },
+          },
+        });
+        return { status: 200, user: updatedUser };
+      }
       return { status: 200, user: userExist };
     }
 
-    const newUser = await client.user.create({
-      data: {
+    // If no user exists at all, create a new one
+    const newUser = await client.user.upsert({
+      where: {
+        email: user.emailAddresses[0].emailAddress,
+      },
+      update: {
+        firstname: user.firstName,
+        lastname: user.lastName,
+        image: user.imageUrl,
+        clerkid: user.id,
+      },
+      create: {
         clerkid: user.id,
         email: user.emailAddresses[0].emailAddress,
         firstname: user.firstName,
@@ -68,12 +101,22 @@ export const onAuthenticateUser = async () => {
           create: {},
         },
         subscription: {
-          create: {},
+          create: {
+            plan: "FREE",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
         },
         workspace: {
           create: {
-            name: `${user.firstName}'s Workspace`,
+            name: `${user.firstName || "Personal"}'s Workspace`,
             type: "PERSONAL",
+            projects: {
+              create: {
+                name: `${user.firstName || "Personal"} Project`,
+                description: "Your default personal project.",
+              },
+            },
           },
         },
       },
@@ -92,12 +135,18 @@ export const onAuthenticateUser = async () => {
         },
       },
     });
+
     if (newUser) {
       return { status: 201, user: newUser };
     }
     return { status: 400 };
   } catch (error) {
     console.log("🔴 ERROR", error);
+    // Add more detailed error logging
+    if (error instanceof Error) {
+      console.log("Error message:", error.message);
+      console.log("Error stack:", error.stack);
+    }
     return { status: 500 };
   }
 };
@@ -283,17 +332,29 @@ export const getUserProfile = async () => {
   try {
     const user = await currentUser();
     if (!user) return { status: 404 };
-    const profileIdAndImage = await client.user.findUnique({
+    // Fetch the full user profile matching PrismaUser type
+    const profile = await client.user.findUnique({
       where: {
         clerkid: user.id,
       },
+      // Select all fields needed for PrismaUser type
       select: {
-        image: true,
         id: true,
+        createdAt: true,
+        email: true,
+        firstname: true,
+        lastname: true,
+        clerkid: true,
+        image: true,
+        trial: true,
+        firstView: true,
+        aiAnalyticsUsage: true,
+        plan: true,
+        // Add other fields if required by PrismaUser type
       },
     });
 
-    if (profileIdAndImage) return { status: 200, data: profileIdAndImage };
+    if (profile) return { status: 200, data: profile };
   } catch (error) {
     return { status: 400 };
   }
@@ -542,5 +603,48 @@ export const cancelSubscription = async () => {
   } catch (error) {
     console.error("Error cancelling subscription:", error);
     return { status: 500, message: "Internal server error" };
+  }
+};
+
+// New function to get payment history
+export const getPaymentHistory = async () => {
+  try {
+    const user = await currentUser();
+    if (!user) return { status: 404, data: [] };
+
+    // Get customer ID
+    const customerData = await client.user.findUnique({
+      where: { clerkid: user.id },
+      select: {
+        subscription: {
+          select: { customerId: true },
+        },
+      },
+    });
+
+    if (!customerData?.subscription?.customerId) {
+      // If no customerId, likely no paid subscriptions yet
+      return { status: 200, data: [] };
+    }
+
+    // Fetch invoices from Stripe
+    const invoices = await stripe.invoices.list({
+      customer: customerData.subscription.customerId,
+      limit: 10, // Limit to the last 10 invoices for performance
+    });
+
+    // Format the data
+    const history = invoices.data.map((invoice) => ({
+      id: invoice.id,
+      date: invoice.created, // Unix timestamp
+      amount: invoice.amount_paid, // Amount in cents
+      status: invoice.status,
+      invoiceUrl: invoice.hosted_invoice_url,
+    }));
+
+    return { status: 200, data: history };
+  } catch (error) {
+    console.error("Error fetching payment history:", error);
+    return { status: 500, data: [], message: "Internal server error" };
   }
 };

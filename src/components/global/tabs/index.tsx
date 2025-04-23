@@ -1,18 +1,17 @@
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import React from 'react'
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import React from "react";
+import { cn } from "@/lib/utils";
 
 type Props = {
-  triggers: string[]
-  children: React.ReactNode
-  defaultValue: string
-}
+  triggers: string[];
+  children: React.ReactNode;
+  defaultValue: string;
+  className?: string;
+};
 
-const TabMenu = ({ children, defaultValue, triggers }: Props) => {
+const TabMenu = ({ children, defaultValue, triggers, className }: Props) => {
   return (
-    <Tabs
-      defaultValue={defaultValue}
-      className="w-full"
-    >
+    <Tabs defaultValue={defaultValue} className={cn("w-full", className)}>
       <TabsList className="flex justify-start bg-transparent">
         {triggers.map((trigger) => (
           <TabsTrigger
@@ -26,7 +25,7 @@ const TabMenu = ({ children, defaultValue, triggers }: Props) => {
       </TabsList>
       {children}
     </Tabs>
-  )
-}
+  );
+};
 
-export default TabMenu
+export default TabMenu;

@@ -1,0 +1,20 @@
+import React from "react";
+import Navbar from "../components/global/navbar";
+import Footer from "../components/global/Footer";
+
+const ProductsPage = () => {
+  return (
+    <main className="flex flex-col items-center justify-center bg-black min-h-screen">
+      <Navbar />
+      <div className="flex-grow container mx-auto px-4 py-24 text-white text-center">
+        <h1 className="text-4xl font-bold mt-32">Products Page</h1>
+        <p className="text-xl mt-4 text-neutral-400">
+          Details about Actlify products coming soon!
+        </p>
+      </div>
+      <Footer />
+    </main>
+  );
+};
+
+export default ProductsPage;

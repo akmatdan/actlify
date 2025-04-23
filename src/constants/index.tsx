@@ -4,30 +4,30 @@ import {
   FileDuoToneBlack,
   Home,
   Settings,
-} from '@/components/icons'
+} from "@/components/icons";
 
 export const MENU_ITEMS = (
   workspaceId: string
 ): { title: string; href: string; icon: React.ReactNode }[] => [
-  { title: 'Home', href: `/dashboard/${workspaceId}/home`, icon: <Home /> },
+  { title: "Home", href: `/dashboard/${workspaceId}/home`, icon: <Home /> },
   {
-    title: 'My Library',
+    title: "My Library",
     href: `/dashboard/${workspaceId}`,
     icon: <FileDuoToneBlack />,
   },
   {
-    title: 'Notifications',
+    title: "Notifications",
     href: `/dashboard/${workspaceId}/notifications`,
     icon: <Bell />,
   },
   {
-    title: 'Billing',
+    title: "Billing",
     href: `/dashboard/${workspaceId}/billing`,
     icon: <CreditCard />,
   },
   {
-    title: 'Settings',
+    title: "Settings",
     href: `/dashboard/${workspaceId}/settings`,
     icon: <Settings />,
   },
-]
+];

@@ -34,7 +34,7 @@ const VideoPage = async ({ params: { videoId } }: Props) => {
 
   return (
     <HydrationBoundary state={dehydrate(query)}>
-      <div className="px-10">
+      <div className="container mx-auto px-4 lg:px-6 max-w-screen-2xl">
         <VideoPreview videoId={videoId} />
       </div>
     </HydrationBoundary>

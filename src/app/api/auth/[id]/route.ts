@@ -36,18 +36,16 @@ export async function GET(
         },
         workspace: {
           create: {
-            name: `${clerkUserInstance.firstName}'s Workspace`,
+            name: `${clerkUserInstance.firstName || "Personal"}'s Workspace`,
             type: "PERSONAL",
-          },
-        },
-        subscription: {
-          create: {},
-        },
-      },
-      include: {
-        subscription: {
-          select: {
-            plan: true,
+            projects: {
+              create: {
+                name: `${
+                  clerkUserInstance.firstName || "Personal"
+                }'s Workspace Project`,
+                description: "Your default personal project.",
+              },
+            },
           },
         },
       },
@@ -55,8 +53,15 @@ export async function GET(
 
     if (createUser) return NextResponse.json({ status: 201, user: createUser });
 
-    return NextResponse.json({ status: 400 });
+    return NextResponse.json(
+      { error: "Failed to create user" },
+      { status: 400 }
+    );
   } catch (error) {
-    console.log("ERROR", error);
+    console.error("🔴 ERROR in /api/auth/[id]:", error);
+    return NextResponse.json(
+      { error: "Internal server error processing request" },
+      { status: 500 }
+    );
   }
 }

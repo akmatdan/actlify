@@ -81,20 +81,21 @@ export const InfiniteMovingCards = ({
       <ul
         ref={scrollerRef}
         className={cn(
-          " flex min-w-full shrink-0 gap-10 py-4 w-max flex-nowrap",
+          " flex items-center min-w-full shrink-0 gap-16 py-4 w-max flex-nowrap",
           start && "animate-scroll ",
           pauseOnHover && "hover:[animation-play-state:paused]"
         )}
       >
         {items.map((item, idx) => (
-          <Image
-            width={170}
-            height={1}
-            src={item.href}
-            alt={item.href}
-            className=" relative rounded-2xl  object-contain opacity-50"
-            key={item.href}
-          />
+          <li className="max-w-none" key={`${item.href}-${idx}`}>
+            <Image
+              width={150}
+              height={1}
+              src={item.href}
+              alt={item.href}
+              className=" relative rounded-lg object-contain filter grayscale hover:grayscale-0 transition-all duration-300 cursor-pointer opacity-60 hover:opacity-100"
+            />
+          </li>
         ))}
       </ul>
     </div>

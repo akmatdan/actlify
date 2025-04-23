@@ -10,8 +10,8 @@ import { BillingProvider } from "@/app/(website)/providers/billing-provider";
 const font = DM_Sans({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Fuzzie.",
-  description: "Automate Your Work With Fuzzie.",
+  title: "Actlify.",
+  description: "Turn Talk into Action",
 };
 
 export default function Layout({

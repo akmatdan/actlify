@@ -11,40 +11,34 @@ const Navbar = async (props: Props) => {
   const user = await currentUser();
   return (
     <header className="fixed right-0 left-0 top-0 py-4 px-4 bg-black/40 backdrop-blur-lg z-[100] flex items-center border-b-[1px] border-neutral-900 justify-between">
-      <aside className="flex items-center gap-[2px]">
-        <p className="text-3xl font-bold">Fu</p>
-        <Image
-          src="/fuzzieLogo.png"
-          width={15}
-          height={15}
-          alt="fuzzie logo"
-          className="shadow-sm"
-        />
-        <p className="text-3xl font-bold">zie</p>
-      </aside>
-      <nav className="absolute left-[50%] top-[50%] transform translate-x-[-50%] translate-y-[-50%] hidden md:block">
+      <Link href="/">
+        <aside className="flex items-center gap-[2px] pl-10">
+          <p className="text-3xl font-bold">Actlify.</p>
+        </aside>
+      </Link>
+      <nav className="absolute left-[50%] top-[50%] transform translate-x-[-50%] translate-y-[-50%] hidden md:block ">
         <ul className="flex items-center gap-4 list-none">
           <li>
-            <Link href="#">Products</Link>
+            <Link href="/products">Products</Link>
           </li>
           <li>
-            <Link href="#">Pricing</Link>
+            <Link href="/pricing">Pricing</Link>
           </li>
           <li>
-            <Link href="#">Clients</Link>
+            <Link href="/clients">Clients</Link>
           </li>
           <li>
-            <Link href="#">Resources</Link>
+            <Link href="/resources">Resources</Link>
           </li>
           <li>
-            <Link href="#">Documentation</Link>
+            <Link href="/documentation">Documentation</Link>
           </li>
           <li>
-            <Link href="#">Enterprise</Link>
+            <Link href="/enterprise">Enterprise</Link>
           </li>
         </ul>
       </nav>
-      <aside className="flex items-center gap-4">
+      <aside className="flex items-center gap-4 pr-10">
         <Link
           href="/auth/sign-in"
           className="relative inline-flex h-10 overflow-hidden rounded-full p-[2px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50"

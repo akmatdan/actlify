@@ -3,11 +3,17 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 
-const allowedOrigins = ["http://localhost:5173", "http://localhost:3000"];
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "http://localhost:5001",
+  /https:\/\/.*\.ngrok-free\.app$/, // Allow all ngrok-free.app subdomains
+];
 
 const corsOptions = {
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Credentials": "true",
 };
 
 const isProtectedRoutes = createRouteMatcher([
@@ -17,7 +23,11 @@ const isProtectedRoutes = createRouteMatcher([
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
   const origin = req.headers.get("origin") ?? "";
-  const isAllowedOrigin = allowedOrigins.includes(origin);
+  const isAllowedOrigin = allowedOrigins.some((allowedOrigin) =>
+    allowedOrigin instanceof RegExp
+      ? allowedOrigin.test(origin)
+      : allowedOrigin === origin
+  );
 
   // Handle preflight requests
   if (req.method === "OPTIONS") {
