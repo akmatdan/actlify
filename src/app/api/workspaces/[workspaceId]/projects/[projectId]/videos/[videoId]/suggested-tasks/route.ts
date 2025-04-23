@@ -17,17 +17,17 @@ export async function GET(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const { videoId } = params;
+    const videoId = params.videoId;
 
     if (!videoId) {
       return new NextResponse("Video ID is required", { status: 400 });
     }
 
-    // Assuming 'SuggestedTask' model exists and has 'videoId'
-    const suggestedTasks = await prisma.suggestedTask.findMany({
+    // Use the correct model name 'aITask'
+    const suggestedTasks = await prisma.aITask.findMany({
       where: {
         videoId: videoId,
-        // Optional: Add status checks if suggested tasks can be 'merged'
+        // Optional: Filter by status if needed, e.g., only 'suggested'
         // status: { not: 'Merged' }
       },
       orderBy: {
