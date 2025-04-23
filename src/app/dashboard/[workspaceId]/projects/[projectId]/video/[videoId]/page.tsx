@@ -4,7 +4,7 @@ import VideoPreview from "@/components/global/videos/preview";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import React from "react";
 import getQueryClient from "@/lib/get-query-client";
-import { VideoResponse } from "@/types/index.type";
+import { VideoResponse } from "@/types";
 
 type Props = {
   params: {

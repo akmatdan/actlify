@@ -7,7 +7,7 @@ import { createClient, OAuthStrategy } from "@wix/sdk";
 import { items } from "@wix/data";
 import axios from "axios";
 import { PrismaClient, Task, User } from "@prisma/client";
-import { prismaVideoSelect } from "@/types/index.type";
+import { prismaVideoSelect } from "@/types";
 
 const prisma = new PrismaClient();
 

@@ -3,7 +3,7 @@ import { getAllUserVideos, getFolderVideos } from "@/actions/workspace";
 import VideoRecorderDuotone from "@/components/icons/video-recorder-duotone";
 import { useQueryData } from "@/hooks/useQueryData";
 import { cn } from "@/lib/utils";
-import { VideosProps } from "@/types/index.type";
+import { VideosProps } from "@/types";
 import React, { useEffect } from "react";
 import VideoCard from "./video-card";
 import { useSocket } from "@/lib/socket";

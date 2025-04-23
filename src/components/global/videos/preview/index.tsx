@@ -22,7 +22,7 @@ import {
   VideoResponse,
   PreviewVideoPayload,
   AiTask as AiTaskType,
-} from "@/types/index.type";
+} from "@/types";
 import VideoTasks from "../../video-tasks";
 import AiTools from "../../ai-tools";
 import { toast } from "sonner";

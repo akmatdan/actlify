@@ -4,7 +4,7 @@ import React from "react";
 import CommentCard from "../comment-card";
 import { useQueryData } from "@/hooks/useQueryData";
 import { getVideoComments } from "@/actions/user";
-import { VideoCommentProps } from "@/types/index.type";
+import { VideoCommentProps } from "@/types";
 import { MessageCircle, Loader2 } from "lucide-react";
 import { User as PrismaUser } from "@prisma/client";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";

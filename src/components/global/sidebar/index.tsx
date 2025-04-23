@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
-import { NotificationProps, WorkspaceProps } from "@/types/index.type";
+import { NotificationProps, WorkspaceProps } from "@/types";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";

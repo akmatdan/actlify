@@ -3,7 +3,7 @@ import CommentForm from "@/components/forms/comment-form";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CommentRepliesProps } from "@/types/index.type";
+import { CommentRepliesProps } from "@/types";
 import { ThumbsUp, ThumbsDown, MessageCircle } from "lucide-react";
 import React, { useState } from "react";
 
