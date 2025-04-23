@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { getWorkSpaces } from "@/actions/workspace";
 import { useQueryData } from "@/hooks/useQueryData";
-import { WorkspaceProps } from "@/types/index.type";
+import { WorkspaceProps } from "@/types";
 import { Check, CheckCircle2 } from "lucide-react";
 import axios from "axios";
 import { useUser } from "@clerk/nextjs";

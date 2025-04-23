@@ -1,4 +1,4 @@
-import { VideoProps } from "@/types/index.type";
+import { VideoProps } from "@/types";
 
 export interface AIServiceResponse {
   status: "success" | "error";

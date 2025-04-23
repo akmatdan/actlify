@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { editVideoInfo } from "@/actions/workspace";
 import { toast } from "sonner";
-import { VideoResponse, PreviewVideoPayload } from "@/types/index.type";
+import { VideoResponse, PreviewVideoPayload } from "@/types";
 
 type EditVideoSuccessData = {
   id: string;

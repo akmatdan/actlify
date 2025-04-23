@@ -27,7 +27,7 @@ import VideoTranscript from "../video-transcript";
 import VideoMetrics from "@/components/global/video-metrics";
 import EditVideo from "../videos/edit";
 import ReactMarkdown from "react-markdown";
-import { VideoResponse, SuggestedTask, AiTask } from "@/types/index.type";
+import { VideoResponse, SuggestedTask, AiTask } from "@/types";
 import VideoTasks, { getPriorityVariant, getTypeVariant } from "../video-tasks";
 import TaskDetailSheet, { ReceivedTask } from "../task-detail-sheet";
 import { User as PrismaUser, Task, Plan as PrismaPlan } from "@prisma/client";
