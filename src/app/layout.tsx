@@ -9,6 +9,8 @@ import { Suspense } from "react";
 
 const inter = Inter({ subsets: ["latin"] });
 
+// Comment out dynamic imports for debugging
+/*
 const Providers = dynamic(() => import("@/components/providers"), {
   ssr: false,
 });
@@ -19,6 +21,7 @@ const SocketProvider = dynamic(
     ssr: false,
   }
 );
+*/
 
 export const metadata: Metadata = {
   title: "Actlify",
@@ -40,14 +43,14 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <Suspense fallback={null}>
-              <Providers>
-                <SocketProvider>
-                  {children}
-                  <Toaster position="bottom-center" />
-                </SocketProvider>
-              </Providers>
-            </Suspense>
+            {/* <Suspense fallback={null}> */}
+            {/* <Providers> */}
+            {/* <SocketProvider> */}
+            {children}
+            <Toaster position="bottom-center" />
+            {/* </SocketProvider> */}
+            {/* </Providers> */}
+            {/* </Suspense> */}
           </ThemeProvider>
         </body>
       </html>
