@@ -104,7 +104,7 @@ export async function POST(
     return NextResponse.json({
       status: 200,
       plan: user.plan ?? "FREE",
-      analyticsUsage: user.aiAnalyticsUsage ?? 0,
+      aiAnalyticsUsage: user.aiAnalyticsUsage ?? 0,
       video: newVideo,
     });
   } catch (error) {

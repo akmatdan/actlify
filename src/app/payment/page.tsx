@@ -1,9 +1,10 @@
 import { completeSubscription } from "@/actions/user";
 import { redirect } from "next/navigation";
 import React from "react";
-import CancelPaymentActions from "@/components/payment/cancel-actions";
 import { CircleSlash } from "lucide-react";
 import PricingSection from "../(website)/components/global/PricingSection";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   searchParams: { session_id?: string; cancel?: boolean };
@@ -29,7 +30,9 @@ const page = async ({ searchParams: { cancel, session_id } }: Props) => {
           Looks like you decided not to complete the payment right now. You can
           always manage your billing information or try again later.
         </p>
-        <CancelPaymentActions />
+        <Link href="/dashboard">
+          <Button variant="outline">Go to dashboard</Button>
+        </Link>
       </div>
     );
   }

@@ -14,7 +14,7 @@ export async function POST(
         subscription: {
           select: { plan: true },
         },
-        analyticsUsage: true,
+        aiAnalyticsUsage: true,
       },
     });
 
@@ -40,13 +40,13 @@ export async function POST(
     }
 
     // Check if user can generate analytics
-    if (user.subscription.plan === "FREE" && user.analyticsUsage >= 3) {
+    if (user.subscription.plan === "FREE" && user.aiAnalyticsUsage >= 3) {
       return new Response(
         JSON.stringify({
           error:
             "You've reached the limit of 3 free analytics generations. Upgrade to Pro for unlimited analytics.",
           code: "FREE_LIMIT_REACHED",
-          analyticsUsage: user.analyticsUsage,
+          aiAnalyticsUsage: user.aiAnalyticsUsage,
           maxFreeAnalytics: 3,
         }),
         { status: 403 }
@@ -58,7 +58,7 @@ export async function POST(
     if (user.subscription.plan === "FREE") {
       await client.user.update({
         where: { id: userId },
-        data: { analyticsUsage: { increment: 1 } },
+        data: { aiAnalyticsUsage: { increment: 1 } },
       });
     }
 
@@ -84,11 +84,11 @@ export async function POST(
     return new Response(
       JSON.stringify({
         message: "Analytics generation started",
-        analyticsUsage:
-          user.subscription.plan === "FREE" ? user.analyticsUsage + 1 : null,
+        aiAnalyticsUsage:
+          user.subscription.plan === "FREE" ? user.aiAnalyticsUsage + 1 : null,
         remainingGenerations:
           user.subscription.plan === "FREE"
-            ? Math.max(0, 3 - (user.analyticsUsage + 1))
+            ? Math.max(0, 3 - (user.aiAnalyticsUsage + 1))
             : null,
       }),
       { status: 200 }
