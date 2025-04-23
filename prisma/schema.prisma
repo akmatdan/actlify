@@ -7,6 +7,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Plan {
+  FREE
+  PRO
+  BUSINESS
+  ENTERPRISE
+}
+
 model User {
   id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email          String            @unique
@@ -27,11 +39,24 @@ model User {
   videos         Video[]
   workspace      WorkSpace[]
   tasks          Task[]
-  analyticsUsage Int               @default(0)
   Folder         Folder[]
   extractedTasks ExtractedTask[]
   integrations   UserIntegration[]
   AITask         AITask[]
+  name           String?
+  emailVerified  DateTime?
+  role           Role              @default(USER)
+
+  // Subscription Fields
+  plan                     Plan      @default(FREE)
+  stripeCustomerId         String?   @unique @map("stripe_customer_id")
+  stripeSubscriptionId     String?   @unique @map("stripe_subscription_id")
+  stripePriceId            String?   @map("stripe_price_id")
+  stripeCurrentPeriodEnd   DateTime? @map("stripe_current_period_end")
+  stripeSubscriptionStatus String?   @map("stripe_subscription_status") // e.g., 'active', 'canceled', 'past_due'
+  aiAnalyticsUsage         Int       @default(0) // Track usage for plans with limits
+
+  updatedAt DateTime @updatedAt
 }
 
 model Comment {

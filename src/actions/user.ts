@@ -5,7 +5,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import nodemailer from "nodemailer";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_CLIENT_SECRET as string);
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
 export const sendEmail = async (
   to: string,
@@ -348,7 +348,8 @@ export const getUserProfile = async () => {
         image: true,
         trial: true,
         firstView: true,
-        analyticsUsage: true,
+        aiAnalyticsUsage: true,
+        plan: true,
         // Add other fields if required by PrismaUser type
       },
     });
@@ -602,5 +603,48 @@ export const cancelSubscription = async () => {
   } catch (error) {
     console.error("Error cancelling subscription:", error);
     return { status: 500, message: "Internal server error" };
+  }
+};
+
+// New function to get payment history
+export const getPaymentHistory = async () => {
+  try {
+    const user = await currentUser();
+    if (!user) return { status: 404, data: [] };
+
+    // Get customer ID
+    const customerData = await client.user.findUnique({
+      where: { clerkid: user.id },
+      select: {
+        subscription: {
+          select: { customerId: true },
+        },
+      },
+    });
+
+    if (!customerData?.subscription?.customerId) {
+      // If no customerId, likely no paid subscriptions yet
+      return { status: 200, data: [] };
+    }
+
+    // Fetch invoices from Stripe
+    const invoices = await stripe.invoices.list({
+      customer: customerData.subscription.customerId,
+      limit: 10, // Limit to the last 10 invoices for performance
+    });
+
+    // Format the data
+    const history = invoices.data.map((invoice) => ({
+      id: invoice.id,
+      date: invoice.created, // Unix timestamp
+      amount: invoice.amount_paid, // Amount in cents
+      status: invoice.status,
+      invoiceUrl: invoice.hosted_invoice_url,
+    }));
+
+    return { status: 200, data: history };
+  } catch (error) {
+    console.error("Error fetching payment history:", error);
+    return { status: 500, data: [], message: "Internal server error" };
   }
 };

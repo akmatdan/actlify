@@ -1,7 +1,7 @@
 import React from "react";
 import { getProjectById, getVideosByProjectId } from "@/actions/project"; // Import actions
 import { getTasksByProjectId } from "@/actions/task";
-import { Task, Video, Project, User, Subscription } from "@prisma/client";
+import { Task, Video, Project, User, Subscription, Plan } from "@prisma/client";
 import { Prisma } from "@prisma/client"; // Import Prisma namespace for combined types
 import ProjectHeader from "@/components/global/project/project-header"; // Import new component
 import ProjectViewManager from "@/components/global/project/project-view-manager"; // Import new client component
@@ -111,7 +111,7 @@ const ProjectDetailPage = async ({
   // TODO: Add better error handling for tasks/videos if needed
 
   const currentProjectUser = project.WorkSpace?.User;
-  const plan = currentProjectUser?.subscription?.plan || "FREE";
+  const plan = currentProjectUser?.subscription?.plan || Plan.FREE;
 
   if (!currentProjectUser) {
     // Handle case where the project creator (workspace owner) is missing
@@ -133,7 +133,7 @@ const ProjectDetailPage = async ({
       <ProjectHeader
         project={project as ProjectWithDetails}
         members={combinedMembers}
-        plan={plan} // Pass plan to header
+        plan={plan} // Pass enum plan to header
       />
 
       <div className="flex-grow flex flex-col overflow-hidden mt-4">
@@ -141,7 +141,7 @@ const ProjectDetailPage = async ({
           projectId={projectId}
           workspaceId={workspaceId}
           currentUser={currentProjectUser} // Pass the non-null user
-          plan={plan} // Pass the determined plan
+          plan={plan} // Pass enum plan
         />
       </div>
     </div>

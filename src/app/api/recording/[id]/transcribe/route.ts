@@ -1,6 +1,9 @@
 import { client } from "@/lib/prisma";
 import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
+import { Plan } from "@prisma/client"; // Import the Plan enum
+
+const MAX_FREE_AI_USES = 3; // Define the limit
 
 export async function POST(
   req: NextRequest,
@@ -25,20 +28,39 @@ export async function POST(
       },
       select: {
         id: true,
-        // Select subscription and usage to check plan and increment
-        subscription: {
-          select: { plan: true },
-        },
-        analyticsUsage: true,
+        plan: true, // Select the plan directly from the user model
+        aiAnalyticsUsage: true, // Select the usage counter
+        // Remove the nested subscription select if 'plan' is now on User
+        // subscription: {
+        //   select: { plan: true },
+        // },
+        // analyticsUsage: true, // Use aiAnalyticsUsage
       },
     });
 
     if (!user) {
       console.error(`🔴 User not found for Clerk ID: ${clerkId}`);
-      return NextResponse.json({ status: 404, error: "User not found" });
+      // Return 404 status explicitly
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     const databaseUserId = user.id;
+
+    // --- Add AI Usage Limit Check ---
+    if (user.plan === Plan.FREE && user.aiAnalyticsUsage >= MAX_FREE_AI_USES) {
+      console.log(
+        `🟡 [API /transcribe] FREE plan limit reached for user ${databaseUserId} (Usage: ${user.aiAnalyticsUsage}/${MAX_FREE_AI_USES}). Skipping AI processing.`
+      );
+      // Return 403 Forbidden status
+      return NextResponse.json(
+        {
+          error: "AI usage limit reached for FREE plan. Please upgrade.",
+          code: "PLAN_LIMIT_REACHED",
+        },
+        { status: 403 }
+      );
+    }
+    // --- End AI Usage Limit Check ---
 
     // Parse the content string as JSON since it comes as a stringified JSON from GPT
     const content = JSON.parse(body.content);
@@ -101,7 +123,7 @@ export async function POST(
             type: task.type || "Action Item",
             priority: task.priority || "Medium",
             status: "suggested",
-            estimation: task.estimation || "Not estimated",
+            estimation: task.estimation,
             startTime: task.startTime,
             endTime: task.endTime,
             confidence:
@@ -182,7 +204,24 @@ export async function POST(
               type: "Action Item",
               priority: "Medium",
               status: "suggested",
-              estimation: "Auto-detected",
+              estimation: (() => {
+                const startTime = item.startTime;
+                const endTime = item.endTime;
+                if (
+                  startTime !== null &&
+                  endTime !== null &&
+                  endTime > startTime
+                ) {
+                  const durationMs = endTime - startTime;
+                  const durationSec = Math.round(durationMs / 1000);
+                  if (durationSec < 60) {
+                    return `${durationSec} sec`;
+                  } else {
+                    return `${Math.round(durationSec / 60)} min`;
+                  }
+                }
+                return null;
+              })(),
               startTime: item.startTime,
               endTime: item.endTime,
               speaker: item.speaker,
@@ -214,19 +253,20 @@ export async function POST(
     if (transcribed) {
       console.log("🟢 Transcribed successfully (including task processing)");
 
-      // --- Increment analyticsUsage for FREE users ---
-      if (user.subscription?.plan === "FREE") {
+      // --- Increment aiAnalyticsUsage for FREE users ---
+      if (user.plan === Plan.FREE) {
+        // Check the user plan directly
         try {
           await client.user.update({
             where: { id: databaseUserId },
-            data: { analyticsUsage: { increment: 1 } },
+            data: { aiAnalyticsUsage: { increment: 1 } }, // Use the correct field name
           });
           console.log(
-            `[API /transcribe] Incremented analyticsUsage for FREE user ${databaseUserId}`
+            `[API /transcribe] Incremented aiAnalyticsUsage for FREE user ${databaseUserId}`
           );
         } catch (incrementError) {
           console.error(
-            `🔴 [API /transcribe] Failed to increment analyticsUsage for user ${databaseUserId}:`,
+            `🔴 [API /transcribe] Failed to increment aiAnalyticsUsage for user ${databaseUserId}:`,
             incrementError
           );
           // Decide if this should be a critical error or just logged

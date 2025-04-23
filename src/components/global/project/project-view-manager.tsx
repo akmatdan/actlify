@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Task, User } from "@prisma/client"; // Keep User import
+import { Task, User, Role, Plan } from "@prisma/client"; // Added Role and Plan import
 import { Tabs, TabsContent } from "@/components/ui/tabs"; // Keep TabsContent
 import ProjectToolbar from "./project-toolbar"; // Import toolbar
 import KanbanBoard from "./kanban-board"; // Import Kanban board
@@ -22,17 +22,11 @@ type TaskWithUser = Task & {
 
 const KANBAN_COLUMNS = ["To do", "In progress", "In review", "Done"];
 
-// Define Plan type locally
-type Plan = "PRO" | "FREE";
-
-// Remove local definition
-// type TaskWithUser = Task & { User: User | null };
-
 interface ProjectViewManagerProps {
   projectId: string; // Add projectId
   workspaceId: string; // Add workspaceId prop
   currentUser: User; // Make currentUser required
-  plan: Plan; // Make plan required and use correct type (assuming Prisma enum)
+  plan: Plan; // Use the imported Plan enum type here
 }
 
 // Helper functions for variants (can be moved or duplicated if needed)
@@ -114,7 +108,7 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
     }
 
     // Add some example users (excluding current user)
-    const exampleUsers = [
+    const exampleUsers: User[] = [
       {
         id: "user-1",
         email: "alice@example.com",
@@ -122,10 +116,27 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         lastname: "Smith",
         image: null,
         createdAt: new Date(),
+        updatedAt: new Date(),
         clerkid: "clerk1",
         trial: false,
         firstView: false,
         analyticsUsage: 0,
+        role: Role.USER,
+        name: "Alice Smith",
+        emailVerified: null,
+        plan: Plan.FREE,
+        subscriptionId: null,
+        customerId: null,
+        credits: 0,
+        flowState: null,
+        workspaceOwnerId: null,
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+        stripePriceId: null,
+        stripeCurrentPeriodEnd: null,
+        stripeSubscriptionStatus: null,
+        aiCredits: 0,
+        aiAnalyticsUsage: 0,
       },
       {
         id: "user-2",
@@ -134,10 +145,27 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         lastname: "Jones",
         image: null,
         createdAt: new Date(),
+        updatedAt: new Date(),
         clerkid: "clerk2",
         trial: false,
         firstView: false,
         analyticsUsage: 0,
+        role: Role.USER,
+        name: "Bob Jones",
+        emailVerified: null,
+        plan: Plan.FREE,
+        subscriptionId: null,
+        customerId: null,
+        credits: 0,
+        flowState: null,
+        workspaceOwnerId: null,
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+        stripePriceId: null,
+        stripeCurrentPeriodEnd: null,
+        stripeSubscriptionStatus: null,
+        aiCredits: 0,
+        aiAnalyticsUsage: 0,
       },
     ].filter((user) => !currentUser || user.id !== currentUser.id);
 

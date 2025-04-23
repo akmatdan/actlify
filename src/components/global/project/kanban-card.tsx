@@ -1,6 +1,6 @@
 // src/components/project/kanban-card.tsx
 import React from "react";
-import { User } from "@prisma/client"; // Import User for assignees
+import { Plan, User } from "@prisma/client"; // Import User AND Plan
 import { TaskWithUser } from "./kanban-board"; // Import TaskWithUser
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,9 +19,6 @@ import { Button } from "@/components/ui/button";
 
 // Define WorkspaceType (can be imported from a shared location)
 // type WorkspaceType = "PERSONAL" | "PUBLIC" | "TEAM"; // No longer needed for assignee logic
-
-// Define Plan type
-type Plan = "PRO" | "FREE";
 
 // Helper function to generate initials (copied from ProjectViewManager)
 const getInitials = (

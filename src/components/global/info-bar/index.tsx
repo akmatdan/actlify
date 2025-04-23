@@ -4,27 +4,12 @@ import VideoRecorderIcon from "@/components/icons/video-recorder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser, UserButton } from "@clerk/nextjs";
-import { Search, UploadIcon } from "lucide-react";
+import { Search, UploadIcon, Settings, Download } from "lucide-react";
 import React, { useState, useRef } from "react";
-import { useSocket } from "@/lib/socket";
 import { toast } from "sonner";
 import axios from "axios";
-
-interface ElectronAPI {
-  openRecorder: () => Promise<{ success: boolean; message?: string }>;
-  showRecorder: (context: {
-    userId: string;
-    workspaceId: string;
-    projectId: string;
-  }) => Promise<{ success: boolean; message?: string }>;
-}
-
-declare global {
-  interface Window {
-    electronAPI?: ElectronAPI;
-    ipcRenderer?: any;
-  }
-}
+import { useDesktopAppDownloadPrompt } from "@/hooks/useDesktopAppDownloadPrompt";
+import { DesktopAppDownloadDialog } from "@/components/dialogs/DesktopAppDownloadDialog";
 
 type Props = {
   activeWorkspaceId: string;
@@ -35,14 +20,13 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleRecordClick = async () => {
-    console.warn(
-      "Recording button clicked, informing user to use desktop app."
-    );
-    toast.info("Recording feature requires the desktop app.", {
-      description: "Please install and run the Actlify desktop application.",
-    });
-  };
+  const {
+    isDownloadDialogVisible,
+    showDownloadPrompt,
+    hideDownloadPrompt,
+    downloadApp,
+    detectedOS,
+  } = useDesktopAppDownloadPrompt();
 
   const handleUploadButtonClick = () => {
     fileInputRef.current?.click();
@@ -84,9 +68,7 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
 
       return axios
         .post(uploadUrl, formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+          headers: {},
         })
         .then((response) => {
           console.log(`Upload success for ${file.name}:`, response.data);
@@ -127,47 +109,70 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
   };
 
   return (
-    <header className="w-full flex items-center justify-between gap-4 bg-background z-10 border-b p-4">
-      <div className="flex gap-4 justify-center items-center border rounded-full px-4 w-full max-w-lg">
-        <Search size={20} className="text-muted-foreground" />
-        <Input
-          className="bg-transparent border-none !placeholder-muted-foreground h-9"
-          placeholder="Search..."
-        />
-      </div>
-      <div className="flex items-center gap-2">
-        <input
-          type="file"
-          multiple
-          accept="video/webm,video/mp4,video/quicktime,video/x-matroska,video/avi,video/mpeg,video/ogg,video/x-ms-wmv"
-          ref={fileInputRef}
-          onChange={handleFileChange}
-          style={{ display: "none" }}
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex items-center gap-2"
-          onClick={handleUploadButtonClick}
-          disabled={isUploading}
-        >
-          <UploadIcon size={16} />
-          <span className="hidden sm:inline">
-            {isUploading ? "Uploading..." : "Upload"}
-          </span>
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex items-center gap-2"
-          onClick={handleRecordClick}
-        >
-          <VideoRecorderIcon />
-          <span className="hidden sm:inline">Record</span>
-        </Button>
-        <UserButton afterSignOutUrl="/" />
-      </div>
-    </header>
+    <>
+      <header className="w-full flex items-center justify-between gap-4 bg-background z-10 border-b p-4">
+        <div className="flex gap-4 justify-center items-center border rounded-full px-4 w-full max-w-lg">
+          <Search size={20} className="text-muted-foreground" />
+          <Input
+            className="bg-transparent border-none !placeholder-muted-foreground h-9"
+            placeholder="Search..."
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="file"
+            multiple
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            style={{ display: "none" }}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+            onClick={handleUploadButtonClick}
+            disabled={isUploading}
+          >
+            <UploadIcon size={16} />
+            <span className="hidden sm:inline">
+              {isUploading ? "Uploading..." : "Upload"}
+            </span>
+          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className={`flex items-center gap-2 rounded-r-none border-r-0`}
+              onClick={showDownloadPrompt}
+              disabled={isUploading}
+              title={"Record Screen (Requires Desktop App)"}
+            >
+              <VideoRecorderIcon />
+              <span className="hidden sm:inline">Record</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-l-none px-2 border-l-0"
+              disabled={true}
+              title="Recording Settings (Desktop App Only)"
+              aria-hidden="true"
+              style={{ cursor: "not-allowed" }}
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          </div>
+          <UserButton afterSignOutUrl="/" />
+        </div>
+      </header>
+
+      <DesktopAppDownloadDialog
+        isOpen={isDownloadDialogVisible}
+        onClose={hideDownloadPrompt}
+        onConfirm={downloadApp}
+        os={detectedOS}
+      />
+    </>
   );
 };
 

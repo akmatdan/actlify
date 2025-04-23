@@ -363,14 +363,11 @@ export const moveVideoLocation = async (
 };
 
 export const getPreviewVideo = async (videoId: string) => {
-  console.log(`[getPreviewVideo] Fetching video with ID: ${videoId}`);
   try {
     const user = await currentUser();
     if (!user) {
-      console.error("[getPreviewVideo] Failed to get current user.");
       return { status: 404 };
     }
-    console.log(`[getPreviewVideo] User found: ${user.id}`);
 
     // TODO: Verify user has access to this video/project/workspace
 
@@ -382,13 +379,6 @@ export const getPreviewVideo = async (videoId: string) => {
     });
 
     if (video) {
-      console.log(
-        `[getPreviewVideo] Found video: ${video.id}, Title: ${video.title}`
-      );
-      // Log the fetched user data including analyticsUsage
-      console.log(
-        `[getPreviewVideo] Fetched User Data: Plan=${video.User?.subscription?.plan}, Usage=${video.User?.analyticsUsage}`
-      );
       return {
         status: 200,
         data: video,
@@ -480,17 +470,26 @@ export const editVideoInfo = async (
   description: string
 ) => {
   try {
-    const video = await client.video.update({
+    const updatedVideo = await client.video.update({
       where: { id: videoId },
       data: {
         title,
         description,
       },
+      // Select the fields needed by the VideoPreview component
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        // Add other fields if the preview query needs them and you want them updated
+      },
     });
-    if (video) return { status: 200, data: "Video successfully updated" };
-    return { status: 404, data: "Video not found" };
+    // Return the updated video data on success
+    if (updatedVideo) return { status: 200, data: updatedVideo };
+    return { status: 404, data: null, error: "Video not found" };
   } catch (error) {
-    return { status: 400 };
+    console.error("Error editing video info:", error);
+    return { status: 400, data: null, error: "Failed to update video" };
   }
 };
 

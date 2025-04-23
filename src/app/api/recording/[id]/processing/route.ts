@@ -38,10 +38,8 @@ export async function POST(
       },
       select: {
         id: true,
-        subscription: {
-          select: { plan: true },
-        },
-        analyticsUsage: true,
+        plan: true,
+        aiAnalyticsUsage: true,
       },
     });
 
@@ -105,8 +103,8 @@ export async function POST(
 
     return NextResponse.json({
       status: 200,
-      plan: user.subscription?.plan ?? "FREE",
-      analyticsUsage: user.analyticsUsage ?? 0,
+      plan: user.plan ?? "FREE",
+      analyticsUsage: user.aiAnalyticsUsage ?? 0,
       video: newVideo,
     });
   } catch (error) {

@@ -48,23 +48,20 @@ export async function GET(
             },
           },
         },
-        subscription: {
-          create: {},
-        },
-      },
-      include: {
-        subscription: {
-          select: {
-            plan: true,
-          },
-        },
       },
     });
 
     if (createUser) return NextResponse.json({ status: 201, user: createUser });
 
-    return NextResponse.json({ status: 400 });
+    return NextResponse.json(
+      { error: "Failed to create user" },
+      { status: 400 }
+    );
   } catch (error) {
-    console.log("ERROR", error);
+    console.error("🔴 ERROR in /api/auth/[id]:", error);
+    return NextResponse.json(
+      { error: "Internal server error processing request" },
+      { status: 500 }
+    );
   }
 }

@@ -42,11 +42,24 @@ interface ErrorData extends VideoDataBase {
   message: string;
 }
 
+// --- NEW: Data type for no-audio skip event ---
+interface TranscriptionSkippedNoAudioData extends VideoDataBase {
+  message: string;
+}
+// --- END NEW Data Type ---
+
 // --- State Types ---
 interface VideoStatus {
-  status: "uploading" | "processing" | "transcribing" | "complete" | "failed";
+  status:
+    | "uploading"
+    | "processing"
+    | "transcribing"
+    | "complete"
+    | "failed"
+    | "no_audio_skipped"; // <-- Add new status
   progressPercent: number; // S3 Upload progress
   errorMessage?: string;
+  statusMessage?: string; // <-- Add field for custom messages like no audio
 }
 interface VideosState {
   [key: string]: VideoStatus; // Keyed by videoId or filename
@@ -201,8 +214,9 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         // If skipped, it means processing should be complete for this video now
         if (key) {
           updateVideoState(key, {
-            status: "complete",
+            status: "complete", // Still mark as complete, but maybe add message?
             progressPercent: 100,
+            statusMessage: data.message, // Store the reason
             errorMessage: undefined,
           });
           // Invalidate preview video when skipped (means it's complete for user)
@@ -210,6 +224,30 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         }
       }
     );
+
+    // --- NEW: Listener for Transcription Skipped (No Audio) ---
+    socketInstance.on(
+      "transcription-skipped-no-audio",
+      (data: TranscriptionSkippedNoAudioData) => {
+        console.log(
+          "🟡 Transcription skipped (No Audio):",
+          data.filename,
+          data.message
+        );
+        const key = data.videoId || data.filename;
+        if (key) {
+          updateVideoState(key, {
+            status: "no_audio_skipped", // Use the new specific status
+            progressPercent: 100, // Upload finished
+            statusMessage: data.message, // Store the reason
+            errorMessage: undefined, // Not technically an error
+          });
+          // Invalidate preview video as well, as it's now in its final (skipped) state
+          queryClient.invalidateQueries({ queryKey: ["preview-video", key] });
+        }
+      }
+    );
+    // --- END NEW Listener ---
 
     // General Processing/Upload Errors
     socketInstance.on("upload-error", (data: ErrorData) => {

@@ -30,7 +30,7 @@ import ReactMarkdown from "react-markdown";
 import { VideoResponse, SuggestedTask, AiTask } from "@/types/index.type";
 import VideoTasks, { getPriorityVariant, getTypeVariant } from "../video-tasks";
 import TaskDetailSheet, { ReceivedTask } from "../task-detail-sheet";
-import { User as PrismaUser, Task } from "@prisma/client";
+import { User as PrismaUser, Task, Plan as PrismaPlan } from "@prisma/client";
 import {
   Tooltip,
   TooltipContent,
@@ -52,8 +52,8 @@ const socket = io(
 // Define WorkspaceType (can be imported from a shared location)
 type WorkspaceType = "PERSONAL" | "PUBLIC" | "TEAM";
 
-// Define Plan type
-type Plan = "PRO" | "FREE";
+// Define Plan type using the imported Prisma enum
+// type Plan = "PRO" | "FREE"; <-- Remove local type definition
 
 // Define a simpler type for the user data passed from VideoPreview
 // Only include fields actually needed by AiTools or its children (Activities)
@@ -72,7 +72,7 @@ type RefetchFn = (
 
 // Update Props type definition
 type Props = {
-  plan: Plan;
+  plan: PrismaPlan;
   trial: boolean;
   videoId: string;
   author?: string;
@@ -83,7 +83,7 @@ type Props = {
   isProcessing: boolean;
   workspaceId: string;
   projectId: string;
-  analyticsUsage: number;
+  aiAnalyticsUsage: number;
   currentUser: PrismaUser;
   error: string | null;
   refetchAiTasks: RefetchFn;
@@ -111,7 +111,7 @@ const AiTools = ({
   isProcessing,
   workspaceId,
   projectId,
-  analyticsUsage,
+  aiAnalyticsUsage,
   currentUser,
   error,
   refetchAiTasks,
@@ -120,14 +120,16 @@ const AiTools = ({
   const [selectedTask, setSelectedTask] = useState<AiTask | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
-  // Use the passed analyticsUsage prop
+  // Use the passed aiAnalyticsUsage prop
   const maxFreeUses = 3;
   // Default to 0 if prop is somehow undefined/null, though it should be passed
-  const currentUsage = analyticsUsage ?? 0;
+  const currentUsage = aiAnalyticsUsage ?? 0;
   const hasUsedAllTrials = useMemo(
-    () => plan === "FREE" && currentUsage >= maxFreeUses,
+    () => plan === PrismaPlan.FREE && currentUsage >= maxFreeUses,
     [plan, currentUsage]
   );
+
+  const { onSubscribe } = useSubscription();
 
   const handleTimestampClick = (timestamp: string) => {
     const video = document.querySelector("video");
@@ -152,11 +154,6 @@ const AiTools = ({
       setSelectedTask(null);
     }
   };
-  const { onSubscribe } = useSubscription();
-
-  // Memoize placeholder messages for clarity
-  const upgradeUrl =
-    "http://localhost:3000/dashboard/0780d7ae-bfba-46a8-947f-1a259ab7630a/billing";
 
   const transcriptUnavailablePlaceholder = useMemo(() => {
     if (hasUsedAllTrials) {
@@ -170,10 +167,9 @@ const AiTools = ({
             View the full transcript and unlock powerful AI insights like
             summaries, tasks, and topics by upgrading to Pro.
           </p>
-          {/* Link to specific billing page */}
-          <Link href={upgradeUrl}>
-            <Button>Upgrade to Pro</Button>
-          </Link>
+          <Button onClick={() => onSubscribe("pro", "monthly")}>
+            Upgrade to Pro
+          </Button>
         </div>
       );
     }
@@ -187,7 +183,7 @@ const AiTools = ({
         </p>
       </div>
     );
-  }, [hasUsedAllTrials]);
+  }, [hasUsedAllTrials, onSubscribe]);
 
   const taskSuggestionsTranscriptRequiredPlaceholder = useMemo(
     () => (
@@ -198,16 +194,17 @@ const AiTools = ({
           AI Task Suggestions require the video transcript to be available.
         </p>
         {hasUsedAllTrials && (
-          // Link to specific billing page
-          <Link href={upgradeUrl} className="mt-4">
-            <Button variant="link" className="text-primary h-auto p-0">
-              Upgrade to Pro for unlimited AI features.
-            </Button>
-          </Link>
+          <Button
+            variant="link"
+            className="text-primary h-auto p-0 mt-4"
+            onClick={() => onSubscribe("pro", "monthly")}
+          >
+            Upgrade to Pro for unlimited AI features.
+          </Button>
         )}
       </div>
     ),
-    [hasUsedAllTrials]
+    [hasUsedAllTrials, onSubscribe]
   );
 
   // Tooltip messages
@@ -247,18 +244,18 @@ const AiTools = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2">
                   <h2 className="text-3xl font-bold">Video Analytics</h2>
-                  {plan === "PRO" && (
+                  {plan === PrismaPlan.PRO && (
                     <span className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-3 py-1 rounded-full text-sm font-medium">
                       PRO
                     </span>
                   )}
                 </div>
                 <p className="text-[#BDBDBD]">
-                  {plan === "PRO"
+                  {plan === PrismaPlan.PRO
                     ? "Unlock the full potential of your content with advanced AI capabilities"
                     : "Taking your video to the next step with the power of AI!"}
                 </p>
-                {plan === "FREE" && (
+                {plan === PrismaPlan.FREE && (
                   <div className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground bg-secondary p-2 rounded-md border border-border">
                     <Info className="h-4 w-4" />
                     <span>

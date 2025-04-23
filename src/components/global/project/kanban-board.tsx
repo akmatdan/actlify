@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Task, User } from "@prisma/client";
+import { Plan, Task, User } from "@prisma/client";
 import KanbanColumn from "./kanban-column";
 import { Loader2 } from "lucide-react";
 import {
@@ -34,8 +34,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
 
 const KANBAN_COLUMNS = ["To do", "In progress", "In review", "Done"];
-
-type Plan = "PRO" | "FREE";
 
 // Re-exporting the type definition
 export type TaskWithUser = Task & {

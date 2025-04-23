@@ -166,20 +166,19 @@ function PricingCard({ tier, paymentFrequency }: PricingCardProps) {
   const price = tier.price[paymentFrequency];
   const isHighlighted = tier.highlighted;
   const isPopular = tier.popular;
-  const isDisabled = tier.disabled; // Get disabled state
+  const isDisabled = tier.disabled;
 
   return (
     <Card
       className={cn(
-        "relative flex flex-col gap-6 md:gap-8 overflow-hidden p-6 bg-neutral-900 border border-neutral-800 rounded-xl", // Adjusted for dark theme
-        isPopular && "ring-2 ring-purple-500", // Use accent color
-        isDisabled && "opacity-60 cursor-not-allowed" // Style for disabled card
+        "relative flex flex-col gap-6 md:gap-8 overflow-hidden p-6 bg-neutral-900 border border-neutral-800 rounded-xl", // Base styles
+        isPopular && "ring-2 ring-purple-500", // <-- Restore the ring style
+        isDisabled && "opacity-60 cursor-not-allowed"
       )}
     >
-      {isPopular && (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(168,85,247,0.1),rgba(255,255,255,0))]">
-          {/* Purple glow */}
-        </div>
+      {isPopular && ( // <-- Restore the glow div
+        // Add pointer-events-none so the glow doesn't block clicks
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(168,85,247,0.1),rgba(255,255,255,0))] pointer-events-none"></div>
       )}
 
       <div className="flex items-center justify-between">
@@ -239,25 +238,30 @@ function PricingCard({ tier, paymentFrequency }: PricingCardProps) {
       </div>
 
       {/* Conditional Button Rendering */}
-      {tier.id === "pro" ? (
-        <PaymentButton /> // Use PaymentButton for Pro tier
+      {tier.id === "pro" || tier.id === "business" ? (
+        <PaymentButton
+          tierId={tier.id}
+          frequency={paymentFrequency as "monthly" | "yearly"}
+          buttonText={tier.cta}
+        />
       ) : (
         <Button
           variant={isPopular ? "default" : "outline"}
-          disabled={isDisabled} // Disable button if card is disabled
+          disabled={isDisabled}
           className={cn(
             "w-full",
-            isPopular // Note: isPopular might be redundant here if only Pro is popular
-              ? "bg-purple-600 hover:bg-purple-700 text-white"
-              : "border-neutral-700 text-neutral-300 hover:bg-neutral-800 hover:text-white",
+            "border-neutral-700 text-neutral-300 hover:bg-neutral-800 hover:text-white",
             isDisabled &&
               "bg-neutral-700 border-neutral-700 text-neutral-500 cursor-not-allowed"
           )}
-          // TODO: Add onClick logic or Link wrapping for other tiers (Business, Enterprise)
+          onClick={() => {
+            if (tier.id === "enterprise") {
+              console.log("Contact Sales clicked");
+            }
+          }}
         >
           {tier.cta}
-          {!isDisabled && <ArrowRight className="ml-2 h-4 w-4" />}{" "}
-          {/* Hide arrow on disabled */}
+          {!isDisabled && <ArrowRight className="ml-2 h-4 w-4" />}
         </Button>
       )}
     </Card>

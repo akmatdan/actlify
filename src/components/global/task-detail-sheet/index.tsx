@@ -39,9 +39,7 @@ import {
   QueryObserverResult,
   RefetchOptions,
 } from "@tanstack/react-query"; // Import necessary types
-
-// Define Plan type
-type Plan = "PRO" | "FREE";
+import { Plan } from "@prisma/client";
 
 // Helper function to generate initials (copied from KanbanCard)
 const getInitials = (

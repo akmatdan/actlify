@@ -190,12 +190,8 @@ export const prismaVideoSelect = {
       lastname: true,
       clerkid: true,
       trial: true,
-      analyticsUsage: true,
-      subscription: {
-        select: {
-          plan: true,
-        },
-      },
+      plan: true,
+      aiAnalyticsUsage: true,
     },
   },
   Folder: {

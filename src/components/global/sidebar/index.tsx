@@ -377,15 +377,71 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
       {/* Fixed Footer */}
       <div className="flex-shrink-0 w-full mt-auto">
         <Separator className={cn("my-4 bg-neutral-700")} />
-        {workspace?.subscription?.plan === "FREE" && (
-          <div className={cn("opacity-100")}>
-            <GlobalCard
-              title="Upgrade to Pro"
-              description="Unlock AI features like transcription, AI summary, and more."
-              footer={<PaymentButton />}
-            />
-          </div>
-        )}
+
+        {/* Conditional Upgrade/Status Card based on Plan */}
+        {(() => {
+          // Explicitly cast or check the plan value as a string
+          const plan = workspace?.subscription?.plan as string | undefined;
+          switch (plan) {
+            case "FREE": // Use string literals for comparison
+              return (
+                <div className={cn("opacity-100")}>
+                  <GlobalCard
+                    title="Upgrade to Pro"
+                    description="Unlock AI features like transcription, AI summary, and more."
+                    footer={
+                      <PaymentButton
+                        tierId="pro"
+                        frequency="monthly"
+                        buttonText="Upgrade"
+                      />
+                    }
+                  />
+                </div>
+              );
+            case "PRO": // Use string literals for comparison
+              return (
+                <div className={cn("opacity-100")}>
+                  <GlobalCard
+                    title="Upgrade to Business"
+                    description="Get advanced integrations, custom AI, API access, and more."
+                    footer={
+                      <PaymentButton
+                        tierId="business"
+                        frequency="monthly"
+                        buttonText="Upgrade"
+                      />
+                    }
+                  />
+                </div>
+              );
+            case "BUSINESS": // Use string literals for comparison
+              return (
+                <div className={cn("opacity-100 px-3 py-2 text-center")}>
+                  <GlobalCard
+                    title="Business Plan Active"
+                    description="You have access to advanced features. Need even more?"
+                    // Optionally link to Enterprise contact or show a different message
+                    footer={
+                      <Link href="/contact-sales" passHref>
+                        <Button variant="outline" className="w-full">
+                          Contact Sales
+                        </Button>
+                      </Link>
+                    }
+                  />
+                </div>
+              );
+            case "ENTERPRISE": // Use string literals for comparison
+              return (
+                <div className={cn("opacity-100 px-3 py-2 text-center")}>
+                  <p className="text-sm text-neutral-400">Enterprise Plan</p>
+                </div>
+              );
+            default:
+              return null;
+          }
+        })()}
       </div>
     </div>
   );

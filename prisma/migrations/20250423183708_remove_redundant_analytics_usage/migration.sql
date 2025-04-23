@@ -1,4 +1,10 @@
 -- CreateEnum
+CREATE TYPE "Role" AS ENUM ('ADMIN', 'USER');
+
+-- CreateEnum
+CREATE TYPE "Plan" AS ENUM ('FREE', 'PRO', 'BUSINESS', 'ENTERPRISE');
+
+-- CreateEnum
 CREATE TYPE "Type" AS ENUM ('PERSONAL', 'PUBLIC');
 
 -- CreateEnum
@@ -21,7 +27,17 @@ CREATE TABLE "User" (
     "image" TEXT,
     "trial" BOOLEAN NOT NULL DEFAULT false,
     "firstView" BOOLEAN NOT NULL DEFAULT false,
-    "analyticsUsage" INTEGER NOT NULL DEFAULT 0,
+    "name" TEXT,
+    "emailVerified" TIMESTAMP(3),
+    "role" "Role" NOT NULL DEFAULT 'USER',
+    "plan" "Plan" NOT NULL DEFAULT 'FREE',
+    "stripe_customer_id" TEXT,
+    "stripe_subscription_id" TEXT,
+    "stripe_price_id" TEXT,
+    "stripe_current_period_end" TIMESTAMP(3),
+    "stripe_subscription_status" TEXT,
+    "aiAnalyticsUsage" INTEGER NOT NULL DEFAULT 0,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
@@ -181,14 +197,15 @@ CREATE TABLE "AITask" (
     "type" TEXT NOT NULL,
     "priority" TEXT NOT NULL,
     "estimation" TEXT NOT NULL,
-    "status" TEXT NOT NULL DEFAULT 'Pending',
+    "status" TEXT NOT NULL DEFAULT 'suggested',
     "videoId" UUID NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
     "confidence" DOUBLE PRECISION,
     "startTime" INTEGER,
     "endTime" INTEGER,
     "speaker" TEXT,
+    "assigneeId" UUID,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "AITask_pkey" PRIMARY KEY ("id")
 );
@@ -229,6 +246,12 @@ CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 CREATE UNIQUE INDEX "User_clerkid_key" ON "User"("clerkid");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "User_stripe_customer_id_key" ON "User"("stripe_customer_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_stripe_subscription_id_key" ON "User"("stripe_subscription_id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Subscription_userId_key" ON "Subscription"("userId");
 
 -- CreateIndex
@@ -248,6 +271,9 @@ CREATE INDEX "Task_projectId_idx" ON "Task"("projectId");
 
 -- CreateIndex
 CREATE INDEX "AITask_videoId_idx" ON "AITask"("videoId");
+
+-- CreateIndex
+CREATE INDEX "AITask_assigneeId_idx" ON "AITask"("assigneeId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "UserIntegration_userId_provider_key" ON "UserIntegration"("userId", "provider");
@@ -326,6 +352,9 @@ ALTER TABLE "Project" ADD CONSTRAINT "Project_workspaceId_fkey" FOREIGN KEY ("wo
 
 -- AddForeignKey
 ALTER TABLE "AITask" ADD CONSTRAINT "AITask_videoId_fkey" FOREIGN KEY ("videoId") REFERENCES "Video"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AITask" ADD CONSTRAINT "AITask_assigneeId_fkey" FOREIGN KEY ("assigneeId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ExtractedTask" ADD CONSTRAINT "ExtractedTask_videoId_fkey" FOREIGN KEY ("videoId") REFERENCES "Video"("id") ON DELETE CASCADE ON UPDATE CASCADE;

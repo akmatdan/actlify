@@ -1,6 +1,6 @@
 // src/components/project/kanban-column.tsx
 import React from "react";
-import { Task, User } from "@prisma/client";
+import { Plan, Task, User } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import KanbanCard from "./kanban-card";
@@ -12,9 +12,6 @@ import {
 import { useDroppable } from "@dnd-kit/core";
 
 const KANBAN_COLUMNS = ["To do", "In progress", "In review", "Done"];
-
-// Define Plan type
-type Plan = "PRO" | "FREE";
 
 interface KanbanColumnProps {
   id: string;

@@ -3,18 +3,37 @@ import React from "react";
 import Loader from "../loader";
 import { useSubscription } from "@/hooks/useSubscription";
 
-type Props = {};
+// Define props to accept planId and frequency
+type Props = {
+  tierId: string;
+  frequency: "monthly" | "yearly";
+  // Add any other props if needed, e.g., custom text
+  buttonText?: string;
+};
 
-const PaymentButton = (props: Props) => {
+const PaymentButton = ({
+  tierId,
+  frequency,
+  buttonText = "Upgrade",
+}: Props) => {
   const { onSubscribe, isProcessing } = useSubscription();
 
+  // Handle the click by calling onSubscribe with the correct arguments
+  const handleSubscribeClick = () => {
+    onSubscribe(tierId, frequency);
+  };
+
   return (
-    <Button className="text-sm w-full " onClick={onSubscribe}>
+    <Button
+      className="text-sm w-full "
+      onClick={handleSubscribeClick}
+      disabled={isProcessing}
+    >
       <Loader color="#000" state={isProcessing}>
-        Upgrade
+        {buttonText}
       </Loader>
     </Button>
   );
 };
 
-export default PaymentButton;
+export default React.memo(PaymentButton);

@@ -13,7 +13,7 @@ export default function Home() {
       <HeroSection />
       <ResultsSection />
       <HowItWorksSection />
-      <PricingSection />
+      {/* <PricingSection /> */}
       {/* <CtaSection /> */}
       <Footer />
     </main>
