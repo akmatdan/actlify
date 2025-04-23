@@ -121,6 +121,7 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         trial: false,
         firstView: false,
         analyticsUsage: 0,
+        aiAnalyticsUsage: 0,
         role: Role.USER,
         name: "Alice Smith",
         emailVerified: null,
@@ -136,7 +137,6 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         stripeCurrentPeriodEnd: null,
         stripeSubscriptionStatus: null,
         aiCredits: 0,
-        aiAnalyticsUsage: 0,
       },
       {
         id: "user-2",
@@ -150,6 +150,7 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         trial: false,
         firstView: false,
         analyticsUsage: 0,
+        aiAnalyticsUsage: 0,
         role: Role.USER,
         name: "Bob Jones",
         emailVerified: null,
@@ -165,7 +166,6 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
         stripeCurrentPeriodEnd: null,
         stripeSubscriptionStatus: null,
         aiCredits: 0,
-        aiAnalyticsUsage: 0,
       },
     ].filter((user) => !currentUser || user.id !== currentUser.id);
 
