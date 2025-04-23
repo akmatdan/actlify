@@ -37,7 +37,7 @@ export const useMoveVideos = (videoId: string, currentWorkspace: string) => {
   const { errors, onFormSubmit, watch, register } = useZodForm(
     moveVideoSchema,
     mutate,
-    { folder_id: null, workspace_id: currentWorkspace }
+    { folder_id: undefined, workspace_id: currentWorkspace }
   );
 
   //fetchfolders with a use effeect
