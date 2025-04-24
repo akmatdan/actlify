@@ -1,5 +1,13 @@
 import React from "react";
 
+// Update the import path after renaming the folder
+import HomePage from "./website/page";
+
+// Re-export the component from the renamed folder
+export default HomePage;
+
+// Remove the temporary RootPage definition below
+/* 
 // Remove the re-export
 // import HomePage from "./(website)/page";
 
@@ -12,3 +20,4 @@ export default function RootPage() {
     </div>
   );
 }
+*/

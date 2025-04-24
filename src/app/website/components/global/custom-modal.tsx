@@ -8,7 +8,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { useModal } from "@/app/(website)/providers/modal-provider";
+import { useModal } from "@/app/website/providers/modal-provider";
 
 import React from "react";
 import { Button } from "../ui/button";
