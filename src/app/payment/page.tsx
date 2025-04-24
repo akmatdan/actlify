@@ -2,7 +2,7 @@ import { completeSubscription } from "@/actions/user";
 import { redirect } from "next/navigation";
 import React from "react";
 import { CircleSlash } from "lucide-react";
-import PricingSection from "../(website)/components/global/PricingSection";
+import PricingSection from "../website/components/global/PricingSection";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 

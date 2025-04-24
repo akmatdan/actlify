@@ -1,6 +1,6 @@
 "use client";
 
-import { EditorActions, EditorNodeType } from "@/app/(website)/lib/types";
+import { EditorActions, EditorNodeType } from "@/app/website/lib/types";
 import {
   Dispatch,
   createContext,

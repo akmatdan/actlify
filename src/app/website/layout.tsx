@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/app/(website)/providers/theme-provider";
+import { ThemeProvider } from "@/app/website/providers/theme-provider";
 import { ClerkProvider } from "@clerk/nextjs";
-import ModalProvider from "@/app/(website)/providers/modal-provider";
+import ModalProvider from "@/app/website/providers/modal-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { BillingProvider } from "@/app/(website)/providers/billing-provider";
+import { BillingProvider } from "@/app/website/providers/billing-provider";
 
 const font = DM_Sans({ subsets: ["latin"] });
 

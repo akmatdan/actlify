@@ -1,10 +1,10 @@
-import Category from "@/app/(website)/components/icons/category";
-import Logs from "@/app/(website)/components/icons/clipboard";
-import Templates from "@/app/(website)/components/icons/cloud_download";
-import Home from "@/app/(website)/components/icons/home";
-import Payment from "@/app/(website)/components/icons/payment";
-import Settings from "@/app/(website)/components/icons/settings";
-import Workflows from "@/app/(website)/components/icons/workflows";
+import Category from "@/app/website/components/icons/category";
+import Logs from "@/app/website/components/icons/clipboard";
+import Templates from "@/app/website/components/icons/cloud_download";
+import Home from "@/app/website/components/icons/home";
+import Payment from "@/app/website/components/icons/payment";
+import Settings from "@/app/website/components/icons/settings";
+import Workflows from "@/app/website/components/icons/workflows";
 import { Connection } from "./types";
 
 export const clients = [...new Array(10)].map((client, index) => ({
