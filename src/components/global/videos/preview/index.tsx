@@ -485,7 +485,7 @@ const VideoPreview = ({
                 controls
               >
                 <source
-                  src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${video.source}#t=1`}
+                  src={`${process.env.CLOUD_FRONT_STREAM_URL}/${video.source}#t=1`}
                 />
               </video>
 

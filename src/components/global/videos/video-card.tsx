@@ -122,7 +122,7 @@ const VideoCard = (props: Props) => {
               className={cn("w-full h-full object-cover")}
             >
               <source
-                src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${props.source}#t=1`}
+                src={`${process.env.CLOUD_FRONT_STREAM_URL}/${props.source}#t=1`}
               />
             </video>
           )}
