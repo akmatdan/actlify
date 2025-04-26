@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "sonner";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -49,6 +50,7 @@ export default function RootLayout({
                 </SocketProvider>
               </Providers>
             </Suspense>
+            <Analytics />
           </ThemeProvider>
         </body>
       </html>
