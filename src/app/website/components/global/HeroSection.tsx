@@ -30,7 +30,7 @@ const HeroSection = () => {
         <div className="flex gap-6 py-20 lg:py-28 items-center justify-center flex-col min-h-screen">
           <div className="flex gap-5 flex-col items-center">
             <h1 className="text-5xl md:text-7xl max-w-3xl tracking-tighter text-center font-bold">
-              Extract Actionable Insights from Meetings.
+              Stop Feeding the Meeting Black Hole.
             </h1>
             <h2 className="text-3xl md:text-5xl max-w-3xl tracking-tighter text-center font-semibold text-neutral-300">
               Make meetings

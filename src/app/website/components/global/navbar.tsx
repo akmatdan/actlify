@@ -19,22 +19,22 @@ const Navbar = async (props: Props) => {
       <nav className="absolute left-[50%] top-[50%] transform translate-x-[-50%] translate-y-[-50%] hidden md:block ">
         <ul className="flex items-center gap-4 list-none">
           <li>
-            <Link href="/products">Products</Link>
+            <Link href="/website/products">Products</Link>
           </li>
           <li>
-            <Link href="/pricing">Pricing</Link>
+            <Link href="/website/pricing">Pricing</Link>
           </li>
           <li>
-            <Link href="/clients">Clients</Link>
+            <Link href="/website/clients">Clients</Link>
           </li>
           <li>
-            <Link href="/resources">Resources</Link>
+            <Link href="/website/resources">Resources</Link>
           </li>
           <li>
-            <Link href="/documentation">Documentation</Link>
+            <Link href="/website/documentation">Documentation</Link>
           </li>
           <li>
-            <Link href="/enterprise">Enterprise</Link>
+            <Link href="/website/enterprise">Enterprise</Link>
           </li>
         </ul>
       </nav>
