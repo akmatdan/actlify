@@ -31,32 +31,35 @@ export const DesktopAppDownloadDialog: React.FC<
     <AlertDialog open={isOpen} onOpenChange={onClose}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Desktop App Required</AlertDialogTitle>
+          <AlertDialogTitle>
+            Screen Recording in process of development
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Screen recording requires the Actlify Desktop application.
-            {canDownload
+            Screen recording requires the Actlify Desktop application we are
+            working on it. This feature will be available soon. Try using the
+            upload button.
+            {/* {canDownload
               ? ` Please download and install it for ${osText} to use this feature.`
-              : " We couldn't determine your OS, but you can find downloads on our website."}
+              : " We couldn't determine your OS, but you can find downloads on our website."} */}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
+        {/* <AlertDialogFooter>
           <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
-          {/* Only show download button if OS is known */}
+
           {canDownload && (
             <AlertDialogAction onClick={onConfirm}>
               <Download className="mr-2 h-4 w-4" /> Download for {osText}
             </AlertDialogAction>
           )}
-          {/* Optional: Add a link to a general downloads page if OS is unknown */}
+
           {!canDownload && (
             <AlertDialogAction asChild>
-              {/* Replace with your actual downloads page link */}
               <a href="/downloads" target="_blank" rel="noopener noreferrer">
                 Visit Downloads Page
               </a>
             </AlertDialogAction>
           )}
-        </AlertDialogFooter>
+        </AlertDialogFooter> */}
       </AlertDialogContent>
     </AlertDialog>
   );

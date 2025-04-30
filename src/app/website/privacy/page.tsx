@@ -13,8 +13,7 @@ const PrivacyPage = () => {
           <p>
             Your privacy is important to us. It is Actlify's policy to respect
             your privacy regarding any information we may collect from you
-            across our website, [Your Website URL], and other sites we own and
-            operate.
+            across our website, actlify.com, and other sites we own and operate.
           </p>
           <p>
             We only ask for personal information when we truly need it to
@@ -23,8 +22,24 @@ const PrivacyPage = () => {
             collecting it and how it will be used.
           </p>
           {/* ... more privacy content ... */}
-          <p className="mt-10">
-            This policy is effective as of {new Date().toLocaleDateString()}.
+          <p>
+            We do not share your personal information with anyone except to
+            comply with the law, develop our products, or protect our rights.
+          </p>
+          <p>
+            We will not sell or rent your personal information to any third
+            party.
+          </p>
+          <p>
+            We only retain collected information for as long as necessary to
+            provide you with your requested service. What data we store, we'll
+            protect within commercially acceptable means to prevent loss and
+            theft, as well as unauthorized access, disclosure, copying, use or
+            modification.
+          </p>
+          <p>
+            We do not provide any of your data to third parties for marketing
+            purposes.
           </p>
         </div>
       </div>

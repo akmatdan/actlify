@@ -3,50 +3,47 @@ import Link from "next/link";
 import Image from "next/image"; // Assuming usage of next/image for logo
 import { Button } from "@/components/ui/button";
 
-// Define footer link data
+// Define footer link data with updated hrefs
 const footerLinks = [
   {
     title: "Product",
     links: [
-      { name: "Features", href: "/products" },
-      { name: "How it Works", href: "/documentation" },
-      { name: "Pricing", href: "/pricing" },
-      { name: "Security", href: "/documentation/security" },
-      // Add more product links...
+      { name: "Features", href: "/website/products" }, // Assuming /features maps to /products
+      { name: "How it Works", href: "/website/documentation" }, // Assuming How it Works maps to /documentation
+      { name: "Pricing", href: "/website/pricing" },
+      { name: "Security", href: "/website/documentation" }, // Assuming Security maps to /documentation
     ],
   },
   {
     title: "Company",
     links: [
-      { name: "About Us", href: "/about" },
-      { name: "Blog", href: "/blog" },
-      { name: "Careers", href: "/careers" },
-      // Add more company links...
+      { name: "About Us", href: "/website/about" }, // Assuming /about exists under /website
+      { name: "Blog", href: "/website/blog" }, // Assuming /blog exists under /website
+      { name: "Careers", href: "/website/careers" }, // Assuming /careers exists under /website
     ],
   },
   {
     title: "Resources",
     links: [
-      { name: "Documentation", href: "/documentation" },
-      { name: "Support", href: "/support" },
-      { name: "Terms", href: "/terms" },
-      { name: "Privacy", href: "/privacy" },
+      { name: "Documentation", href: "/website/documentation" },
+      { name: "Support", href: "/website/support" }, // Assuming /support exists under /website
+      { name: "Terms", href: "/website/terms" },
+      { name: "Privacy", href: "/website/privacy" },
     ],
   },
   {
     title: "Connect",
     links: [
-      { name: "Contact Us", href: "/contact" },
-      { name: "X (Twitter)", href: "/x" },
-      { name: "LinkedIn", href: "/linkedin" },
-      // Add more social/connect links...
+      { name: "Contact Us", href: "/website/contact-sales" }, // Corrected path
+      { name: "X (Twitter)", href: "#" }, // Placeholder for external link
+      { name: "LinkedIn", href: "#" }, // Placeholder for external link
     ],
   },
 ];
 
 const Footer = () => {
   return (
-    <footer className="bg-black text-white pt-16 pb-8 max-w-7xl mx-auto px-4">
+    <footer className="bg-black text-white pt-16 pb-8 max-w-7xl mx-auto px-10 ">
       <div>
         {/* Top Section: Tagline + Buttons */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-16">
@@ -54,9 +51,9 @@ const Footer = () => {
             Stop chasing tasks. Start achieving goals.
           </h2>
           <div className="flex gap-4">
-            <Link href="/contact-sales">
+            {/* Updated Contact Sales Button Link */}
+            <Link href="/website/contact-sales">
               <Button variant="secondary" size="lg" className="rounded-xl">
-                {/* Assuming secondary is dark */}
                 Contact Sales
               </Button>
             </Link>
@@ -66,7 +63,6 @@ const Footer = () => {
                 size="lg"
                 className="bg-white text-black hover:bg-neutral-200 rounded-xl"
               >
-                {/* Default is light */}
                 Get Started
               </Button>
             </Link>
@@ -74,21 +70,16 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-neutral-800 pt-10"></div>
+        <div className="md:col-span-2 mb-8 md:mb-10">
+          <Link href="/">
+            <span className="text-2xl font-bold">Actlify.</span>
+          </Link>
+        </div>
 
-        {/* Bottom Section: Logo + Links */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-8">
-          {/* Logo Column */}
-          <div className="md:col-span-2 mb-8 md:mb-0">
-            <Link href="/">
-              {/* Replace with your actual Logo component or Image */}
-              <span className="text-2xl font-bold">Actlify.</span>
-              {/* Example using next/image: 
-              <Image src="/logo.svg" alt="Actlify Logo" width={120} height={30} /> 
-              */}
-            </Link>
-          </div>
-
-          {/* Link Columns */}
+        {/* Grid for link columns */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {" "}
+          {/* Adjusted grid for links only */}
           {footerLinks.map((column) => (
             <div key={column.title}>
               <h5 className="font-semibold mb-4 text-neutral-300">
@@ -110,7 +101,7 @@ const Footer = () => {
           ))}
         </div>
 
-        {/* Copyright (optional) */}
+        {/* Copyright */}
         <div className="mt-16 pt-8 border-t border-neutral-800 text-center text-neutral-500 text-sm">
           © {new Date().getFullYear()} Actlify, Inc. All rights reserved.
         </div>

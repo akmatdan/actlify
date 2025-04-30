@@ -1,8 +1,14 @@
+"use client";
+
 import React from "react";
 import { CardBody, CardContainer, CardItem } from "./3d-card";
 import { LampComponent } from "./lamp";
 import { CheckIcon, XIcon } from "lucide-react";
 import Link from "next/link";
+import PaymentButton from "@/components/global/payment-button";
+import { Button } from "@/components/ui/button";
+
+const currentUserPlan = "free";
 
 const PricingSection = () => {
   return (
@@ -13,17 +19,22 @@ const PricingSection = () => {
           Plans That Fit You Best
         </h2>
       </div>
-      <div className="flex flex-wrap items-stretch justify-center gap-x-8 gap-y-12 -mt-60 md:-mt-40 px-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 -mt-60 md:-mt-40 px-4 place-items-stretch">
         {/* Free Tier */}
-        <CardContainer className="inter-var w-full md:max-w-[350px]">
+        <CardContainer className="inter-var w-full h-full">
           <CardBody className="bg-gray-50 relative group/card dark:hover:shadow-2xl dark:hover:shadow-neutral-500/[0.1] dark:bg-black dark:border-white/[0.2] border-black/[0.1] w-full h-full rounded-xl p-6 border flex flex-col justify-between">
-            <div>
+            <div className="flex-grow">
               <CardItem
                 translateZ="50"
                 className="text-xl font-bold text-neutral-600 dark:text-white"
               >
                 Free
-                <h2 className="text-5xl md:text-6xl mt-1">$0</h2>
+                <div className="flex items-end gap-1 mt-1">
+                  <span className="text-5xl md:text-6xl">$0</span>
+                  <span className="text-neutral-500 dark:text-neutral-400 self-end mb-1">
+                    / Per user/month
+                  </span>
+                </div>
               </CardItem>
               <CardItem
                 translateZ="60"
@@ -64,35 +75,36 @@ const PricingSection = () => {
               </CardItem>
             </div>
             <div className="flex justify-center items-center mt-8">
-              <Link href="/auth/sign-in" className="w-full">
-                <CardItem
-                  translateZ={20}
-                  className="w-full px-4 py-2 rounded-lg bg-black dark:bg-white dark:text-black text-white text-sm font-bold text-center"
-                >
-                  Start Free → Cancel Before We Save You 2 Hours
-                </CardItem>
-              </Link>
+              <Button
+                disabled={currentUserPlan === "free"}
+                className="w-full px-4 py-2 rounded-lg text-sm font-bold text-center bg-neutral-700 text-neutral-400 cursor-not-allowed"
+              >
+                Current Plan
+              </Button>
             </div>
           </CardBody>
         </CardContainer>
         {/* Pro Tier - Highlighted */}
-        <CardContainer className="inter-var w-full md:max-w-[350px]">
+        <CardContainer className="inter-var w-full h-full">
           <CardBody className="bg-gray-50 relative group/card dark:hover:shadow-2xl dark:hover:shadow-purple-500/[0.2] dark:bg-black dark:border-purple-500 border-black/[0.1] w-full h-full rounded-xl p-6 border-2 border-purple-500 flex flex-col justify-between">
-            <div>
+            <CardItem
+              translateZ="60"
+              className="absolute top-3 right-3 bg-purple-600 text-white text-xs font-semibold px-3 py-1 rounded-full"
+            >
+              Most Popular
+            </CardItem>
+            <div className="flex-grow">
               <CardItem
                 translateZ="50"
-                className="text-xl font-bold text-neutral-600 dark:text-white"
+                className="text-xl font-bold text-neutral-600 dark:text-white mt-4"
               >
                 Pro
-                <h2 className="text-5xl md:text-6xl mt-1">
-                  $19
-                  <span className="text-base font-normal text-neutral-400">
-                    /user/mo
+                <div className="flex items-end gap-1 mt-1">
+                  <span className="text-5xl md:text-6xl">$19</span>
+                  <span className="text-neutral-500 dark:text-neutral-400 self-end mb-1">
+                    / Per user/month
                   </span>
-                </h2>
-                <p className="text-xs font-normal text-neutral-500 dark:text-neutral-400 mt-1">
-                  or $190/year (Save 20%)
-                </p>
+                </div>
               </CardItem>
               <CardItem
                 translateZ="60"
@@ -138,46 +150,33 @@ const PricingSection = () => {
                     />
                     <span>AI Nagging™ (email/Slack)</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <XIcon
-                      className="text-red-500 mt-1 flex-shrink-0"
-                      size={16}
-                    />
-                    <span>No unlimited workspaces</span>
-                  </li>
                 </ul>
               </CardItem>
             </div>
             <div className="flex justify-center items-center mt-8">
-              <Link href="/auth/sign-in" className="w-full">
-                <CardItem
-                  translateZ={20}
-                  className="w-full px-4 py-2 rounded-lg bg-purple-500 dark:bg-purple-500 dark:text-white text-white text-sm font-bold text-center"
-                >
-                  Get Pro → 7-Day Trial. Tasks Never Expire.
-                </CardItem>
-              </Link>
+              <PaymentButton
+                tierId="pro"
+                frequency="monthly"
+                buttonText="Upgrade to Pro"
+              />
             </div>
           </CardBody>
         </CardContainer>
         {/* Business Tier */}
-        <CardContainer className="inter-var w-full md:max-w-[350px]">
+        <CardContainer className="inter-var w-full h-full">
           <CardBody className="bg-gray-50 relative group/card dark:hover:shadow-2xl dark:hover:shadow-blue-500/[0.2] dark:bg-black dark:border-blue-500 border-black/[0.1] w-full h-full rounded-xl p-6 border-2 border-blue-500 flex flex-col justify-between">
-            <div>
+            <div className="flex-grow">
               <CardItem
                 translateZ="50"
                 className="text-xl font-bold text-neutral-600 dark:text-white"
               >
                 Business
-                <h2 className="text-5xl md:text-6xl mt-1">
-                  $49
-                  <span className="text-base font-normal text-neutral-400">
-                    /user/mo
+                <div className="flex items-end gap-1 mt-1">
+                  <span className="text-5xl md:text-6xl">$49</span>
+                  <span className="text-neutral-500 dark:text-neutral-400 self-end mb-1">
+                    / Per user/month
                   </span>
-                </h2>
-                <p className="text-xs font-normal text-neutral-500 dark:text-neutral-400 mt-1">
-                  or $490/year (Save 20%)
-                </p>
+                </div>
               </CardItem>
               <CardItem
                 translateZ="60"
@@ -223,32 +222,22 @@ const PricingSection = () => {
                     />
                     <span>API access (read-only)</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <XIcon
-                      className="text-red-500 mt-1 flex-shrink-0"
-                      size={16}
-                    />
-                    <span>No custom branding ("Powered by Actifry")</span>
-                  </li>
                 </ul>
               </CardItem>
             </div>
             <div className="flex justify-center items-center mt-8">
-              <Link href="/auth/sign-in" className="w-full">
-                <CardItem
-                  translateZ={20}
-                  className="w-full px-4 py-2 rounded-lg bg-blue-500 dark:bg-blue-500 dark:text-white text-white text-sm font-bold text-center"
-                >
-                  Scale Workflows → Demo with Our AI Engineer
-                </CardItem>
-              </Link>
+              <PaymentButton
+                tierId="business"
+                frequency="monthly"
+                buttonText="Upgrade to Business"
+              />
             </div>
           </CardBody>
         </CardContainer>
         {/* Enterprise Tier */}
-        <CardContainer className="inter-var w-full md:max-w-[350px]">
+        <CardContainer className="inter-var w-full h-full">
           <CardBody className="bg-gray-50 relative group/card dark:hover:shadow-2xl dark:hover:shadow-neutral-500/[0.1] dark:bg-black dark:border-white/[0.2] border-black/[0.1] w-full h-full rounded-xl p-6 border flex flex-col justify-between">
-            <div>
+            <div className="flex-grow">
               <CardItem
                 translateZ="50"
                 className="text-xl font-bold text-neutral-600 dark:text-white"
@@ -312,7 +301,7 @@ const PricingSection = () => {
               <Link href="/contact-sales" className="w-full">
                 <CardItem
                   translateZ={20}
-                  className="w-full px-4 py-2 rounded-lg bg-black dark:bg-white dark:text-black text-white text-sm font-bold text-center"
+                  className="w-full px-4 py-2 rounded-lg bg-neutral-800 dark:bg-neutral-800 text-white dark:text-neutral-200 text-sm font-bold text-center hover:bg-neutral-700 dark:hover:bg-neutral-700"
                 >
                   Contact Sales → We'll Build Exactly What You Need
                 </CardItem>

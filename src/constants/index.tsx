@@ -31,3 +31,21 @@ export const MENU_ITEMS = (
     icon: <Settings />,
   },
 ];
+
+export const MOVING_CARDS = [
+  {
+    href: "notion.svg",
+  },
+  {
+    href: "slack.svg",
+  },
+  {
+    href: "google.svg",
+  },
+  {
+    href: "zoom.svg",
+  },
+  {
+    href: "microsoft.svg",
+  },
+];

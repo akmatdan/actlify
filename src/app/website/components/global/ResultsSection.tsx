@@ -178,7 +178,7 @@ const features = [
 
 const ResultsSection = () => {
   return (
-    <section className="py-20 lg:py-28 w-full bg-black text-white">
+    <section className="px-3 lg:px-5 pb-20 w-full bg-black text-white">
       <div className="max-w-6xl mx-auto px-4">
         {/* Top Section: Title + Paragraph */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mb-16 md:mb-24 items-center">

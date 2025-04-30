@@ -7,26 +7,21 @@ export interface StripePlanConfig {
   };
 }
 
-// Ensure these environment variables are set in your .env files
-// For local development (.env.local), use your Stripe Test mode Price IDs.
-// For production, use your Stripe Live mode Price IDs.
-// Example naming: STRIPE_PRO_MONTHLY_PRICE_ID, STRIPE_PRO_YEARLY_PRICE_ID, etc.
-
 const stripePlans: Record<string, StripePlanConfig> = {
   pro: {
     id: "pro",
     name: "Pro",
     priceIds: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_PRO_MONTHLY_PRICE_ID || "",
-      yearly: process.env.NEXT_PUBLIC_STRIPE_PRO_YEARLY_PRICE_ID || "",
+      monthly: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || "",
+      yearly: process.env.STRIPE_PRO_YEARLY_PRICE_ID || "",
     },
   },
   business: {
     id: "business",
     name: "Business",
     priceIds: {
-      monthly: process.env.NEXT_PUBLIC_STRIPE_BUSINESS_MONTHLY_PRICE_ID || "",
-      yearly: process.env.NEXT_PUBLIC_STRIPE_BUSINESS_YEARLY_PRICE_ID || "",
+      monthly: process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID || "",
+      yearly: process.env.STRIPE_BUSINESS_YEARLY_PRICE_ID || "",
     },
   },
   // Add other plans here if needed
