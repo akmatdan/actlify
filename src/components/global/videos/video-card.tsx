@@ -108,24 +108,16 @@ const VideoCard = (props: Props) => {
         tabIndex={isBusy ? -1 : undefined}
       >
         <div className="relative aspect-video bg-black/50 ">
-          {props.posterUrl ? (
-            <img
-              src={props.posterUrl}
-              alt={props.title || "Video thumbnail"}
-              className="w-full h-full object-cover"
+          <video
+            ref={videoRef}
+            controls={false}
+            preload="metadata"
+            className={cn("w-full h-full object-cover")}
+          >
+            <source
+              src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${props.source}#t=1`}
             />
-          ) : (
-            <video
-              ref={videoRef}
-              controls={false}
-              preload="metadata"
-              className={cn("w-full h-full object-cover")}
-            >
-              <source
-                src={`${process.env.CLOUD_FRONT_STREAM_URL}/${props.source}#t=1`}
-              />
-            </video>
-          )}
+          </video>
         </div>
         <div className="px-5 py-3 flex flex-col gap-y-2">
           <h2 className="text-sm font-semibold text-[#BDBDBD] truncate">
