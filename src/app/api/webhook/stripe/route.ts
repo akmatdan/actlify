@@ -125,12 +125,29 @@ export async function POST(req: NextRequest) {
             },
             select: { id: true, plan: true }, // Select minimal data to confirm update
           });
+
+          // 6. Also Create or Update the corresponding Subscription record
+          await client.subscription.upsert({
+            where: { userId: updatedUser.id }, // Find subscription by userId
+            update: {
+              plan: plan as SUBSCRIPTION_PLAN,
+              customerId: customerId,
+              // Add other fields if they exist on Subscription and need updating
+            },
+            create: {
+              userId: updatedUser.id,
+              plan: plan as SUBSCRIPTION_PLAN,
+              customerId: customerId,
+              // Add other fields from Subscription model required on creation
+            },
+          });
+
           console.log(
-            `✅ User ${clerkUserId} (DB ID: ${updatedUser.id}) updated to ${updatedUser.plan} plan.`
+            `✅ User ${clerkUserId} (DB ID: ${updatedUser.id}) and Subscription record updated to ${updatedUser.plan} plan.` // Updated log
           );
         } catch (dbError) {
           console.error(
-            `🔴 Webhook DB Error: Failed to update user ${clerkUserId} for subscription ${subscription.id}:`,
+            `🔴 Webhook DB Error: Failed to update user ${clerkUserId} or subscription for session ${session.id}:`, // Updated log
             dbError
           );
           // If the DB update fails, the webhook might retry. Consider specific error handling.
