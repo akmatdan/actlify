@@ -7,7 +7,10 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
   "http://localhost:5001",
+  "https://accounts.actlify.io",
   /https:\/\/.*\.ngrok-free\.app$/, // Allow all ngrok-free.app subdomains
+  "https://www.actlify.io",
+  "https://actlify.io",
 ];
 
 const corsOptions = {
