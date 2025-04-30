@@ -15,8 +15,9 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
 // Define Price ID to Plan mapping (replace with your actual Price IDs from .env)
 const priceIdToPlanMap: Record<string, Plan> = {
-  [process.env.STRIPE_PRO_MONTHLY_PRICE_ID || ""]: Plan.PRO,
-  [process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID || ""]: Plan.BUSINESS,
+  [process.env.NEXT_PUBLIC_STRIPE_PRO_MONTHLY_PRICE_ID || ""]: Plan.PRO,
+  [process.env.NEXT_PUBLIC_STRIPE_BUSINESS_MONTHLY_PRICE_ID || ""]:
+    Plan.BUSINESS,
   // Add other plans like ENTERPRISE if they have specific price IDs
 };
 

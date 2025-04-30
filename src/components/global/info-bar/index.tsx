@@ -150,7 +150,7 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
               <VideoRecorderIcon />
               <span className="hidden sm:inline">Record</span>
             </Button>
-            <Button
+            {/* <Button
               variant="outline"
               size="sm"
               className="rounded-l-none px-2 border-l-0"
@@ -160,7 +160,7 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
               style={{ cursor: "not-allowed" }}
             >
               <Settings className="h-4 w-4" />
-            </Button>
+            </Button> */}
           </div>
           <UserButton afterSignOutUrl="/" />
         </div>
