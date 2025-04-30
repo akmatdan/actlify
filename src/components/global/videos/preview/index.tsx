@@ -224,6 +224,8 @@ const VideoPreview = ({
         throw new Error(result.message || "Failed to merge tasks");
       }
 
+      await refetchAiTasks();
+
       toast.success(
         `${result.createdCount || "Selected"} tasks merged into project.`
       );
@@ -310,9 +312,18 @@ const VideoPreview = ({
     startDeleteTransition(async () => {
       try {
         const result = await deleteVideo(videoId);
+        // Check for success and perform client-side redirect
         if (result?.success) {
           toast.success("Video deleted successfully.");
-          // Redirect is handled within the server action
+          // Use the returned IDs for redirect
+          if (result.workspaceId && result.projectId) {
+            router.push(
+              `/dashboard/${result.workspaceId}/projects/${result.projectId}`
+            );
+          } else {
+            console.warn("Redirecting to dashboard as fallback (missing IDs)");
+            router.push("/dashboard");
+          }
         } else {
           toast.error(result?.error || "Failed to delete video.");
         }
