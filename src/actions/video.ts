@@ -118,7 +118,10 @@ export const deleteVideo = async (videoId: string) => {
     }
     revalidatePath("/dashboard"); // Revalidate general dashboard too
 
-    // ** REMOVED REDIRECT FROM HERE **
+    // ** No longer redirecting from server action **
+
+    // Return success and the IDs needed for client-side redirect
+    return { success: true, workspaceId, projectId };
   } catch (error) {
     console.error("Error deleting video:", error);
     return {
@@ -127,20 +130,9 @@ export const deleteVideo = async (videoId: string) => {
     };
   }
 
-  // 6. Redirect AFTER successful try block execution
-  if (workspaceId && projectId) {
-    redirect(`/dashboard/${workspaceId}/projects/${projectId}`);
-  } else {
-    // Fallback redirect if path info is missing (should ideally not happen)
-    console.warn(
-      `Redirecting to dashboard as fallback for deleted video ${videoId}`
-    );
-    redirect("/dashboard");
-  }
-
-  // The code below is now truly unreachable because redirect will always throw.
-  // You can safely remove it if desired, but it doesn't hurt to leave it.
-  // return { success: true, message: "Video deletion process completed." };
+  // Remove the redirect logic from after the try...catch block
+  // The code below was previously unreachable anyway due to redirect
+  // and is no longer needed.
 };
 
 // --- NEW: Get Video Download URL Action ---

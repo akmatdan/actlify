@@ -288,7 +288,11 @@ const ProjectViewManager: React.FC<ProjectViewManagerProps> = ({
   // == React Query Mutation for Task Deletion ==
   const deleteTaskMutation = useMutation({
     mutationFn: async (taskId: string) => {
-      const response = await fetch(`/api/tasks/${taskId}`, {
+      // Construct the correct, fully qualified API endpoint URL
+      const apiUrl = `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${taskId}`;
+      console.log(`[deleteTaskMutation] Sending DELETE request to: ${apiUrl}`); // Log the correct URL
+
+      const response = await fetch(apiUrl, {
         method: "DELETE",
       });
       if (!response.ok) {
