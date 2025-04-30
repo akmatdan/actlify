@@ -31,6 +31,7 @@ interface FoldersQueryResult {
   message?: string;
 }
 
+// TODO: Add a loading state and fix Fetching Folders after creating a folder
 const Folders = ({ workspaceId }: Props) => {
   const dispatch = useDispatch();
 

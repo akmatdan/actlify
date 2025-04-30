@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 const CtaSection = () => {
   return (
-    <section className="w-full py-20 flex flex-col items-center bg-neutral-950 text-center px-4">
+    <section className="w-full py-20 flex flex-col items-center bg-black text-center px-4">
       <h2 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-white to-neutral-400 mb-4">
         Stop Being Polite About Wasted Time
       </h2>
@@ -18,8 +18,8 @@ const CtaSection = () => {
           The Shame-Free Guarantee
         </p>
         <p className="text-neutral-300 text-base">
-          7-Day Trial. If we don't save you 2+ hours in the first week, cancel
-          and we'll donate $50 to a charity you despise.*
+          Free access to Actlify. If we don't save you 2+ hours in the first
+          week, cancel and we'll donate $50 to a charity you despise.*
         </p>
         <p className="text-xs text-neutral-600 mt-3">
           *Seriously. We'll ask for proof.

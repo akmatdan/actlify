@@ -120,7 +120,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     );
 
     socketInstance.on("connect", () => {
-      console.log("🟢 Socket connected");
+      // console.log("🟢 Socket connected");
       setIsConnected(true);
     });
 

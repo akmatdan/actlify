@@ -130,7 +130,7 @@ export const deleteVideo = async (videoId: string) => {
     console.error("Error deleting video:", error);
     return {
       success: false,
-      error: "Database error: Failed to delete video.",
+      error: "An error occurred during the video deletion process.",
     };
   }
 

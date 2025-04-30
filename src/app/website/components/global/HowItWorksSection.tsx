@@ -180,7 +180,7 @@ function BentoGrid({ items = actlifyItems }: BentoGridProps) {
 
 const HowItWorksSection = () => {
   return (
-    <section className="py-20 lg:py-28 w-full bg-black text-white">
+    <section className="w-full bg-black text-white px-5 py-20">
       <div className="max-w-7xl mx-auto">
         {/* Adjusted Text Section Alignment */}
         <div className="px-4 mb-16 md:mb-20 max-w-3xl">

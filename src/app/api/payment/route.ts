@@ -102,8 +102,9 @@ export async function POST(req: NextRequest) {
       metadata: {
         clerkUserId: clerkUserId,
       },
-      success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard?session_id={CHECKOUT_SESSION_ID}`, // Redirect to dashboard or specific page
-      cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/`, // Redirect to home or pricing page on cancel
+      // Simpler success URL, removing session_id query param
+      success_url: `${process.env.NEXT_PUBLIC_HOST_URL}/dashboard`,
+      cancel_url: `${process.env.NEXT_PUBLIC_HOST_URL}/`, // Redirect to home or pricing page on cancel
     });
 
     if (session.url) {

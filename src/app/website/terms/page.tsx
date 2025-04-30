@@ -13,7 +13,7 @@ const TermsPage = () => {
           <p>Welcome to Actlify!</p>
           <p>
             These terms and conditions outline the rules and regulations for the
-            use of Actlify's Website, located at [Your Website URL].
+            use of Actlify's Website, located at actlify.com.
           </p>
           <p>
             By accessing this website we assume you accept these terms and
@@ -21,6 +21,11 @@ const TermsPage = () => {
             take all of the terms and conditions stated on this page.
           </p>
           {/* ... more terms content ... */}
+          <p>
+            We firmly believe that the best way to learn is by doing. That's why
+            we've designed Actlify to be a platform that helps you get things
+            done. Actlify is a tool that helps you get things done.
+          </p>
           <p className="mt-10">
             Last updated: {new Date().toLocaleDateString()}
           </p>
