@@ -1,3 +1,6 @@
+// Add this export to force dynamic rendering and bypass cache
+export const dynamic = "force-dynamic";
+
 import {
   getPaymentInfo,
   cancelSubscription,
