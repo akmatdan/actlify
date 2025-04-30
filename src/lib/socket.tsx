@@ -131,7 +131,6 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     // Video record created (Processing starts)
     socketInstance.on("video-created", (data: VideoCreatedData) => {
-      console.log("🟢 Video created:", data);
       const key = data.videoId || data.filename;
       if (key) {
         updateVideoState(key, {

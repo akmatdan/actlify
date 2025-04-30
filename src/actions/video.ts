@@ -37,6 +37,8 @@ export const deleteVideo = async (videoId: string) => {
     projectId: string;
     Folder: { workSpaceId: string } | null;
   } | null = null;
+  let workspaceId: string | undefined | null = null;
+  let projectId: string | undefined | null = null;
 
   try {
     // 1. Find the video and verify ownership/permissions (optional but recommended)
@@ -70,8 +72,8 @@ export const deleteVideo = async (videoId: string) => {
       Folder: video.Folder ? { workSpaceId: video.Folder.workSpaceId } : null,
     };
 
-    const workspaceId = videoData.Folder?.workSpaceId;
-    const projectId = videoData.projectId;
+    workspaceId = videoData.Folder?.workSpaceId;
+    projectId = videoData.projectId;
 
     // 2. Delete related data first (adjust based on your schema relations)
     // Example: Deleting transcripts, tasks, comments
@@ -116,16 +118,7 @@ export const deleteVideo = async (videoId: string) => {
     }
     revalidatePath("/dashboard"); // Revalidate general dashboard too
 
-    // 6. Redirect on success - NOW INSIDE the try block
-    if (workspaceId && projectId) {
-      redirect(`/dashboard/${workspaceId}/projects/${projectId}`);
-    } else {
-      // Fallback redirect if path info is missing (should ideally not happen)
-      console.warn(
-        `Redirecting to dashboard as fallback for deleted video ${videoId}`
-      );
-      redirect("/dashboard");
-    }
+    // ** REMOVED REDIRECT FROM HERE **
   } catch (error) {
     console.error("Error deleting video:", error);
     return {
@@ -134,9 +127,19 @@ export const deleteVideo = async (videoId: string) => {
     };
   }
 
-  // This part is technically unreachable due to redirect, but satisfies type checking if redirect fails
-  // It might be better to remove this return or handle the non-redirect case explicitly if needed.
-  // For now, keep it to satisfy the function signature if the redirect somehow doesn't execute.
+  // 6. Redirect AFTER successful try block execution
+  if (workspaceId && projectId) {
+    redirect(`/dashboard/${workspaceId}/projects/${projectId}`);
+  } else {
+    // Fallback redirect if path info is missing (should ideally not happen)
+    console.warn(
+      `Redirecting to dashboard as fallback for deleted video ${videoId}`
+    );
+    redirect("/dashboard");
+  }
+
+  // The code below is now truly unreachable because redirect will always throw.
+  // You can safely remove it if desired, but it doesn't hurt to leave it.
   // return { success: true, message: "Video deletion process completed." };
 };
 

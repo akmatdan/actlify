@@ -163,11 +163,6 @@ const VideoPreview = ({
 
   // --- Fetch AI Tasks using useQuery ---
   const fetchAiTasks = async (): Promise<ApiAiTask[]> => {
-    console.log("[VideoPreview] Fetching AI tasks via useQuery with IDs:", {
-      workspaceId,
-      projectId,
-      videoId: video?.id,
-    });
     const response = await axios.get<
       ApiAiTask[] // Expecting an array of AI tasks directly
     >(

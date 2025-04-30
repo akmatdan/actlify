@@ -17,7 +17,7 @@ type Props = {
 
 const Activities = ({ author, videoId, currentUser }: Props) => {
   // Log the received currentUser object to check its properties
-  console.log("[Activities] Received currentUser:", currentUser);
+  // console.log("[Activities] Received currentUser:", currentUser);
 
   const { data, isLoading } = useQueryData(["video-comments", videoId], () =>
     getVideoComments(videoId)
