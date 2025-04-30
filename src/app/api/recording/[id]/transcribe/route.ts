@@ -123,7 +123,7 @@ export async function POST(
             type: task.type || "Action Item",
             priority: task.priority || "Medium",
             status: "suggested",
-            estimation: task.estimation,
+            estimation: task.estimation || "", // Provide empty string fallback
             startTime: task.startTime,
             endTime: task.endTime,
             confidence:
