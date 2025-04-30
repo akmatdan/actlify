@@ -490,7 +490,7 @@ const VideoPreview = ({
           )}
 
           <div className="flex flex-col lg:flex-row gap-6">
-            <div className="flex-1 flex flex-col gap-4 min-w-0 max-w-5xl">
+            <div className="flex-1 flex flex-col gap-4 min-w-0 max-w-4xl">
               <video
                 preload="metadata"
                 className="w-full aspect-video rounded-xl bg-black"

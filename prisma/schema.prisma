@@ -133,6 +133,7 @@ model Video {
   summary         String?
   transcript      String?
   keyTopicPhrases String[] @default([])
+  posterUrl       String?
 
   projectId String  @db.Uuid
   Project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)

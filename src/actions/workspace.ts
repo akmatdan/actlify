@@ -119,7 +119,16 @@ export const getAllUserVideos = async (projectId: string) => {
         projectId: projectId,
         // Add other conditions like userId if needed
       },
-      include: {
+      // Select direct fields and include relations
+      select: {
+        id: true,
+        title: true,
+        description: true, // Select fields needed by VideoCard
+        source: true,
+        createdAt: true,
+        processing: true,
+        projectId: true,
+        posterUrl: true, // <-- Select the newly added posterUrl field
         User: {
           select: {
             id: true,
