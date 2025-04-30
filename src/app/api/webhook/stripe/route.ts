@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { client } from "@/lib/prisma"; // Assuming prisma client is here
-import { Plan } from "@prisma/client"; // Import Plan enum
+import { Plan, SUBSCRIPTION_PLAN } from "@prisma/client"; // Import Plan enum AND SUBSCRIPTION_PLAN
 
 // Initialize Stripe (ensure STRIPE_SECRET_KEY is in your .env)
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -190,12 +190,25 @@ export async function POST(req: NextRequest) {
               stripeSubscriptionStatus: subscription.status, // Update status ('active', 'past_due', 'canceled', etc.)
             },
           });
+
+          // 4. Also update the corresponding Subscription record
+          // Ensure a Subscription record exists or handle cases where it might not
+          // This assumes a 1-to-1 or 1-to-many (latest) relationship between User and Subscription
+          // If a user can have multiple subscriptions, the logic to find the 'correct' one might be more complex.
+          await client.subscription.updateMany({
+            where: { userId: user.id }, // Find subscription(s) linked to this user
+            data: {
+              plan: plan as SUBSCRIPTION_PLAN, // Update the plan
+              customerId: subscription.customer as string, // Update customer ID
+            },
+          });
+
           console.log(
-            `✅ User ${user.clerkid} subscription ${subscription.id} status updated to ${subscription.status}, plan: ${plan}.`
+            `✅ User ${user.clerkid} and associated Subscription record(s) for ${subscription.id} status updated to ${subscription.status}, plan: ${plan}.` // Updated log message
           );
         } catch (dbError) {
           console.error(
-            `🔴 Webhook DB Error: Failed to update user ${user.clerkid} for updated subscription ${subscription.id}:`,
+            `🔴 Webhook DB Error: Failed to update user ${user.clerkid} or subscription for updated subscription ${subscription.id}:`, // Updated log message
             dbError
           );
           throw dbError; // Re-throw
