@@ -23,6 +23,7 @@ const VideoPage = async ({ params: { videoId } }: Props) => {
   // Adjust based on the actual return type of getPreviewVideo
   // Assuming it returns an object like { status: number, data: Video | null, ... }
   const previewData = await getPreviewVideo(videoId);
+  console.log("Preview Page - Fetched previewData:", previewData);
 
   // Safely access the video data based on the likely structure
   const video = previewData?.status === 200 ? previewData.data : null;
@@ -51,6 +52,7 @@ const VideoPage = async ({ params: { videoId } }: Props) => {
     );
     return <div>Error loading project data.</div>;
   }
+  console.log("Preview Page - Fetched project:", project);
 
   const workspaceId = project.workspaceId;
 

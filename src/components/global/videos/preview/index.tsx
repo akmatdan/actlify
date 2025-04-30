@@ -89,6 +89,14 @@ const VideoPreview = ({
   workspaceId,
   projectId,
 }: VideoPreviewProps) => {
+  // Added logging for initial props
+  console.log("VideoPreview Props:", {
+    videoId,
+    initialVideoData,
+    workspaceId,
+    projectId,
+  });
+
   const router = useRouter();
   const { videoStates } = useSocket();
   const [isMerging, setIsMerging] = useState(false);
@@ -339,6 +347,15 @@ const VideoPreview = ({
       )
     : 0;
 
+  // Log video details when video data is available
+  if (video?.source) {
+    console.log("Video source value:", video.source);
+    console.log(
+      "Constructed video URL:",
+      `${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${video.source}#t=1`
+    );
+  }
+
   return (
     <>
       <TooltipProvider delayDuration={100}>
@@ -480,7 +497,7 @@ const VideoPreview = ({
                 controls
               >
                 <source
-                  src={`${process.env.CLOUD_FRONT_STREAM_URL}/${video.source}#t=1`}
+                  src={`${process.env.NEXT_PUBLIC_CLOUD_FRONT_STREAM_URL}/${video.source}#t=1`}
                 />
               </video>
 

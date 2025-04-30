@@ -157,7 +157,6 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     // S3 upload success (still processing/transcribing)
     socketInstance.on("upload-success", (data: VideoDataBase) => {
-      console.log("🟢 Upload success:", data.filename);
       const key = data.videoId || data.filename;
       if (key) {
         updateVideoState(key, {
