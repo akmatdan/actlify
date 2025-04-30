@@ -52,7 +52,18 @@ export const ContainerScroll = () => {
 export const Header = ({ translate }: { translate: MotionValue<number> }) => {
   const [titleNumber, setTitleNumber] = useState(0);
   const titles = useMemo(
-    () => ["productive", "actionable", "focused", "clear", "valuable"],
+    () => [
+      "productive",
+      "actionable",
+      "focused",
+      "clear",
+      "valuable",
+      "effective",
+      "nonstressful",
+      "non-wasteful",
+      "non-frustrating",
+      "non-disruptive",
+    ],
     []
   );
 
@@ -76,7 +87,7 @@ export const Header = ({ translate }: { translate: MotionValue<number> }) => {
     >
       <div className="flex gap-5 flex-col items-center">
         <h1 className="text-6xl md:text-6xl font-bold text-white tracking-tighter leading-tight ">
-          Stop Wasting $27k/Year on Meetings
+          Stop Wasting Time on Meetings
           <br />
           That Go Nowhere
         </h1>
