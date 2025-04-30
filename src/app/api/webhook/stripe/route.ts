@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { client } from "@/lib/prisma"; // Assuming prisma client is here
 import { Plan, SUBSCRIPTION_PLAN } from "@prisma/client"; // Import Plan enum AND SUBSCRIPTION_PLAN
+import { revalidatePath } from "next/cache"; // <-- Import revalidatePath
 
 // Initialize Stripe (ensure STRIPE_SECRET_KEY is in your .env)
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -123,7 +124,11 @@ export async function POST(req: NextRequest) {
               stripeSubscriptionStatus: subscription.status, // Store status like 'active'
               aiAnalyticsUsage: 0, // Optionally reset usage on upgrade
             },
-            select: { id: true, plan: true }, // Select minimal data to confirm update
+            select: {
+              id: true,
+              plan: true,
+              workspace: { select: { id: true }, take: 1 },
+            },
           });
 
           // 6. Also Create or Update the corresponding Subscription record
@@ -132,15 +137,28 @@ export async function POST(req: NextRequest) {
             update: {
               plan: plan as SUBSCRIPTION_PLAN,
               customerId: customerId,
-              // Add other fields if they exist on Subscription and need updating
             },
             create: {
               userId: updatedUser.id,
               plan: plan as SUBSCRIPTION_PLAN,
               customerId: customerId,
-              // Add other fields from Subscription model required on creation
             },
           });
+
+          // 7. Revalidate Billing Page Cache
+          if (updatedUser.workspace && updatedUser.workspace[0]?.id) {
+            const workspaceId = updatedUser.workspace[0].id;
+            revalidatePath(`/dashboard/${workspaceId}/billing`);
+            console.log(
+              `✅ Revalidated path: /dashboard/${workspaceId}/billing`
+            );
+          } else {
+            // Also revalidate general dashboard if workspace ID not found (less targeted)
+            revalidatePath("/dashboard");
+            console.warn(
+              `⚠️ Could not find workspace ID for user ${clerkUserId}, revalidated /dashboard instead.`
+            );
+          }
 
           console.log(
             `✅ User ${clerkUserId} (DB ID: ${updatedUser.id}) and Subscription record updated to ${updatedUser.plan} plan.` // Updated log
@@ -196,7 +214,7 @@ export async function POST(req: NextRequest) {
 
         // 3. Update User record
         try {
-          await client.user.update({
+          const updatedUser = await client.user.update({
             where: { id: user.id },
             data: {
               plan: plan, // Update plan if it changed
@@ -205,6 +223,11 @@ export async function POST(req: NextRequest) {
                 subscription.current_period_end * 1000
               ),
               stripeSubscriptionStatus: subscription.status, // Update status ('active', 'past_due', 'canceled', etc.)
+            },
+            select: {
+              id: true,
+              clerkid: true,
+              workspace: { select: { id: true }, take: 1 },
             },
           });
 
@@ -219,6 +242,21 @@ export async function POST(req: NextRequest) {
               customerId: subscription.customer as string, // Update customer ID
             },
           });
+
+          // 5. Revalidate Billing Page Cache
+          if (updatedUser.workspace && updatedUser.workspace[0]?.id) {
+            const workspaceId = updatedUser.workspace[0].id;
+            revalidatePath(`/dashboard/${workspaceId}/billing`);
+            console.log(
+              `✅ Revalidated path: /dashboard/${workspaceId}/billing`
+            );
+          } else {
+            // Also revalidate general dashboard if workspace ID not found (less targeted)
+            revalidatePath("/dashboard");
+            console.warn(
+              `⚠️ Could not find workspace ID for user ${updatedUser.clerkid}, revalidated /dashboard instead.`
+            );
+          }
 
           console.log(
             `✅ User ${user.clerkid} and associated Subscription record(s) for ${subscription.id} status updated to ${subscription.status}, plan: ${plan}.` // Updated log message
