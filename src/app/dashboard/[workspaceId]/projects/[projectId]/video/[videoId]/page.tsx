@@ -24,6 +24,7 @@ const VideoPage = async ({
     queryKey: ["preview-video", videoId],
     queryFn: () => getPreviewVideo(videoId),
   });
+  console.log("Dashboard Page - Fetched videoQuery:", videoQuery);
 
   await queryClient.prefetchQuery({
     queryKey: ["user-profile"],
