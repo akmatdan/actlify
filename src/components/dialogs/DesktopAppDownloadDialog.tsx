@@ -43,23 +43,23 @@ export const DesktopAppDownloadDialog: React.FC<
               : " We couldn't determine your OS, but you can find downloads on our website."} */}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {/* <AlertDialogFooter>
+        <AlertDialogFooter>
           <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
 
-          {canDownload && (
+          {/* {canDownload && (
             <AlertDialogAction onClick={onConfirm}>
               <Download className="mr-2 h-4 w-4" /> Download for {osText}
             </AlertDialogAction>
-          )}
+          )} */}
 
-          {!canDownload && (
+          {/* {!canDownload && (
             <AlertDialogAction asChild>
               <a href="/downloads" target="_blank" rel="noopener noreferrer">
                 Visit Downloads Page
               </a>
             </AlertDialogAction>
-          )}
-        </AlertDialogFooter> */}
+          )} */}
+        </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );

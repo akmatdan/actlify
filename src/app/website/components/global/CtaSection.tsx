@@ -1,6 +1,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
-
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 const CtaSection = () => {
   return (
     <section className="w-full py-20 flex flex-col items-center bg-black text-center px-4">
@@ -31,7 +32,9 @@ const CtaSection = () => {
         size={"lg"}
         className="p-6 md:p-8 text-lg md:text-xl w-full sm:w-fit border-t-2 rounded-full border-purple-700 bg-purple-600 hover:bg-purple-500 text-white group transition-all flex items-center justify-center gap-4 hover:shadow-xl hover:shadow-purple-500/50 duration-500"
       >
-        <span>Start Your Shame-Free Trial</span>
+        <Link href="/auth/sign-in">
+          <span>Start Your Shame-Free Trial</span>
+        </Link>
       </Button>
     </section>
   );

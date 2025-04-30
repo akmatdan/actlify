@@ -12,16 +12,16 @@ const stripePlans: Record<string, StripePlanConfig> = {
     id: "pro",
     name: "Pro",
     priceIds: {
-      monthly: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || "",
-      yearly: process.env.STRIPE_PRO_YEARLY_PRICE_ID || "",
+      monthly: process.env.NEXT_PUBLIC_STRIPE_PRO_MONTHLY_PRICE_ID || "",
+      yearly: process.env.NEXT_PUBLIC_STRIPE_PRO_YEARLY_PRICE_ID || "",
     },
   },
   business: {
     id: "business",
     name: "Business",
     priceIds: {
-      monthly: process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID || "",
-      yearly: process.env.STRIPE_BUSINESS_YEARLY_PRICE_ID || "",
+      monthly: process.env.NEXT_PUBLIC_STRIPE_BUSINESS_MONTHLY_PRICE_ID || "",
+      yearly: process.env.NEXT_PUBLIC_STRIPE_BUSINESS_YEARLY_PRICE_ID || "",
     },
   },
   // Add other plans here if needed
