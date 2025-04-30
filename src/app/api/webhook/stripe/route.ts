@@ -131,6 +131,12 @@ export async function POST(req: NextRequest) {
             },
           });
 
+          // --- START ADDITION: Logging before Subscription update ---
+          console.log(
+            `[Webhook: checkout.completed] Attempting to upsert Subscription for userId: ${updatedUser.id} with plan: ${plan} and customerId: ${customerId}`
+          );
+          // --- END ADDITION ---
+
           // 6. Also Create or Update the corresponding Subscription record
           await client.subscription.upsert({
             where: { userId: updatedUser.id }, // Find subscription by userId
@@ -144,6 +150,12 @@ export async function POST(req: NextRequest) {
               customerId: customerId,
             },
           });
+
+          // --- START ADDITION: Logging after Subscription update ---
+          console.log(
+            `[Webhook: checkout.completed] Successfully upserted Subscription for userId: ${updatedUser.id}`
+          );
+          // --- END ADDITION ---
 
           // 7. Revalidate Billing Page Cache
           if (updatedUser.workspace && updatedUser.workspace[0]?.id) {
@@ -231,10 +243,17 @@ export async function POST(req: NextRequest) {
             },
           });
 
+          // --- START ADDITION: Logging before Subscription update ---
+          console.log(
+            `[Webhook: subscription.updated] Attempting to updateMany Subscription for userId: ${
+              user.id
+            } with plan: ${plan} and customerId: ${
+              subscription.customer as string
+            }`
+          );
+          // --- END ADDITION ---
+
           // 4. Also update the corresponding Subscription record
-          // Ensure a Subscription record exists or handle cases where it might not
-          // This assumes a 1-to-1 or 1-to-many (latest) relationship between User and Subscription
-          // If a user can have multiple subscriptions, the logic to find the 'correct' one might be more complex.
           await client.subscription.updateMany({
             where: { userId: user.id }, // Find subscription(s) linked to this user
             data: {
@@ -242,6 +261,12 @@ export async function POST(req: NextRequest) {
               customerId: subscription.customer as string, // Update customer ID
             },
           });
+
+          // --- START ADDITION: Logging after Subscription update ---
+          console.log(
+            `[Webhook: subscription.updated] Successfully updated Subscription record(s) for userId: ${user.id}`
+          );
+          // --- END ADDITION ---
 
           // 5. Revalidate Billing Page Cache
           if (updatedUser.workspace && updatedUser.workspace[0]?.id) {
