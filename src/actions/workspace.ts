@@ -128,7 +128,7 @@ export const getAllUserVideos = async (projectId: string) => {
         createdAt: true,
         processing: true,
         projectId: true,
-        posterUrl: true, // <-- Select the newly added posterUrl field
+        // posterUrl: true, // <-- Commenting out/Removing this line
         User: {
           select: {
             id: true,
