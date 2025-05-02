@@ -43,36 +43,16 @@ const footerLinks = [
 
 const Footer = () => {
   return (
-    <footer className="bg-black text-white pt-16 pb-8 max-w-7xl mx-auto px-10 ">
+    <footer className="bg-black text-white pt-12 pb-8 max-w-7xl mx-auto px-10 w-full">
       <div>
-        {/* Top Section: Tagline + Buttons */}
-        <div className="flex flex-col md:flex-row justify-between items-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6 md:mb-0 text-center md:text-left py-20 px-10">
-            Stop chasing tasks. Start achieving goals.
-          </h2>
-          <div className="flex gap-4">
-            {/* Updated Contact Sales Button Link */}
-            <Link href="/website/contact-sales">
-              <Button variant="secondary" size="lg" className="rounded-xl">
-                Contact Sales
-              </Button>
-            </Link>
-            <Link href="/auth/sign-up">
-              <Button
-                variant="default"
-                size="lg"
-                className="bg-white text-black hover:bg-neutral-200 rounded-xl"
-              >
-                Get Started
-              </Button>
-            </Link>
-          </div>
-        </div>
+        {/* Removed Top Section: Tagline + Buttons */}
 
-        <div className="border-t border-neutral-800 pt-10"></div>
-        <div className="md:col-span-2 mb-8 md:mb-10">
+        {/* Reduced padding-top after border */}
+        <div className="border-t border-neutral-800 pt-8"></div>
+        {/* Reduced margin-bottom and text size for logo */}
+        <div className="md:col-span-2 mb-6">
           <Link href="/">
-            <span className="text-2xl font-bold">Actlify.</span>
+            <span className="text-xl font-bold">Actlify.</span>
           </Link>
         </div>
 
@@ -82,10 +62,11 @@ const Footer = () => {
           {/* Adjusted grid for links only */}
           {footerLinks.map((column) => (
             <div key={column.title}>
-              <h5 className="font-semibold mb-4 text-neutral-300">
+              {/* Reduced margin-bottom for titles */}
+              <h5 className="font-semibold mb-3 text-neutral-300">
                 {column.title}
               </h5>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.name}>
                     <Link

@@ -5,12 +5,9 @@ import Link from "next/link";
 const CtaSection = () => {
   return (
     <section className="w-full py-20 flex flex-col items-center bg-black text-center px-4">
-      <h2 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-white to-neutral-400 mb-4">
-        Stop Being Polite About Wasted Time
+      <h2 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-white to-neutral-400 mb-12">
+        Stop chasing tasks. Start achieving goals.
       </h2>
-      <p className="text-lg md:text-xl text-neutral-400 mb-12 max-w-2xl">
-        Your team's productivity isn't a democracy. Take control.
-      </p>
 
       {/* Shame-Free Guarantee Block */}
       <div className="border-2 border-purple-500 rounded-lg p-6 md:p-8 mb-10 max-w-md w-full bg-neutral-900 relative">

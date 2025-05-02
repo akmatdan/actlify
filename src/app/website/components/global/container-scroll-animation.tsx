@@ -137,13 +137,7 @@ export const Header = ({ translate }: { translate: MotionValue<number> }) => {
           </Button>
         </Link>
       </div>
-      <div className="mt-4">
-        <p className="text-sm md:text-base text-neutral-400 text-center">
-          <span className="text-white">
-            No credit card needed. Cancel before we save you 2+ hours.
-          </span>
-        </p>
-      </div>
+      <div className="mt-4"></div>
     </motion.div>
   );
 };
@@ -165,7 +159,7 @@ export const Card = ({
         boxShadow:
           "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
       }}
-      className=" mx-auto lg:h-[40rem] md:h-[24rem] sm:h-[25rem] w-full bg-[#222222] rounded-[30px] shadow-2xl"
+      className=" mx-auto lg:h-[50rem] md:h-[35rem] sm:h-[25rem] w-full bg-[#222222] rounded-[30px] shadow-2xl"
     >
       <div className="h-full w-full rounded-2xl bg-gray-100 dark:bg-black md:rounded-2xl overflow-hidden">
         <Image

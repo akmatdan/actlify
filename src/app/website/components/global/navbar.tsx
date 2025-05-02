@@ -28,20 +28,17 @@ const Navbar = (props: Props) => {
           <li>
             <Link href="/website/products">Products</Link>
           </li>
-          <li>
+          {/* <li>
             <Link href="/website/pricing">Pricing</Link>
-          </li>
-          <li>
+          </li> */}
+          {/* <li>
             <Link href="/website/clients">Clients</Link>
-          </li>
-          <li>
-            <Link href="/website/resources">Resources</Link>
-          </li>
+          </li> */}
           <li>
             <Link href="/website/documentation">Documentation</Link>
           </li>
           <li>
-            <Link href="/website/enterprise">Enterprise</Link>
+            <Link href="/website/contact">Contact</Link>
           </li>
         </ul>
       </nav>
@@ -84,18 +81,13 @@ const Navbar = (props: Props) => {
               </Link>
             </li>
             <li>
-              <Link href="/website/resources" onClick={toggleMobileMenu}>
-                Resources
-              </Link>
-            </li>
-            <li>
               <Link href="/website/documentation" onClick={toggleMobileMenu}>
                 Documentation
               </Link>
             </li>
             <li>
-              <Link href="/website/enterprise" onClick={toggleMobileMenu}>
-                Enterprise
+              <Link href="/website/contact" onClick={toggleMobileMenu}>
+                Contact
               </Link>
             </li>
           </ul>
