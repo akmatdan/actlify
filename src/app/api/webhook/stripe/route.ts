@@ -92,9 +92,8 @@ export async function POST(req: NextRequest) {
         }
 
         // 3. Fetch the full subscription object to get plan details and period end
-        const subscription = await stripe.subscriptions.retrieve(
-          subscriptionId
-        );
+        const subscription =
+          await stripe.subscriptions.retrieve(subscriptionId);
 
         // 4. Determine the plan based on the priceId
         const priceId = subscription.items.data[0]?.price.id;
@@ -216,82 +215,82 @@ export async function POST(req: NextRequest) {
 
         // 2. Determine new plan based on priceId
         const priceId = subscription.items.data[0]?.price.id;
-        const plan = priceId ? priceIdToPlanMap[priceId] : Plan.FREE;
+        // Ensure plan type matches the Plan enum (from the User model's perspective)
+        const plan: Plan = priceId
+          ? (priceIdToPlanMap[priceId] ?? Plan.FREE)
+          : Plan.FREE;
 
-        if (!priceId) {
+        if (!priceId || plan === Plan.FREE) {
           console.warn(
-            `⚠️ Webhook Warning: Could not determine plan from priceId (${priceId}) for updated subscription ${subscription.id}.`
+            `⚠️ Webhook Warning: Could not determine valid plan from priceId (${priceId}) for updated subscription ${subscription.id}. User might be set to FREE.`
           );
+          // Decide if you still want to update status below or break
         }
 
-        // 3. Update User record
+        // Convert Plan enum to SUBSCRIPTION_PLAN enum for the Subscription update
+        let subscriptionPlan: SUBSCRIPTION_PLAN;
+        switch (plan) {
+          case Plan.PRO:
+            subscriptionPlan = SUBSCRIPTION_PLAN.PRO;
+            break;
+          default:
+            subscriptionPlan = SUBSCRIPTION_PLAN.FREE;
+        }
+
+        // 3. Update User record AND Subscription record
         try {
-          const updatedUser = await client.user.update({
-            where: { id: user.id },
-            data: {
-              plan: plan, // Update plan if it changed
-              stripePriceId: priceId,
-              stripeCurrentPeriodEnd: new Date(
-                subscription.current_period_end * 1000
-              ),
-              stripeSubscriptionStatus: subscription.status, // Update status ('active', 'past_due', 'canceled', etc.)
-            },
-            select: {
-              id: true,
-              clerkid: true,
-              workspace: { select: { id: true }, take: 1 },
-            },
-          });
+          // Combine updates in a transaction for atomicity (optional but good practice)
+          await client.$transaction(async (tx) => {
+            // Update User record (using Plan type)
+            const updatedUser = await tx.user.update({
+              where: { id: user.id },
+              data: {
+                plan: plan, // Uses Plan enum
+                stripePriceId: priceId,
+                stripeCurrentPeriodEnd: new Date(
+                  subscription.current_period_end * 1000
+                ),
+                stripeSubscriptionStatus: subscription.status,
+              },
+              select: {
+                id: true,
+                clerkid: true,
+                workspace: { select: { id: true }, take: 1 },
+              },
+            });
 
-          // --- START ADDITION: Logging before Subscription update ---
-          console.log(
-            `[Webhook: subscription.updated] Attempting to updateMany Subscription for userId: ${
-              user.id
-            } with plan: ${plan} and customerId: ${
-              subscription.customer as string
-            }`
-          );
-          // --- END ADDITION ---
+            // Update the corresponding Subscription record (using SUBSCRIPTION_PLAN type)
+            await tx.subscription.updateMany({
+              where: { userId: user.id },
+              data: {
+                plan: subscriptionPlan, // Uses correctly mapped SUBSCRIPTION_PLAN enum
+              },
+            });
 
-          // 4. Also update the corresponding Subscription record
-          await client.subscription.updateMany({
-            where: { userId: user.id }, // Find subscription(s) linked to this user
-            data: {
-              plan: plan as SUBSCRIPTION_PLAN, // Update the plan
-              customerId: subscription.customer as string, // Update customer ID
-            },
-          });
-
-          // --- START ADDITION: Logging after Subscription update ---
-          console.log(
-            `[Webhook: subscription.updated] Successfully updated Subscription record(s) for userId: ${user.id}`
-          );
-          // --- END ADDITION ---
-
-          // 5. Revalidate Billing Page Cache
-          if (updatedUser.workspace && updatedUser.workspace[0]?.id) {
-            const workspaceId = updatedUser.workspace[0].id;
-            revalidatePath(`/dashboard/${workspaceId}/billing`);
             console.log(
-              `✅ Revalidated path: /dashboard/${workspaceId}/billing`
+              `[Webhook: subscription.updated] Successfully updated User ${user.id} and Subscription to plan: ${plan}`
             );
-          } else {
-            // Also revalidate general dashboard if workspace ID not found (less targeted)
-            revalidatePath("/dashboard");
-            console.warn(
-              `⚠️ Could not find workspace ID for user ${updatedUser.clerkid}, revalidated /dashboard instead.`
-            );
-          }
 
-          console.log(
-            `✅ User ${user.clerkid} and associated Subscription record(s) for ${subscription.id} status updated to ${subscription.status}, plan: ${plan}.` // Updated log message
-          );
+            // 4. Revalidate Billing Page Cache
+            if (updatedUser.workspace && updatedUser.workspace[0]?.id) {
+              const workspaceId = updatedUser.workspace[0].id;
+              revalidatePath(`/dashboard/${workspaceId}/billing`);
+              console.log(
+                `✅ Revalidated path: /dashboard/${workspaceId}/billing`
+              );
+            } else {
+              revalidatePath("/dashboard");
+              console.warn(
+                `⚠️ Could not find workspace ID for user ${user.clerkid}, revalidated /dashboard instead.`
+              );
+            }
+          }); // End transaction
         } catch (dbError) {
           console.error(
-            `🔴 Webhook DB Error: Failed to update user ${user.clerkid} or subscription for updated subscription ${subscription.id}:`, // Updated log message
+            `🔴 Webhook DB Error: Failed to update user ${user.id} or subscription on subscription.updated event for ${subscription.id}:`,
             dbError
           );
-          throw dbError; // Re-throw
+          throw dbError; // Re-throw for Stripe retry
         }
         break;
       }

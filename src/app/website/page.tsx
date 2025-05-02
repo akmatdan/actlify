@@ -19,7 +19,7 @@ export default function Home() {
       <ResultsSection />
       <HowItWorksSection />
       {/* <PricingSection /> */}
-      <CtaSection />
+      {/* <CtaSection /> */}
       <Footer />
     </main>
   );

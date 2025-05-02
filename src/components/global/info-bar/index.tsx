@@ -54,9 +54,6 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
     const uploadUrl = `${
       process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5001"
     }/upload/${user.id}`;
-    console.log(
-      `Uploading ${files.length} file(s) to ${uploadUrl} for workspace ${activeWorkspaceId}`
-    );
 
     setIsUploading(true);
     const uploadPromises = Array.from(files).map((file) => {
@@ -71,7 +68,7 @@ const InfoBar = ({ activeWorkspaceId }: Props) => {
           headers: {},
         })
         .then((response) => {
-          console.log(`Upload success for ${file.name}:`, response.data);
+          console.log(`Upload success for ${file.name}:`);
           toast.success(`${file.name} received.`, {
             id: toastId,
             description: "Processing started...",
