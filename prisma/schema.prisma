@@ -123,7 +123,7 @@ model Folder {
 
 model Video {
   id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title           String?  @default("Untitled Video")
+  title           String?  @default("Untilted Video")
   description     String?  @default("No Description")
   source          String   @unique
   createdAt       DateTime @default(now())
@@ -133,7 +133,6 @@ model Video {
   summary         String?
   transcript      String?
   keyTopicPhrases String[] @default([])
-  posterUrl       String?
 
   projectId String  @db.Uuid
   Project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)

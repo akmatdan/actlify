@@ -12,14 +12,14 @@ const currentUserPlan = "free";
 
 const PricingSection = () => {
   return (
-    <section className="mt-20 md:mt-40 w-full">
+    <section className="w-full mt-[-220px] md:mt-[-190px]">
       <LampComponent />
       <div className="absolute top-0 left-0 right-0 flex justify-center -mt-8 md:-mt-20">
         <h2 className="text-4xl md:text-6xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
           Plans That Fit You Best
         </h2>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 -mt-60 md:-mt-40 px-4 place-items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 -mt-60 px-4 place-items-stretch">
         {/* Free Tier */}
         <CardContainer className="inter-var w-full h-full">
           <CardBody className="bg-gray-50 relative group/card dark:hover:shadow-2xl dark:hover:shadow-neutral-500/[0.1] dark:bg-black dark:border-white/[0.2] border-black/[0.1] w-full h-full rounded-xl p-6 border flex flex-col justify-between">
