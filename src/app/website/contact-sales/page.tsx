@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -15,6 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import toast, { Toaster } from "react-hot-toast";
 
 // Define form schema using Zod
 const formSchema = z.object({
@@ -39,26 +40,53 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 const ContactSalesPage = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       companyName: "",
       email: "",
-      numberOfUsers: 10, // Default or leave empty
+      numberOfUsers: undefined,
       message: "",
     },
   });
 
-  // Placeholder submit handler
-  const onSubmit = (data: FormData) => {
-    console.log("Sales Contact Form Data:", data);
-    // TODO: Implement actual API call to send form data
-    form.reset(); // Reset form after submission
+  const onSubmit = async (data: FormData) => {
+    setIsSubmitting(true);
+    const toastId = toast.loading("Sending message...");
+
+    try {
+      const response = await fetch("/api/contact-sales", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Something went wrong");
+      }
+
+      toast.success("Message sent successfully!", { id: toastId });
+      form.reset();
+    } catch (error: any) {
+      console.error("Submission Error:", error);
+      toast.error(
+        `Failed to send message: ${error.message || "Please try again."}`,
+        { id: toastId }
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="w-full pt-28 md:pt-36 pb-16 flex justify-center px-4">
+      <Toaster position="top-center" />
       <div className="max-w-2xl w-full text-white">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 text-center">
           Contact Sales
@@ -163,12 +191,8 @@ const ContactSalesPage = () => {
                 </FormItem>
               )}
             />
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={form.formState.isSubmitting}
-            >
-              {form.formState.isSubmitting ? "Sending..." : "Send Message"}
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? "Sending..." : "Send Message"}
             </Button>
           </form>
         </Form>
