@@ -59,7 +59,6 @@ const Videos = ({ folderId, projectId, workspaceId }: Props) => {
     if (!socket) return;
 
     const handleVideoUpdate = () => {
-      console.log("Invalidating video queries due to update");
       queryClient.invalidateQueries({ queryKey: queryKey });
     };
 

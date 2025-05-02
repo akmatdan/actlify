@@ -168,7 +168,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     // Transcription started (AWS Transcribe)
     socketInstance.on("video-transcribing", (data: VideoTranscribingData) => {
-      console.log("🔵 Video transcribing:", data.filename, data.jobName);
+      console.log("🔵 Video transcribing");
       const key = data.videoId || data.filename;
       if (key) {
         updateVideoState(key, {
@@ -181,11 +181,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     // Video updated (Transcription done OR Non-PRO complete)
     socketInstance.on("video-updated", (data: VideoUpdatedData) => {
-      console.log(
-        "🟢 Video updated:",
-        data.filename,
-        `Processing: ${data.processing}`
-      );
+      console.log("🟢 Video updated");
       const key = data.videoId || data.filename;
       if (key) {
         if (data.processing === false) {
