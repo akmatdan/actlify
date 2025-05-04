@@ -299,38 +299,91 @@ export async function POST(req: NextRequest) {
         const subscription = event.data.object as Stripe.Subscription;
         console.log("🗑️ Customer Subscription Deleted:", subscription.id);
 
-        // --- TODO: Handle subscription cancellation ---
-        // 1. Find user by stripeSubscriptionId
-        try {
-          const updatedUser = await client.user.update({
-            where: { stripeSubscriptionId: subscription.id },
-            data: {
-              // Set plan back to FREE - check if subscription.cancel_at_period_end is true first?
-              // If cancel_at_period_end is true, maybe only update the status now and downgrade plan when period ends?
-              // Simpler approach: Downgrade immediately upon deletion event.
-              plan: Plan.FREE,
-              stripeSubscriptionId: null,
-              stripePriceId: null,
-              stripeCurrentPeriodEnd: null, // Clear period end
-              stripeSubscriptionStatus: subscription.status, // Store final status like 'canceled'
-            },
-            select: { id: true, clerkid: true },
-          });
-          console.log(
-            `✅ User ${updatedUser.clerkid} subscription ${subscription.id} marked as deleted, plan set to FREE.`
+        // 1. Find user by stripeSubscriptionId to get internal userId
+        // Note: We need the internal user ID to update the Subscription record.
+        // It's slightly less direct than updating User directly by stripeSubscriptionId,
+        // but necessary if we want to update both in a transaction reliably.
+        const user = await client.user.findUnique({
+          where: { stripeSubscriptionId: subscription.id },
+          select: { id: true, clerkid: true }, // Select internal ID and clerk ID for logging
+        });
+
+        if (!user) {
+          console.warn(
+            `⚠️ Webhook Warning: User with subscription ${subscription.id} not found for deletion update.`
           );
+          // Don't throw an error, just break. The subscription might have been manually removed,
+          // or the user deleted via Clerk webhook first.
+          break;
+        }
+
+        // 2. Update User and Subscription records in a transaction
+        try {
+          await client.$transaction(async (tx) => {
+            // Update User record
+            await tx.user.update({
+              where: { id: user.id }, // Use internal ID
+              data: {
+                plan: Plan.FREE,
+                stripeSubscriptionId: null,
+                stripePriceId: null,
+                stripeCurrentPeriodEnd: null,
+                stripeSubscriptionStatus: subscription.status, // Store final status like 'canceled'
+                // Optionally reset other plan-specific fields if needed
+              },
+              // No select needed if we just log the clerkid
+            });
+
+            // Update Subscription record
+            await tx.subscription.updateMany({
+              // Use updateMany because we might not have a unique constraint directly on userId if upsert wasn't always used
+              where: { userId: user.id },
+              data: {
+                plan: SUBSCRIPTION_PLAN.FREE, // Use the correct enum for Subscription model
+                // customerId: null, // Decide if you want to nullify customerId here or keep it for history
+              },
+            });
+
+            console.log(
+              `✅ [Webhook: subscription.deleted] User ${user.clerkid} (ID: ${user.id}) and associated Subscription downgraded to FREE.`
+            );
+
+            // 3. Revalidate Billing Page Cache (Optional but good practice)
+            // We need workspaceId for the specific path, fetch it if needed or use general path
+            const updatedUserData = await tx.user.findUnique({
+              where: { id: user.id },
+              select: { workspace: { select: { id: true }, take: 1 } },
+            });
+
+            if (
+              updatedUserData?.workspace &&
+              updatedUserData.workspace[0]?.id
+            ) {
+              const workspaceId = updatedUserData.workspace[0].id;
+              revalidatePath(`/dashboard/${workspaceId}/billing`);
+              console.log(
+                `✅ Revalidated path: /dashboard/${workspaceId}/billing`
+              );
+            } else {
+              revalidatePath("/dashboard"); // Fallback
+              console.warn(
+                `⚠️ Could not find workspace ID for user ${user.clerkid}, revalidated /dashboard instead.`
+              );
+            }
+          }); // End transaction
         } catch (dbError: any) {
-          if (dbError.code === "P2025") {
-            // Prisma error code for record not found
+          // Check if the error is because the user was already updated/deleted
+          // Prisma's P2025 is "Record to update not found."
+          if (dbError?.code === "P2025") {
             console.warn(
-              `⚠️ Webhook Warning: User with subscription ${subscription.id} not found for deletion update (already processed or non-existent).`
+              `⚠️ Webhook Warning: User or Subscription record for User ID ${user.id} (Clerk: ${user.clerkid}) not found during deletion update transaction. Already processed?`
             );
           } else {
             console.error(
-              `🔴 Webhook DB Error: Failed to update user for deleted subscription ${subscription.id}:`,
+              `🔴 Webhook DB Error: Failed transaction for deleted subscription ${subscription.id} (User ID: ${user.id}):`,
               dbError
             );
-            throw dbError; // Re-throw other errors
+            throw dbError; // Re-throw other errors to potentially trigger Stripe retry
           }
         }
         break;

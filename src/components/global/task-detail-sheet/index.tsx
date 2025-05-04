@@ -349,21 +349,23 @@ export const TaskDetailSheet = ({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-[550px] sm:max-w-none flex flex-col p-0 border-l border-border [&>button.absolute.right-4.top-4]:hidden">
         <SheetHeader className="p-6 pb-4">
-          {/* Editable Title */}
+          <SheetTitle className="sr-only">Edit Task Details</SheetTitle>
+          <SheetDescription className="sr-only">
+            Modify the details of the selected task.
+          </SheetDescription>
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Task Title"
             className="text-xl font-semibold h-auto p-0 border-none focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none !bg-transparent"
+            aria-label="Task Title"
           />
         </SheetHeader>
 
         <Separator className="bg-border" />
 
         <div className="flex-1 overflow-y-auto space-y-6 p-6 scrollbar-thin scrollbar-thumb-muted-foreground/30">
-          {/* Meta Info / Tags Section - Inputs */}
           <div className="space-y-3">
-            {/* Priority Select */}
             <div className="flex items-center text-sm">
               <TriangleAlert
                 size={15}
@@ -383,30 +385,26 @@ export const TaskDetailSheet = ({
                 </SelectContent>
               </Select>
             </div>
-            {/* Status Display */}
             <div className="flex items-center text-sm">
               <ListChecks size={15} className="mr-2.5 text-muted-foreground" />
               <span className="w-20 text-muted-foreground font-medium">
                 Status
               </span>
-              {/* Status Display (Non-Editable Badge) */}
               <Badge
-                variant="outline" // Use outline or another suitable variant
+                variant="outline"
                 className="capitalize ml-auto px-2 py-0.5"
               >
                 {status || "Unknown"}
               </Badge>
             </div>
-            {/* Type Select */}
             <div className="flex items-center text-sm">
               <Tag size={15} className="mr-2.5 text-muted-foreground" />
               <span className="w-20 text-muted-foreground font-medium">
                 Type
               </span>
-              {/* Type Display (Non-Editable) */}
               {type ? (
                 <Badge
-                  variant={getTypeVariant(type)} // Use existing helper for color
+                  variant={getTypeVariant(type)}
                   className="capitalize ml-auto"
                 >
                   {type}
@@ -417,7 +415,6 @@ export const TaskDetailSheet = ({
                 </span>
               )}
             </div>
-            {/* Estimation Input */}
             <div className="flex items-center text-sm">
               <Clock size={15} className="mr-2.5 text-muted-foreground" />
               <span className="w-20 text-muted-foreground font-medium">
@@ -430,7 +427,6 @@ export const TaskDetailSheet = ({
                 className="ml-auto h-7 w-auto min-w-[100px] max-w-[120px] px-2"
               />
             </div>
-            {/* Assignee Select - Conditionally Render based on plan */}
             {plan === "PRO" && (
               <div className="flex items-center text-sm">
                 <User size={15} className="mr-2.5 text-muted-foreground" />
@@ -438,11 +434,12 @@ export const TaskDetailSheet = ({
                   Assignee
                 </span>
                 <Select
-                  value={selectedAssigneeId}
-                  onValueChange={setSelectedAssigneeId}
-                  // Disable if personal workspace (though it's hidden, belt and suspenders)
-                  // disabled={workspaceType === 'PERSONAL'}
-                  // disabled={plan === 'FREE'} // Disable if FREE (though hidden)
+                  value={selectedAssigneeId ?? "unassigned"}
+                  onValueChange={(value) => {
+                    setSelectedAssigneeId(
+                      value === "unassigned" ? undefined : value
+                    );
+                  }}
                 >
                   <SelectTrigger className="ml-auto h-7 w-auto min-w-[150px]">
                     <SelectValue placeholder="Select Assignee">
@@ -473,7 +470,7 @@ export const TaskDetailSheet = ({
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Unassigned</SelectItem>
+                    <SelectItem value="unassigned">Unassigned</SelectItem>
                     {availableAssignees.map((user) => (
                       <SelectItem key={user.id} value={user.id}>
                         <div className="flex items-center gap-2">
@@ -501,7 +498,6 @@ export const TaskDetailSheet = ({
 
           <Separator className="bg-border/50" />
 
-          {/* Editable Description */}
           <div>
             <h4 className="mb-3 text-sm font-semibold text-foreground flex items-center">
               <AlignLeft size={16} className="mr-2" />
@@ -515,7 +511,6 @@ export const TaskDetailSheet = ({
             />
           </div>
 
-          {/* Placeholder sections ... */}
           <Separator className="bg-border/50" />
           <div>
             <h4 className="mb-3 text-sm font-semibold text-foreground">
@@ -538,19 +533,15 @@ export const TaskDetailSheet = ({
 
         <Separator className="bg-border mt-auto" />
         <SheetFooter className="p-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isSaving}
-          >
-            Cancel
-          </Button>
+          <SheetClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </SheetClose>
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving
               ? "Saving..."
               : task?.id.startsWith("new-")
-              ? "Create Task"
-              : "Save Changes"}
+                ? "Create Task"
+                : "Save Changes"}
           </Button>
         </SheetFooter>
       </SheetContent>

@@ -35,8 +35,6 @@ const footerLinks = [
     title: "Connect",
     links: [
       { name: "Contact Us", href: "/website/contact-sales" }, // Corrected path
-      { name: "X (Twitter)", href: "#" }, // Placeholder for external link
-      { name: "LinkedIn", href: "#" }, // Placeholder for external link
     ],
   },
 ];
