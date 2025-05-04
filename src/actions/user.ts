@@ -4,6 +4,7 @@ import { client } from "@/lib/prisma";
 import { currentUser } from "@clerk/nextjs/server";
 import nodemailer from "nodemailer";
 import Stripe from "stripe";
+import { unstable_noStore as noStore } from "next/cache";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
@@ -216,25 +217,32 @@ export const searchUsers = async (query: string) => {
 };
 
 export const getPaymentInfo = async () => {
+  noStore();
   try {
     const user = await currentUser();
-    if (!user) return { status: 404 };
+    if (!user) return { status: 404, error: "User not found" };
 
-    const payment = await client.user.findUnique({
+    const paymentData = await client.user.findUnique({
       where: {
         clerkid: user.id,
       },
       select: {
+        stripeCustomerId: true,
         subscription: {
           select: { plan: true },
         },
       },
     });
-    if (payment) {
-      return { status: 200, data: payment };
+
+    if (paymentData) {
+      return { status: 200, data: paymentData };
+    } else {
+      console.warn(`Payment info not found for clerk user ${user.id}`);
+      return { status: 404, error: "Payment details not found" };
     }
   } catch (error) {
-    return { status: 400 };
+    console.error("Error fetching payment info:", error);
+    return { status: 500, error: "Internal server error" };
   }
 };
 
@@ -606,45 +614,43 @@ export const cancelSubscription = async () => {
   }
 };
 
-// New function to get payment history
 export const getPaymentHistory = async () => {
+  noStore();
   try {
     const user = await currentUser();
-    if (!user) return { status: 404, data: [] };
+    if (!user) return { status: 404, error: "User not found" };
 
-    // Get customer ID
-    const customerData = await client.user.findUnique({
+    const userData = await client.user.findUnique({
       where: { clerkid: user.id },
-      select: {
-        subscription: {
-          select: { customerId: true },
-        },
-      },
+      select: { stripeCustomerId: true },
     });
 
-    if (!customerData?.subscription?.customerId) {
-      // If no customerId, likely no paid subscriptions yet
+    const stripeCustomerId = userData?.stripeCustomerId;
+
+    if (!stripeCustomerId) {
+      console.log(
+        `No Stripe customer ID found for user ${user.id}, cannot fetch history.`
+      );
       return { status: 200, data: [] };
     }
 
-    // Fetch invoices from Stripe
     const invoices = await stripe.invoices.list({
-      customer: customerData.subscription.customerId,
-      limit: 10, // Limit to the last 10 invoices for performance
+      customer: stripeCustomerId,
+      status: "paid",
+      limit: 100,
     });
 
-    // Format the data
-    const history = invoices.data.map((invoice) => ({
+    const paymentHistory = invoices.data.map((invoice) => ({
       id: invoice.id,
-      date: invoice.created, // Unix timestamp
-      amount: invoice.amount_paid, // Amount in cents
-      status: invoice.status,
+      date: invoice.created,
+      amount: invoice.amount_paid,
+      status: invoice.status ?? "unknown",
       invoiceUrl: invoice.hosted_invoice_url,
     }));
 
-    return { status: 200, data: history };
+    return { status: 200, data: paymentHistory };
   } catch (error) {
-    console.error("Error fetching payment history:", error);
-    return { status: 500, data: [], message: "Internal server error" };
+    console.error("Error fetching payment history from Stripe:", error);
+    return { status: 500, error: "Failed to retrieve payment history" };
   }
 };

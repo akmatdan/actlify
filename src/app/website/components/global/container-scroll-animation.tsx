@@ -1,12 +1,13 @@
 "use client";
-import React, { useRef, useState, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useScroll, useTransform, motion, MotionValue } from "framer-motion";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import ReactPlayer from "react-player/lazy";
 
 export const ContainerScroll = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
   });
@@ -59,10 +60,6 @@ export const Header = ({ translate }: { translate: MotionValue<number> }) => {
       "clear",
       "valuable",
       "effective",
-      "nonstressful",
-      "non-wasteful",
-      "non-frustrating",
-      "non-disruptive",
     ],
     []
   );
@@ -159,15 +156,20 @@ export const Card = ({
         boxShadow:
           "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
       }}
-      className=" mx-auto lg:h-[50rem] md:h-[35rem] sm:h-[25rem] w-full bg-[#222222] rounded-[30px] shadow-2xl"
+      className=" mx-auto lg:h-[50rem] md:h-[35rem] sm:h-[25rem] w-full bg-[#222222] rounded-[30px] shadow-2xl overflow-hidden border-2 border-neutral-900 shadow-neutral-900"
     >
-      <div className="h-full w-full rounded-2xl bg-gray-100 dark:bg-black md:rounded-2xl overflow-hidden">
-        <Image
-          src="/temp-banner.png"
-          alt="Actlify dashboard preview"
-          width={1400}
-          height={700}
-          className="mx-auto rounded-lg object-cover h-full object-left-top"
+      <div className="relative h-full w-full rounded-2xl bg-gray-100 dark:bg-black md:rounded-2xl overflow-hidden">
+        <ReactPlayer
+          url="/banner.mp4"
+          light={true}
+          playing
+          controls
+          loop
+          muted
+          playsinline
+          width="100%"
+          height="100%"
+          className="react-player absolute top-0 left-0"
         />
       </div>
     </motion.div>
