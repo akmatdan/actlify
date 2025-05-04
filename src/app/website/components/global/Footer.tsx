@@ -11,7 +11,7 @@ const footerLinks = [
       { name: "Features", href: "/website/products" }, // Assuming /features maps to /products
       { name: "How it Works", href: "/website/documentation" }, // Assuming How it Works maps to /documentation
       { name: "Pricing", href: "/website/pricing" },
-      { name: "Security", href: "/website/documentation" }, // Assuming Security maps to /documentation
+      { name: "Security", href: "/website/security" }, // Updated link
     ],
   },
   {
