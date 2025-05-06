@@ -84,12 +84,12 @@ export const Header = ({ translate }: { translate: MotionValue<number> }) => {
     >
       <div className="flex gap-5 flex-col items-center">
         <h1 className="text-6xl md:text-6xl font-bold text-white tracking-tighter leading-tight ">
-          Stop Wasting Time on Meetings
+          Turn Long Talks into Clear Tasks
           <br />
-          That Go Nowhere
+          Automatically
         </h1>
         <h2 className="text-3xl md:text-5xl max-w-3xl tracking-tighter text-center font-semibold text-neutral-300">
-          Make meetings
+          Make talks
           <span className="relative inline-block ml-3 h-10 md:h-14 align-bottom w-48 md:w-64">
             <span className="absolute inset-0 flex justify-center overflow-hidden top-2">
               {titles.map((title, index) => (
@@ -117,9 +117,10 @@ export const Header = ({ translate }: { translate: MotionValue<number> }) => {
           </span>
         </h2>
         <p className="text-lg md:text-xl leading-relaxed tracking-tight text-neutral-400 max-w-2xl text-center mt-4">
-          Turns talk into trackable tasks automatically using powerful AI.
+          Actlify’s AI analyzes meetings, calls, or any discussion, then
+          extracts actionable tasks so you don’t have to.
           <br />
-          No note-taking. Just results.
+          Stop drowning in talk.
         </p>
       </div>
       <div className="flex flex-row gap-4 mt-6  justify-center">
@@ -129,7 +130,7 @@ export const Header = ({ translate }: { translate: MotionValue<number> }) => {
             className="p-6 md:p-7 text-lg md:text-xl w-full sm:w-fit border-t-2 rounded-full bg-[#1F1F1F] hover:bg-white group transition-all flex items-center justify-center gap-4 hover:shadow-xl hover:shadow-neutral-500 duration-500"
           >
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-neutral-400 to-neutral-600 md:text-center font-sans group-hover:bg-gradient-to-r group-hover:from-black group-hover:to-black">
-              Rescue Your Meetings - Start Free
+              Rescue Your Talks - Start Free
             </span>
           </Button>
         </Link>
