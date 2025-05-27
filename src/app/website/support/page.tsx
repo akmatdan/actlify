@@ -6,27 +6,27 @@ import Navbar from "@/app/website/components/global/navbar"; // Corrected casing
 import Footer from "@/app/website/components/global/Footer"; // Import Footer
 
 const SupportPage = () => {
-  // Placeholder FAQ data
+  // Updated FAQ data for agency focus
   const faqs = [
     {
       question: "How do I get started with Actlify?",
       answer:
-        "Getting started is easy! Sign up for a free account, and invite Actlify to your meetings. Check out our <a href='/docs/getting-started' class='text-blue-400 hover:underline'>Getting Started Guide</a> for more details.",
+        "Book a strategy call with our team to discuss your automation goals. We'll design a custom plan and start building your growth systems right away.",
     },
     {
-      question: "How does the AI task extraction work?",
+      question: "What types of automation do you build?",
       answer:
-        "Our AI analyzes meeting transcripts to identify potential action items, decisions, and key topics discussed. It then suggests these items for your review and addition to your workspace.",
+        "We specialize in AI-powered lead generation, project management, hiring systems, sales administration, and custom B2B automations. If you can describe the workflow, we can automate it.",
     },
     {
-      question: "What integrations are available?",
+      question: "How does ongoing support work?",
       answer:
-        "We are currently working on it, more platforms integrations coming soon. Task management integrations are also planned.",
+        "All agency clients get unlimited requests and ongoing support from a senior automation team. We handle maintenance, updates, and new automations as your business grows.",
     },
     {
-      question: "How is my data secured?",
+      question: "Is there a long-term contract?",
       answer:
-        "We prioritize data security. All meeting data is encrypted in transit and at rest. We adhere to strict privacy policies. You can find more details in our <a href='/privacy' class='text-blue-400 hover:underline'>Privacy Policy</a>.",
+        "No. All Actlify agency partnerships are month-to-month. Cancel anytime if you're not seeing results.",
     },
   ];
 
@@ -41,6 +41,11 @@ const SupportPage = () => {
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-center mb-12">
               Support Center
             </h1>
+            <p className="text-lg text-neutral-400 text-center mb-10">
+              Need help with your automation systems or want to request a new
+              workflow? Our team is here to support your B2B growth every step
+              of the way.
+            </p>
 
             {/* Contact Section */}
             <section className="mb-12">
@@ -48,8 +53,8 @@ const SupportPage = () => {
                 Contact Us
               </h2>
               <p className="text-neutral-400 text-center mb-6">
-                Have a question not answered here? Reach out to our support
-                team.
+                Have a question not answered here? Reach out to our automation
+                support team.
               </p>
               <div className="flex justify-center">
                 <a
@@ -77,10 +82,7 @@ const SupportPage = () => {
                       <CardTitle className="text-lg">{faq.question}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p
-                        className="text-neutral-300"
-                        dangerouslySetInnerHTML={{ __html: faq.answer }}
-                      ></p>
+                      <p className="text-neutral-300">{faq.answer}</p>
                     </CardContent>
                   </Card>
                 ))}
@@ -93,7 +95,7 @@ const SupportPage = () => {
                 Other Resources
               </h2>
               <div className="flex justify-center">
-                <Link href="/docs" legacyBehavior>
+                <Link href="/website/documentation" legacyBehavior>
                   <a className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-white hover:bg-neutral-700 transition-colors">
                     <BookOpen size={18} />
                     <span>View Documentation</span>

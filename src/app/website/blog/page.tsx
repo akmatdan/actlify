@@ -44,8 +44,13 @@ const BlogPage = () => {
       <Navbar />
       <main className="flex-grow container mx-auto px-4 py-12">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-center mb-12">
-          Actlify Blog
+          Actlify Insights & Automation Blog
         </h1>
+        <p className="text-lg text-neutral-400 text-center max-w-2xl mx-auto mb-10">
+          Actionable strategies, automation wins, and B2B growth insights from
+          the Actlify team. Learn how leading companies use AI to scale faster
+          and smarter.
+        </p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {blogPosts.map((post) => (
             <Card
