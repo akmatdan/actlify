@@ -1,17 +1,15 @@
 import React from "react";
 import Navbar from "../components/global/navbar";
 import Footer from "../components/global/Footer";
-import PricingSection from "../components/global/PricingSection"; // Corrected import
+import PricingSection from "../components/global/PricingSection";
 
 const PricingPage = () => {
   return (
-    <main className="flex flex-col items-center justify-center bg-black min-h-screen">
+    <main className="flex flex-col items-center justify-center bg-black min-h-screen text-white">
       <Navbar />
-      <div className="flex-grow w-full pt-24">
-        {" "}
-        {/* Adjusted container for full width section */}
-        <PricingSection />
-      </div>
+
+      <PricingSection />
+
       <Footer />
     </main>
   );

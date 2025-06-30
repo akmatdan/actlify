@@ -12,18 +12,27 @@ const AboutPage = () => {
         </h1>
         <div className="max-w-3xl mx-auto text-center text-neutral-300 space-y-6">
           <p>
-            We are dedicated to transforming meetings from time sinks into
-            productive, actionable sessions.
+            Actlify is an AI automation agency dedicated to building growth
+            systems for B2B companies. We help our clients unlock new revenue,
+            streamline operations, and scale faster using advanced automation
+            and AI.
           </p>
           <p>
-            Our mission is to leverage cutting-edge AI to automatically capture
-            insights, assign tasks, and ensure follow-through, freeing up teams
-            to focus on what matters most.
+            Our mission is to empower ambitious businesses with custom-built
+            automation for lead generation, project management, hiring, and
+            sales administration. We believe every company deserves the leverage
+            of a world-class automation team—without the overhead.
           </p>
           <p>
-            Founded by a team passionate about efficiency and clear
-            communication, Actlify aims to be the essential tool for effective
-            collaboration.
+            With deep expertise in AI, process automation, and B2B growth, our
+            team has helped companies achieve results like 8x revenue growth,
+            50K+ new followers, and 7-figure content systems. We partner closely
+            with our clients to deliver measurable impact, fast.
+          </p>
+          <p>
+            Whether you want to automate outbound, onboarding, fulfillment, or
+            sales, Actlify is your senior automation partner. No contracts.
+            Unlimited requests. Cancel anytime.
           </p>
         </div>
       </main>

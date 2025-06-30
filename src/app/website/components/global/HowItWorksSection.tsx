@@ -8,6 +8,11 @@ import {
   BarChart,
   Users, // Added for collaboration
   Clock, // Added for time saving
+  Upload,
+  Search,
+  EyeOff,
+  MousePointerClick,
+  Lock,
 } from "lucide-react";
 import { cn } from "@/lib/utils"; // Assuming cn utility path
 
@@ -178,32 +183,74 @@ function BentoGrid({ items = actlifyItems }: BentoGridProps) {
 
 // --- Main Section Component ---
 
+// Steps from DOCS.md
+const howItWorksSteps = [
+  {
+    title: "Upload Your Video",
+    description:
+      "Upload your sales call, webinar, or demo video to get started.",
+    icon: <Upload className="w-6 h-6 text-purple-400" />,
+  },
+  {
+    title: "AI Detects & Scores Leaks",
+    description:
+      "Our AI scans for 'revenue-leak' segments and scores them by risk and opportunity.",
+    icon: <Search className="w-6 h-6 text-blue-400" />,
+  },
+  {
+    title: "Instant Redaction & Overlays",
+    description:
+      "High-risk segments are blurred or vocoded, with teasers and FOMO overlays added automatically.",
+    icon: <EyeOff className="w-6 h-6 text-amber-400" />,
+  },
+  {
+    title: "Viewers Unlock, Book, or Opt-In",
+    description:
+      "Redacted sections are clickable—viewers can book a call, opt-in, or purchase to unlock full content.",
+    icon: <MousePointerClick className="w-6 h-6 text-green-400" />,
+  },
+  {
+    title: "Secure Delivery After Purchase",
+    description:
+      "Full, unredacted content is delivered securely after purchase, contract signing, or opt-in.",
+    icon: <Lock className="w-6 h-6 text-emerald-400" />,
+  },
+];
+
 const HowItWorksSection = () => {
   return (
     <section className="w-full bg-black text-white px-5 py-20">
       <div className="max-w-7xl mx-auto">
-        {/* Adjusted Text Section Alignment */}
         <div className="px-4 mb-16 md:mb-20 max-w-3xl">
-          {/* Category Label */}
           <p className="text-sm font-medium text-purple-400 mb-3">
-            Effortless Task Management
+            How It Works
           </p>
-
-          {/* Headline */}
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-            From Conversation to Completion
+            From Leak to Lead in 5 Steps
           </h2>
-
-          {/* Paragraph */}
           <p className="text-lg text-neutral-400">
-            Simply upload your meeting, and let Actlify's AI automatically
-            extract clear action items, and set deadlines. Track progress and
-            ensure follow-through with automated reminders.
+            Instantly turn your video leaks into leads. Here's how Value Sniper
+            AI works from upload to secure delivery.
           </p>
         </div>
-
-        {/* Bento Grid Render */}
-        <BentoGrid items={actlifyItems} />
+        {/* Steps Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+          {howItWorksSteps.map((step, idx) => (
+            <div
+              key={idx}
+              className="flex flex-col items-center bg-neutral-900 border border-neutral-800 rounded-xl p-6 text-center h-full"
+            >
+              <div className="mb-3 flex items-center justify-center w-12 h-12 rounded-full bg-white/5">
+                {step.icon}
+              </div>
+              <div className="text-2xl font-bold text-purple-300 mb-2">
+                {idx + 1}
+              </div>
+              <div className="font-semibold text-white mb-1">{step.title}</div>
+              <div className="text-sm text-neutral-400">{step.description}</div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
