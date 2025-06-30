@@ -11,186 +11,51 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-// Simple SVG Visual Components
-const CaptureVisual = () => (
-  <svg viewBox="0 0 100 80" className="w-full h-32 text-neutral-700">
-    <path
-      d="M10 10 L40 10 M10 20 L50 20 M10 30 L45 30"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-      strokeLinecap="round"
-    />
-    <rect
-      x="60"
-      y="10"
-      width="30"
-      height="8"
-      rx="2"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <rect
-      x="60"
-      y="25"
-      width="30"
-      height="8"
-      rx="2"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <rect
-      x="60"
-      y="40"
-      width="30"
-      height="8"
-      rx="2"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <path
-      d="M48 20 Q 55 22, 60 29 M43 30 Q 55 35, 60 44"
-      stroke="currentColor"
-      strokeWidth="1"
-      fill="none"
-      opacity="0.6"
-    />
-  </svg>
-);
-
-const ReminderVisual = () => (
-  <svg viewBox="0 0 100 80" className="w-full h-32 text-neutral-700">
-    <circle
-      cx="50"
-      cy="40"
-      r="10"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <path
-      d="M50 30 V15 M50 40 H65"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-      strokeLinecap="round"
-    />
-    <path
-      d="M60 40 A 20 20 0 0 1 74 54"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      fill="none"
-      opacity="0.7"
-    />
-    <path
-      d="M70 40 A 30 30 0 0 1 91 61"
-      stroke="currentColor"
-      strokeWidth="1"
-      fill="none"
-      opacity="0.4"
-    />
-    <path
-      d="M40 40 A 20 20 0 0 0 26 54"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      fill="none"
-      opacity="0.7"
-    />
-    <path
-      d="M30 40 A 30 30 0 0 0 9 61"
-      stroke="currentColor"
-      strokeWidth="1"
-      fill="none"
-      opacity="0.4"
-    />
-  </svg>
-);
-
-const CentralizedVisual = () => (
-  <svg viewBox="0 0 100 80" className="w-full h-32 text-neutral-700">
-    <rect
-      x="10"
-      y="30"
-      width="20"
-      height="20"
-      rx="3"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <rect
-      x="40"
-      y="30"
-      width="20"
-      height="20"
-      rx="3"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <rect
-      x="70"
-      y="30"
-      width="20"
-      height="20"
-      rx="3"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <path
-      d="M30 40 L40 40 M60 40 L70 40"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      fill="none"
-    />
-    <circle
-      cx="50"
-      cy="15"
-      r="4"
-      stroke="currentColor"
-      strokeWidth="2"
-      fill="none"
-    />
-    <path
-      d="M50 19 V28 M20 30 L45 17 M80 30 L55 17"
-      stroke="currentColor"
-      strokeWidth="1"
-      fill="none"
-      opacity="0.6"
-    />
-  </svg>
-);
-
-// Define feature data using the new visual components
 const features = [
   {
-    title: "AI-Powered Task Capture",
+    title: "Leak Detection & Scoring",
     description:
-      "Never miss an action item. AI automatically identifies and suggests tasks based on your meeting discussions, ensuring nothing falls through the cracks.",
-    visual: CaptureVisual,
+      "AI scans your sales, demo, or teaching videos for 'revenue-leak' moments (pricing, secret strategies, client names, etc.) and scores each leak by risk and opportunity.",
+    visual: null,
     image: "/img1.png",
   },
   {
-    title: "Automated Reminders & Follow-ups",
+    title: "Auto-Redaction Engine",
     description:
-      "Ensure accountability and timely completion. Actlify intelligently sends reminders to assignees and helps track progress on action items.",
-    visual: ReminderVisual,
+      "Instantly blur or vocode high-risk segments. Overlay teasers and FOMO prompts to drive curiosity and action.",
+    visual: null,
     image: "/img2.png",
   },
   {
-    title: "Centralized Action Items & Overview",
+    title: "Leak-to-Lead Converter",
     description:
-      "Get a clear view of all meeting outcomes. Track tasks across different meetings and projects in one organized, accessible workspace.",
-    visual: CentralizedVisual,
+      "Redacted sections are clickable. Viewers can book a call, opt-in, or purchase to unlock the full content. Integrates with Calendly, HubSpot, and email opt-in.",
+    visual: null,
+    image: "/img4.png",
+  },
+  {
+    title: "IP Inheritance Vault",
+    description:
+      "Redacted content is stored securely. Auto-sends the full, unredacted version after purchase, contract signing, or opt-in.",
+    visual: null,
+    image: "/img1.png",
+  },
+  {
+    title: "Viral & Gamified Sharing",
+    description:
+      "'Redacted Challenge' mode lets users guess what's behind the blur for prizes. Share 'leaked' sales calls or case studies safely on social for viral buzz.",
+    visual: null,
+    image: "/img2.png",
+  },
+  {
+    title: "Real-Time Leak Alerts & Smart Recommendations",
+    description:
+      "Get instant notifications when a potential revenue leak is detected in your video uploads. Our AI not only flags the risk but also suggests tailored redaction and monetization strategies—so you can act before leaks cost you money.",
+    visual: null,
     image: "/img4.png",
   },
 ];
 
-// Define the type for the selected feature state
 type SelectedFeature = {
   title: string;
   description: string;
@@ -198,11 +63,9 @@ type SelectedFeature = {
 } | null;
 
 const ResultsSection = () => {
-  // State to manage the selected feature for the modal
   const [selectedFeature, setSelectedFeature] = useState<SelectedFeature>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  // Function to handle opening the dialog
   const handleOpenDialog = (feature: {
     title: string;
     description: string;
@@ -216,32 +79,34 @@ const ResultsSection = () => {
     <section className="px-3 lg:px-5 pb-20 w-full bg-black text-white">
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <div className="max-w-6xl mx-auto px-4">
-          {/* Top Section: Title + Paragraph */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mb-16 md:mb-24 items-center">
+          <div className="grid md:grid-cols-1 gap-8 md:gap-12 mb-16 md:mb-24 items-center text-center">
             <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-              Transform Your Meeting Follow-up
+              You're Leaking Revenue in Every Video.
             </h2>
             <p className="text-lg text-neutral-400">
-              Actlify leverages AI to turn conversations into actions. Stop
-              chasing lost tasks and start driving results with automated
-              capture, tracking, and reminders.
+              Here's How to Turn Leaks Into Leads—Automatically.
             </p>
           </div>
 
           {/* Feature Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 bg-neutral-950/60 p-4 rounded-2xl">
             {features.map((feature, index) => {
-              const VisualComponent = feature.visual;
               return (
                 <DialogTrigger
                   key={index}
                   asChild
                   onClick={() => handleOpenDialog(feature)}
                 >
-                  <div className="group bg-neutral-900 p-6 rounded-xl border border-neutral-800 flex flex-col relative overflow-hidden transition-all duration-300 ease-in-out hover:border-neutral-700 hover:shadow-lg hover:shadow-neutral-800/30 hover:scale-[1.02] h-auto min-h-[18rem] md:min-h-[20rem] cursor-pointer">
+                  <div className="group bg-neutral-900 p-6 rounded-xl border border-neutral-800 flex flex-col relative overflow-hidden transition-all duration-300 ease-in-out hover:border-neutral-700 hover:shadow-lg hover:shadow-neutral-800/30 hover:scale-[1.02] h-full min-h-[20rem] cursor-pointer">
                     {/* Visual Placeholder */}
                     <div className="mb-6 flex-grow flex items-center justify-center bg-neutral-800/30 rounded-lg p-4 min-h-[8rem]">
-                      <VisualComponent />
+                      <Image
+                        src={feature.image}
+                        alt={feature.title}
+                        width={120}
+                        height={80}
+                        className="object-contain w-full h-auto max-h-32"
+                      />
                     </div>
 
                     {/* Feature Title */}

@@ -1,8 +1,6 @@
 import React from "react";
 import Navbar from "../components/global/navbar";
 import Footer from "../components/global/Footer";
-import ClientHeroSection from "../components/clients/ClientHeroSection";
-import ClientLogosSection from "../components/clients/ClientLogosSection";
 
 const ClientsPage = () => {
   return (
@@ -20,8 +18,6 @@ const ClientsPage = () => {
             our team.
           </p>
         </section>
-        <ClientHeroSection />
-        <ClientLogosSection />
       </div>
       <Footer />
     </main>
