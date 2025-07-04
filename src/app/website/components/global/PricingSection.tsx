@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import PaymentButton from "@/components/global/payment-button";
 import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
 
 const currentUserPlan = "free";
 
@@ -46,151 +47,216 @@ const PricingSection = () => {
 
       {/* Pricing Table */}
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 mb-10 md:mb-16 px-1 sm:px-2">
-        {/* Sniper Tier */}
+        {/* Sniper (Free) */}
         <CardContainer className="w-full h-full">
-          <CardBody className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-6 md:p-8 flex flex-col shadow-lg w-full h-full">
-            <CardItem
-              translateZ={20}
-              className="text-purple-400 font-bold text-base sm:text-lg mb-1 sm:mb-2"
-            >
-              Sniper <span className="text-xs font-normal">(DIY Armor)</span>
-            </CardItem>
-            <CardItem
-              translateZ={40}
-              className="text-2xl sm:text-3xl md:text-4xl font-bold mb-1 sm:mb-2"
-            >
-              $297<span className="text-base sm:text-lg font-normal">/mo</span>
-            </CardItem>
-            <CardItem
-              translateZ={10}
-              className="italic text-neutral-400 mb-2 sm:mb-4 text-xs sm:text-sm"
-            >
-              Save your best insights from free giveaway
-            </CardItem>
-            <ul className="mb-2 sm:mb-4 space-y-1 sm:space-y-2 text-xs sm:text-sm">
-              <li>Protect 5 videos/month</li>
-              <li>AI "revenue leak" detection</li>
-              <li>Basic redaction (blur/beep)</li>
-              <li>Redaction click-to-CTA</li>
-            </ul>
-            <CardItem
-              translateZ={10}
-              className="text-green-400 font-semibold mb-2 sm:mb-4 text-xs sm:text-sm"
-            >
-              Pays for itself when 1 viewer books a call instead of solving
-              alone
-            </CardItem>
-            <CardItem translateZ={30} className="w-full">
-              <button className="w-full py-2 rounded-lg bg-purple-600 text-white font-bold mt-auto text-sm sm:text-base">
-                Start with Sniper
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            whileHover={{ scale: 1.04, boxShadow: "0 0 32px 0 #a78bfa33" }}
+            transition={{ duration: 0.5, delay: 0 }}
+          >
+            <CardBody className="bg-black border border-neutral-800 rounded-2xl flex flex-col shadow-lg w-full h-full p-8 transition-all duration-300 hover:border-purple-500 hover:shadow-lg hover:shadow-purple-500/20">
+              <div className="flex flex-col items-center mb-6">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-purple-900 mb-3">
+                  <svg
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-purple-400"
+                  >
+                    <path d="M13 2v8h8" />
+                    <path d="M13 14v8" />
+                    <path d="M13 14l-8 8" />
+                  </svg>
+                </div>
+                <div className="text-lg font-semibold text-white mb-1">
+                  Sniper
+                </div>
+                <div className="text-3xl font-extrabold text-white mb-1">
+                  Free
+                </div>
+                <div className="text-neutral-400 mb-4 text-sm">
+                  Perfect for testing the waters
+                </div>
+              </div>
+              <ul className="mb-6 space-y-2 text-sm text-neutral-200">
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />3 videos per
+                  month
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Basic leak detection
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Standard redaction
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Email support
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Watermarked exports
+                </li>
+              </ul>
+              <button className="w-full py-2 rounded-lg border border-neutral-600 text-white font-bold bg-transparent hover:bg-neutral-800 transition">
+                Start Free
               </button>
-            </CardItem>
-          </CardBody>
+            </CardBody>
+          </motion.div>
         </CardContainer>
-        {/* Sniper Elite Tier */}
+        {/* Hunter (Most Popular) */}
         <CardContainer className="w-full h-full">
-          <CardBody className="bg-gradient-to-b from-purple-900/80 to-neutral-900 border-2 border-purple-500 rounded-2xl p-4 sm:p-6 md:p-8 flex flex-col shadow-xl relative w-full h-full">
-            <CardItem
-              translateZ={30}
-              className="absolute top-2 right-2 sm:top-4 sm:right-4 bg-purple-600 text-white text-xs font-bold px-2 sm:px-3 py-1 rounded-full"
-            >
-              Most Popular
-            </CardItem>
-            <CardItem
-              translateZ={20}
-              className="text-purple-200 font-bold text-base sm:text-lg mb-1 sm:mb-2"
-            >
-              Sniper Elite{" "}
-              <span className="text-xs font-normal">(Profit Maximizer)</span>
-            </CardItem>
-            <CardItem
-              translateZ={40}
-              className="text-2xl sm:text-3xl md:text-4xl font-bold mb-1 sm:mb-2"
-            >
-              $1,497
-              <span className="text-base sm:text-lg font-normal">/mo</span>
-            </CardItem>
-            <CardItem
-              translateZ={10}
-              className="italic text-neutral-300 mb-2 sm:mb-4 text-xs sm:text-sm"
-            >
-              Turn free content into your #1 sales rep
-            </CardItem>
-            <ul className="mb-2 sm:mb-4 space-y-1 sm:space-y-2 text-xs sm:text-sm">
-              <li>Everything in Sniper +</li>
-              <li>Unlimited videos</li>
-              <li>AI teaser hook generator</li>
-              <li>Auto FOMO CTAs ("Unlock this → Book call")</li>
-              <li>Lead sync to Calendly/CRM</li>
-              <li>"Value leak" prediction reports</li>
-            </ul>
-            <CardItem
-              translateZ={10}
-              className="text-green-400 font-semibold mb-2 sm:mb-4 text-xs sm:text-sm"
-            >
-              Generates 23+ booked calls/month (worth $115K+ at 5% close rate)
-            </CardItem>
-            <CardItem translateZ={30} className="w-full">
-              <button className="w-full py-2 rounded-lg bg-purple-700 text-white font-bold mt-auto text-sm sm:text-base">
-                Upgrade to Elite
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            whileHover={{
+              scale: 1.06,
+              boxShadow: "0 0 48px 0rgba(250, 139, 241, 0.4)",
+            }}
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="relative"
+          >
+            <CardBody className="bg-gray border border-neutral-800 rounded-2xl flex flex-col shadow-lg w-full h-full p-8 transition-all duration-300 hover:border-purple-500 hover:shadow-lg hover:shadow-purple-500/20">
+              <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-10">
+                <span className="bg-purple-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">
+                  Most Popular
+                </span>
+              </div>
+              <div className="flex flex-col items-center mb-6 mt-4">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-purple-900 mb-3">
+                  <svg
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-purple-400"
+                  >
+                    <path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" />
+                  </svg>
+                </div>
+                <div className="text-lg font-semibold text-white mb-1">
+                  Hunter
+                </div>
+                <div className="text-3xl font-extrabold text-white mb-1">
+                  $97
+                </div>
+                <div className="text-neutral-400 mb-4 text-sm">
+                  For serious content creators
+                </div>
+              </div>
+              <ul className="mb-6 space-y-2 text-sm text-neutral-200">
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Unlimited videos
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Advanced leak scoring
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Custom redaction styles
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Lead capture integration
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Analytics dashboard
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Priority support
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  White-label exports
+                </li>
+              </ul>
+              <button className="w-full py-2 rounded-lg bg-purple-600 text-white font-bold mt-auto hover:bg-purple-700 transition">
+                Start Hunting
               </button>
-            </CardItem>
-          </CardBody>
+            </CardBody>
+          </motion.div>
         </CardContainer>
-        {/* The Vault Tier */}
+        {/* Enterprise (Custom) */}
         <CardContainer className="w-full h-full">
-          <CardBody className="bg-neutral-900 border border-yellow-500 rounded-2xl p-4 sm:p-6 md:p-8 flex flex-col shadow-lg w-full h-full">
-            <CardItem
-              translateZ={20}
-              className="text-yellow-400 font-bold text-base sm:text-lg mb-1 sm:mb-2"
-            >
-              The Vault{" "}
-              <span className="text-xs font-normal">(Enterprise-Grade IP)</span>
-            </CardItem>
-            <CardItem
-              translateZ={40}
-              className="text-2xl sm:text-3xl md:text-4xl font-bold mb-1 sm:mb-2"
-            >
-              3%
-              <span className="text-base sm:text-lg font-normal">
-                {" "}
-                of recovered revenue
-              </span>
-            </CardItem>
-            <CardItem
-              translateZ={10}
-              className="italic text-neutral-400 mb-2 sm:mb-4 text-xs sm:text-sm"
-            >
-              Your genius monetized – forever
-            </CardItem>
-            <ul className="mb-2 sm:mb-4 space-y-1 sm:space-y-2 text-xs sm:text-sm">
-              <li>Everything in Elite +</li>
-              <li>
-                AI-generated "IP Inheritance" (turns redacted content into
-                sellable courses/PDFs)
-              </li>
-              <li>Custom content paywalls</li>
-              <li>Whitelabeled unlock portal</li>
-              <li>Dedicated "IP strategist"</li>
-            </ul>
-            <CardItem
-              translateZ={10}
-              className="text-green-400 font-semibold mb-2 sm:mb-4 text-xs sm:text-sm"
-            >
-              Creators avg. $28,500/month in passive IP sales ON TOP of service
-              revenue
-            </CardItem>
-            <CardItem translateZ={30} className="w-full">
-              <button className="w-full py-2 rounded-lg bg-yellow-500 text-black font-bold mt-auto text-sm sm:text-base">
-                Apply for Vault
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            whileHover={{ scale: 1.04, boxShadow: "0 0 32px 0 #a78bfa33" }}
+            transition={{ duration: 0.5, delay: 0.24 }}
+          >
+            <CardBody className="bg-gray border border-neutral-800 rounded-2xl flex flex-col shadow-lg w-full h-full p-8 transition-all duration-300 hover:border-purple-500 hover:shadow-lg hover:shadow-purple-500/20">
+              <div className="flex flex-col items-center mb-6">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-purple-900 mb-3">
+                  <svg
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-purple-400"
+                  >
+                    <path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" />
+                  </svg>
+                </div>
+                <div className="text-lg font-semibold text-white mb-1">
+                  Enterprise
+                </div>
+                <div className="text-3xl font-extrabold text-white mb-1">
+                  Custom
+                </div>
+                <div className="text-neutral-400 mb-4 text-sm">
+                  For teams and agencies
+                </div>
+              </div>
+              <ul className="mb-6 space-y-2 text-sm text-neutral-200">
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Everything in Hunter
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Team collaboration
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  API access
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Custom integrations
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  Dedicated support
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckIcon className="w-4 h-4 text-purple-400" />
+                  SLA guarantee
+                </li>
+              </ul>
+              <button className="w-full py-2 rounded-lg border border-neutral-600 text-white font-bold bg-transparent hover:bg-neutral-800 transition">
+                Contact Sales
               </button>
-            </CardItem>
-          </CardBody>
+            </CardBody>
+          </motion.div>
         </CardContainer>
       </div>
 
       {/* Guarantee */}
-      <div className="max-w-2xl mx-auto text-center ">
+      {/* <div className="max-w-2xl mx-auto text-center ">
         <div className="bg-gradient-to-b from-green-900/30 to-green-900/10 border border-green-700 rounded-xl p-4 sm:p-6">
           <div className="text-lg sm:text-2xl font-bold text-green-400 mb-2">
             150% ROI Guarantee
@@ -200,7 +266,7 @@ const PricingSection = () => {
             <span className="font-bold text-green-300">150%</span>.
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Conversion Boosters */}
       {/* <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">

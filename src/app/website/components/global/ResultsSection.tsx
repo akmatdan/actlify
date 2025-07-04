@@ -24,35 +24,35 @@ const features = [
     description:
       "Instantly blur or vocode high-risk segments. Overlay teasers and FOMO prompts to drive curiosity and action.",
     visual: null,
-    image: "/img2.png",
+    image: "/img4.png",
   },
   {
     title: "Leak-to-Lead Converter",
     description:
       "Redacted sections are clickable. Viewers can book a call, opt-in, or purchase to unlock the full content. Integrates with Calendly, HubSpot, and email opt-in.",
     visual: null,
-    image: "/img4.png",
+    image: "/img2.png",
   },
   {
     title: "IP Inheritance Vault",
     description:
       "Redacted content is stored securely. Auto-sends the full, unredacted version after purchase, contract signing, or opt-in.",
     visual: null,
-    image: "/img1.png",
+    image: "/img6.png",
   },
   {
     title: "Viral & Gamified Sharing",
     description:
       "'Redacted Challenge' mode lets users guess what's behind the blur for prizes. Share 'leaked' sales calls or case studies safely on social for viral buzz.",
     visual: null,
-    image: "/img2.png",
+    image: "/img5.png",
   },
   {
     title: "Real-Time Leak Alerts & Smart Recommendations",
     description:
       "Get instant notifications when a potential revenue leak is detected in your video uploads. Our AI not only flags the risk but also suggests tailored redaction and monetization strategies—so you can act before leaks cost you money.",
     visual: null,
-    image: "/img4.png",
+    image: "/img3.png",
   },
 ];
 
@@ -97,7 +97,7 @@ const ResultsSection = () => {
                   asChild
                   onClick={() => handleOpenDialog(feature)}
                 >
-                  <div className="group bg-neutral-900 p-6 rounded-xl border border-neutral-800 flex flex-col relative overflow-hidden transition-all duration-300 ease-in-out hover:border-neutral-700 hover:shadow-lg hover:shadow-neutral-800/30 hover:scale-[1.02] h-full min-h-[20rem] cursor-pointer">
+                  <div className="group bg-black p-6 rounded-xl border border-neutral-800 flex flex-col relative overflow-hidden transition-all duration-300 ease-in-out hover:border-neutral-700 hover:shadow-lg hover:shadow-neutral-800/30 hover:scale-[1.02] h-full min-h-[20rem] cursor-pointer">
                     {/* Visual Placeholder */}
                     <div className="mb-6 flex-grow flex items-center justify-center bg-neutral-800/30 rounded-lg p-4 min-h-[8rem]">
                       <Image
@@ -132,22 +132,22 @@ const ResultsSection = () => {
 
         {/* Dialog Content */}
         {selectedFeature && (
-          <DialogContent className="sm:max-w-[600px] bg-neutral-900 border-neutral-700 text-white">
+          <DialogContent className="w-[95vw] max-w-full sm:max-w-md md:max-w-xl bg-black border-2 border-neutral-700 shadow-xl text-white p-2 sm:p-6 md:p-10 rounded-lg min-h-[40vh] flex flex-col justify-start items-center">
             <DialogHeader>
-              <DialogTitle className="text-2xl mb-2">
+              <DialogTitle className="text-lg sm:text-xl md:text-2xl mb-2 mt-6 text-center">
                 {selectedFeature.title}
               </DialogTitle>
-              <DialogDescription className="text-neutral-400 mb-4">
+              <DialogDescription className="text-neutral-400 mb-4 text-center text-sm sm:text-base md:text-lg">
                 {selectedFeature.description}
               </DialogDescription>
             </DialogHeader>
-            <div className="mt-4">
+            <div className="mt-2 sm:mt-4 flex justify-center items-center w-full">
               <Image
                 src={selectedFeature.image}
                 alt={selectedFeature.title}
-                width={800}
-                height={600}
-                className="rounded-md object-contain w-full h-auto"
+                width={600}
+                height={400}
+                className="rounded-md object-contain w-full max-w-[90vw] sm:max-w-[350px] md:max-w-[600px] max-h-[260px] md:max-h-[400px] h-auto mx-auto"
               />
             </div>
           </DialogContent>

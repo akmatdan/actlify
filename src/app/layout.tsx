@@ -24,7 +24,7 @@ const SocketProvider = dynamic(
 
 export const metadata: Metadata = {
   title: "Actlify",
-  description: "Turn your meetings into actionable tasks",
+  description: "Turn every leak into a lead",
 };
 
 export default function RootLayout({

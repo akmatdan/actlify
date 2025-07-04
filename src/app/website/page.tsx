@@ -8,6 +8,7 @@ import { ContainerScroll } from "./components/global/container-scroll-animation"
 import { InfiniteMovingCards } from "./components/global/infinite-moving-cards";
 import { MOVING_CARDS } from "@/constants";
 import ProductsPage from "./products/page";
+import BetaAccessPage from "./components/global/beta-access";
 
 export default function Home() {
   return (
@@ -16,7 +17,8 @@ export default function Home() {
       <ContainerScroll />
       <ResultsSection />
       <HowItWorksSection />
-      <PricingSection />
+      <BetaAccessPage />
+      {/* <PricingSection /> */}
       <Footer />
     </main>
   );
