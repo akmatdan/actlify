@@ -51,6 +51,7 @@ const Navbar = (props: Props) => {
           </span>
         </Link>
         {user ? <UserButton afterSignOutUrl="/" /> : null}
+        {/*
         <button
           onClick={toggleMobileMenu}
           className="md:hidden p-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
@@ -58,6 +59,7 @@ const Navbar = (props: Props) => {
         >
           {isMobileMenuOpen ? <X size={24} /> : <MenuIcon size={24} />}
         </button>
+        */}
       </aside>
 
       {isMobileMenuOpen && (

@@ -5,57 +5,63 @@ import { Button } from "@/components/ui/button";
 
 // Define footer link data with updated hrefs
 const footerLinks = [
-  {
-    title: "Product",
-    links: [
-      { name: "Features", href: "/website/products" }, // Assuming /features maps to /products
-      { name: "How it Works", href: "/website/documentation" }, // Assuming How it Works maps to /documentation
-      { name: "Pricing", href: "/website/pricing" },
-      { name: "Security", href: "/website/security" }, // Updated link
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { name: "About Us", href: "/website/about" }, // Assuming /about exists under /website
-      { name: "Blog", href: "/website/blog" }, // Assuming /blog exists under /website
-      { name: "Careers", href: "/website/careers" }, // Assuming /careers exists under /website
-    ],
-  },
+  // {
+  //   title: "Product",
+  //   links: [
+  //     { name: "Features", href: "/website/products" }, // Assuming /features maps to /products
+  //     { name: "How it Works", href: "/website/documentation" }, // Assuming How it Works maps to /documentation
+  //     { name: "Pricing", href: "/website/pricing" },
+  //     { name: "Security", href: "/website/security" }, // Updated link
+  //   ],
+  // },
   {
     title: "Resources",
     links: [
-      { name: "Documentation", href: "/website/documentation" },
+      // { name: "Documentation", href: "/website/documentation" },
       { name: "Support", href: "/website/support" }, // Assuming /support exists under /website
       { name: "Terms", href: "/website/terms" },
       { name: "Privacy", href: "/website/privacy" },
     ],
   },
+  // {
+  //   title: "Company",
+  //   links: [
+  //     // { name: "Blog", href: "/website/blog" }, // Assuming /blog exists under /website
+  //     // { name: "Careers", href: "/website/careers" }, // Assuming /careers exists under /website
+  //   ],
+  // },
   {
     title: "Connect",
     links: [
       { name: "Contact Us", href: "/website/contact-sales" }, // Corrected path
+      { name: "About Us", href: "/website/about" }, // Assuming /about exists under /website
     ],
   },
 ];
 
 const Footer = () => {
   return (
-    <footer className="bg-black text-white pt-12 pb-8 max-w-7xl mx-auto px-10 w-full">
-      <div>
-        {/* Removed Top Section: Tagline + Buttons */}
-
-        {/* Reduced padding-top after border */}
-        <div className="border-t border-neutral-800 pt-8"></div>
-        {/* Reduced margin-bottom and text size for logo */}
-        <div className="md:col-span-2 mb-6">
-          <Link href="/">
-            <span className="text-xl font-bold">Actlify.</span>
-          </Link>
+    <footer className="bg-black text-white pt-12 pb-8 w-full border-t border-neutral-800">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row md:justify-between md:items-start gap-10">
+        {/* Left: Logo and tagline */}
+        <div className="flex-1 min-w-[250px] mb-8 md:mb-0">
+          <div className="flex items-center gap-3 mb-2">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-purple-600 text-white font-bold text-lg">
+              A
+            </span>
+            <span className="text-xl font-bold">Actlify.io</span>
+            <span className="ml-2 text-purple-300 font-semibold">
+              Value Sniper AI
+            </span>
+          </div>
+          <div className="text-neutral-300 text-sm max-w-md mt-2">
+            Turn every leak into a lead.
+            <br />
+          </div>
         </div>
 
         {/* Grid for link columns */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols md:grid-cols-5 gap-8">
           {" "}
           {/* Adjusted grid for links only */}
           {footerLinks.map((column) => (

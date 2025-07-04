@@ -15,6 +15,7 @@ import {
   Lock,
 } from "lucide-react";
 import { cn } from "@/lib/utils"; // Assuming cn utility path
+import { motion } from "framer-motion";
 
 // --- Bento Grid Component Code ---
 
@@ -229,26 +230,54 @@ const HowItWorksSection = () => {
             From Leak to Lead in 5 Steps
           </h2>
           <p className="text-lg text-neutral-400">
-            Instantly turn your video leaks into leads. Here's how Value Sniper
-            AI works from upload to secure delivery.
+            Instantly turn your video and audio leaks into leads.
+            <br />
+            Here's how Actlify works from upload to secure delivery.
           </p>
         </div>
         {/* Steps Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
           {howItWorksSteps.map((step, idx) => (
-            <div
+            <motion.div
               key={idx}
-              className="flex flex-col items-center bg-neutral-900 border border-neutral-800 rounded-xl p-6 text-center h-full"
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.5, delay: idx * 0.12 }}
+              whileHover={{ scale: 1.05, boxShadow: "0 0 24px 0 #a78bfa55" }}
+              className="flex flex-col items-center bg-neutral-900 border border-neutral-800 rounded-xl p-6 text-center h-full transition-all duration-300 hover:border-purple-500 hover:shadow-lg hover:shadow-purple-500/20 group relative overflow-hidden"
             >
-              <div className="mb-3 flex items-center justify-center w-12 h-12 rounded-full bg-white/5">
+              {/* Animated Glow Border on Hover */}
+              <motion.div
+                className="absolute inset-0 rounded-xl pointer-events-none"
+                initial={{ opacity: 0 }}
+                whileHover={{ opacity: 1 }}
+                transition={{ duration: 0.3 }}
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 0%, #a78bfa33 0%, transparent 80%)",
+                }}
+              />
+              <div className="mb-3 flex items-center justify-center w-12 h-12 rounded-full bg-white/5 group-hover:bg-purple-500/10 transition-all duration-300">
                 {step.icon}
               </div>
-              <div className="text-2xl font-bold text-purple-300 mb-2">
-                {idx + 1}
-              </div>
+              <motion.div
+                className="text-2xl font-bold mb-2"
+                initial={{ scale: 0.8 }}
+                animate={{ scale: 1 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 200,
+                  delay: 0.1 * idx,
+                }}
+              >
+                <span className="text-purple-300 drop-shadow-lg">
+                  {idx + 1}
+                </span>
+              </motion.div>
               <div className="font-semibold text-white mb-1">{step.title}</div>
               <div className="text-sm text-neutral-400">{step.description}</div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
