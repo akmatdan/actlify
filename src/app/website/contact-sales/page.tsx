@@ -89,7 +89,7 @@ const ContactSalesPage = () => {
       <Toaster position="top-center" />
       <div className="max-w-2xl w-full text-white">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 text-center">
-          Contact Sales
+          Contact
         </h1>
         <p className="text-lg text-neutral-400 mb-8 text-center">
           Interested in our Enterprise plan or have custom requirements? Fill

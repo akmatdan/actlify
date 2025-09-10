@@ -41,54 +41,64 @@ const footerLinks = [
 
 const Footer = () => {
   return (
-    <footer className="bg-black text-white pt-12 pb-8 w-full border-t border-neutral-800">
-      <div className="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row md:justify-between md:items-start gap-10">
-        {/* Left: Logo and tagline */}
-        <div className="flex-1 min-w-[250px] mb-8 md:mb-0">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-purple-600 text-white font-bold text-lg">
-              A
-            </span>
-            <span className="text-xl font-bold">Actlify.io</span>
-            <span className="ml-2 text-purple-300 font-semibold">
-              Value Sniper AI
-            </span>
-          </div>
-          <div className="text-neutral-300 text-sm max-w-md mt-2">
-            Turn every leak into a lead.
-            <br />
-          </div>
-        </div>
+    <footer className="bg-black text-white py-20 w-full relative overflow-hidden border-t border-white/10">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/95 to-transparent"></div>
 
-        {/* Grid for link columns */}
-        <div className="grid grid-cols md:grid-cols-5 gap-8">
-          {" "}
-          {/* Adjusted grid for links only */}
-          {footerLinks.map((column) => (
-            <div key={column.title}>
-              {/* Reduced margin-bottom for titles */}
-              <h5 className="font-semibold mb-3 text-neutral-300">
-                {column.title}
-              </h5>
-              <ul className="space-y-2.5">
-                {column.links.map((link) => (
-                  <li key={link.name}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-neutral-400 hover:text-white transition-colors"
-                    >
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 relative z-10">
+        <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-16">
+          {/* Left: Logo and tagline */}
+          <div className="flex-1 max-w-md">
+            <div className="flex items-center gap-4 mb-6">
+              <div>
+                <div className="text-2xl font-bold tracking-tight">
+                  Actlify.
+                </div>
+                <div className="text-purple-300 font-medium text-sm">
+                  Senior automation partner
+                </div>
+              </div>
             </div>
-          ))}
+            <p className="text-white/60 text-base leading-relaxed">
+              The AI growth partner for fast-moving B2B companies.
+            </p>
+          </div>
+
+          {/* Right: Links */}
+          <div className="flex flex-col sm:flex-row gap-12 lg:gap-16">
+            {footerLinks.map((column) => (
+              <div key={column.title}>
+                <h5 className="font-semibold mb-6 text-white text-sm tracking-wide uppercase">
+                  {column.title}
+                </h5>
+                <ul className="space-y-3">
+                  {column.links.map((link) => (
+                    <li key={link.name}>
+                      <Link
+                        href={link.href}
+                        className="text-white/50 hover:text-white/80 transition-colors duration-200 text-sm"
+                      >
+                        {link.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Copyright */}
-        <div className="mt-16 pt-8 border-t border-neutral-800 text-center text-neutral-500 text-sm">
-          © {new Date().getFullYear()} Actlify, Inc. All rights reserved.
+        {/* Bottom border */}
+        <div className="mt-16 pt-8 border-t border-white/5">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <p className="text-white/40 text-sm">
+              © 2025 Actlify LLC. All rights reserved.
+            </p>
+            <div className="flex items-center gap-6">
+              <span className="text-white/40 text-sm">Built with AI</span>
+              <div className="w-1 h-1 bg-purple-400 rounded-full"></div>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

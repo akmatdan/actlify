@@ -1,24 +1,27 @@
 import Navbar from "./components/global/navbar";
-import ResultsSection from "./components/global/ResultsSection";
 import HowItWorksSection from "./components/global/HowItWorksSection";
-import PricingSection from "./components/global/PricingSection";
 import Footer from "./components/global/Footer";
 import React from "react";
-import { ContainerScroll } from "./components/global/container-scroll-animation";
-import { InfiniteMovingCards } from "./components/global/infinite-moving-cards";
-import { MOVING_CARDS } from "@/constants";
-import ProductsPage from "./products/page";
 import BetaAccessPage from "./components/global/beta-access";
+import ServicesSection from "./components/global/ServicesSection";
+import ClientReviewsSection from "./components/global/ClientReviewsSection";
+import FooterCTA from "./components/global/FooterCTA";
+import { Component as RaycastAnimatedBackground } from "@/components/ui/raycast-animated-blue-background";
+import HeroOverlay from "./components/global/HeroOverlay";
 
 export default function Home() {
   return (
-    <main className="flex flex-col bg-black min-h-screen">
+    <main className="flex flex-col bg-black min-h-screen overflow-x-hidden">
       <Navbar />
-      <ContainerScroll />
-      <ResultsSection />
+      <div className="relative overflow-hidden">
+        <RaycastAnimatedBackground />
+        <HeroOverlay />
+      </div>
       <HowItWorksSection />
       <BetaAccessPage />
-      {/* <PricingSection /> */}
+      <ServicesSection />
+      <ClientReviewsSection />
+      <FooterCTA />
       <Footer />
     </main>
   );

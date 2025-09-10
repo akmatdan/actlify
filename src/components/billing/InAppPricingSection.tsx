@@ -106,7 +106,7 @@ const ACTLIFY_TIERS: PricingTier[] = [
       "Dedicated AI training",
       "Full API Access",
     ],
-    cta: "Contact Sales",
+    cta: "Contact",
     highlighted: false,
   },
 ];
