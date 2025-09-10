@@ -248,7 +248,7 @@ const PricingSection = () => {
                 </li>
               </ul>
               <button className="w-full py-2 rounded-lg border border-neutral-600 text-white font-bold bg-transparent hover:bg-neutral-800 transition">
-                Contact Sales
+                Contact
               </button>
             </CardBody>
           </motion.div>

@@ -425,7 +425,7 @@ const Sidebar = ({ activeWorkspaceId }: Props) => {
                     footer={
                       <Link href="/contact-sales" passHref>
                         <Button variant="outline" className="w-full">
-                          Contact Sales
+                          Contact
                         </Button>
                       </Link>
                     }
