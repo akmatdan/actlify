@@ -20,7 +20,7 @@ export default function Home() {
       <HowItWorksSection />
       <BetaAccessPage />
       <ServicesSection />
-      <ClientReviewsSection />
+      {/* <ClientReviewsSection /> */}
       <FooterCTA />
       <Footer />
     </main>

@@ -44,7 +44,7 @@ const Navbar = (props: Props) => {
               onClick={() => scrollToSection("case-studies")}
               className="text-white hover:text-white/70 transition-colors font-medium text-sm xl:text-base"
             >
-              How we work
+              Our Process
             </button>
           </li>
           <li>

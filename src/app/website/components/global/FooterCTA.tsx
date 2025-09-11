@@ -9,23 +9,22 @@ const FooterCTA = () => {
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 relative z-10">
         <div className="text-center">
-          <div className="mb-16 flex gap-3">
+          {/* <div className="mb-16 flex gap-3">
             <span className="inline-flex h-8 items-center rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-4 text-sm font-medium text-white/90">
               <div className="w-2 h-2 bg-purple-400 rounded-full mr-2"></div>
               <span className="ml-2 opacity-80">Get Started</span>
             </span>
-          </div>
+          </div> */}
 
           <h2 className="text-4xl md:text-6xl font-semibold tracking-tight mb-10 text-white max-w-4xl mx-auto">
-            Start with a free, thirty minute{" "}
-            <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-white-400 bg-clip-text text-transparent">
-              growth mapping
-            </span>{" "}
-            call.
+            Start with a free, 30 minutes{" "}
+            <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+              growth call
+            </span>
           </h2>
 
           <p className="text-lg text-white/70 mb-12 font-medium max-w-2xl mx-auto">
-            Discover how our AI-powered solutions can transform your business
+            Discover how our AI-powered solutions can transform your business.
             operations and accelerate your growth.
           </p>
 
