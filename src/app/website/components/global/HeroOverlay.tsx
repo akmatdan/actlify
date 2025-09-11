@@ -13,13 +13,10 @@ const HeroOverlay = () => {
         </h1>
 
         <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-white/80 mb-12 sm:mb-16  leading-relaxed font-light max-w-4xl">
-          Your team is drowning in repetitive tasks, missing deadlines, and
-          losing customers to competitors who move faster. We fix this with AI
-          that actually works—automating your workflows, finding better leads,
-          and getting projects done on time.
-          <span className="text-white font-medium">
-            See results in 30 days or we refund you.
-          </span>
+          You are drowning in repetitive tasks, missing deadlines, and losing
+          customers to competitors who move faster. We fix this with AI agents
+          that work—automating your workflows, finding better leads, and getting
+          projects done on time.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4">
