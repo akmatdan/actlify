@@ -7,30 +7,30 @@ const SERVICES_STEPS = [
   {
     id: "1",
     name: "Lead Generation",
-    title: "AI-Powered Lead Generation",
+    title: "Stop Losing Potential Customers",
     description:
-      "Transform your outreach with intelligent cold email systems, automated application processes, and dynamic content generation that converts prospects into customers.",
+      "Problem: Your sales team spends hours manually researching and reaching out to prospects, but most emails get ignored. Solution: Our AI automatically finds your ideal customers, writes personalized emails, and follows up until they respond. Result: 3x more qualified leads in half the time.",
   },
   {
     id: "2",
     name: "Project Management",
-    title: "Automated Project Fulfillment",
+    title: "Eliminate Project Chaos",
     description:
-      "Streamline your operations with AI-driven project management, automated onboarding systems, and intelligent workflow optimization that scales with your business.",
+      "Problem: Projects are constantly delayed, team members don't know what to do next, and clients are frustrated with missed deadlines. Solution: Our AI creates clear project roadmaps, assigns tasks automatically, and tracks progress in real-time. Result: Projects finish on time, every time.",
   },
   {
     id: "3",
     name: "Hiring Systems",
-    title: "Smart Talent Acquisition",
+    title: "Find the Right People Faster",
     description:
-      "Revolutionize your hiring process with AI-powered intake systems, intelligent candidate scoring, and comprehensive trial management that finds the perfect fit for your team.",
+      "Problem: You're drowning in resumes, spending weeks interviewing wrong candidates, and losing great people to competitors. Solution: Our AI screens candidates, scores them against your requirements, and only sends you the best matches. Result: Hire top talent in days, not months.",
   },
   {
     id: "4",
-    name: "Automation workflows",
-    title: "Smart Automation workflows",
+    name: "Workflow Automation",
+    title: "Stop Doing Repetitive Work",
     description:
-      "Maximize your workflow potential with custom integration of your tools, AI-generated assets, and automated nurture systems that get you results and grow your revenue.",
+      "Problem: Your team wastes hours on boring, repetitive tasks that could be automated, leaving no time for important work. Solution: We connect all your tools and create smart workflows that handle routine tasks automatically. Result: Your team focuses on growing the business, not busywork.",
   },
 ];
 
@@ -57,14 +57,14 @@ const ServicesSection = () => {
       className="relative w-full bg-black text-white py-32 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 relative z-10">
-        <div className="mb-16 flex items-center gap-3">
+        {/* <div className="mb-16 flex items-center gap-3">
           <span className="inline-flex h-8 items-center rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-4 text-sm font-medium text-white/90">
             <div className="w-2 h-2 bg-purple-400 rounded-full mr-2"></div>4
-            <span className="ml-2 opacity-80">Our Services</span>
+            <span className="ml-2 opacity-80">Business Solutions</span>
           </span>
-        </div>
+        </div> */}
         <h2 className="text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight mb-10 text-white leading-tight">
-          What we specialize in.
+          We solve the problems that slow down your business.
         </h2>
 
         <div className="mt-16">

@@ -46,19 +46,18 @@ const HowItWorksSection = () => {
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 relative z-10">
         {/* Section Tag */}
-        <div className="mb-16 flex items-center gap-3">
+        {/* <div className="mb-16 flex items-center gap-3">
           <span className="inline-flex h-8 items-center rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-4 text-sm font-medium text-white/90">
             <div className="w-2 h-2 bg-purple-400 rounded-full mr-2"></div>2
             <span className="ml-2 opacity-80">How We Work</span>
           </span>
-        </div>
+        </div> */}
 
         <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-20 text-white leading-[0.9]">
-          Our{" "}
-          <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-white-400 bg-clip-text text-transparent">
-            process
+          {" "}
+          <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+            Our Process
           </span>
-          .
         </h2>
 
         {/* Process Steps Grid */}
@@ -120,7 +119,7 @@ const HowItWorksSection = () => {
               href="https://cal.com/actlify/30min"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-3 bg-white text-black px-6 py-2 rounded-full text-lg font-semibold hover:bg-white/90 transition-all duration-300 hover:scale-105 shadow-2xl"
+              className="group inline-flex items-center gap-3 bg-white text-black px-6 py-2 rounded-full text-lg font-semibold hover:bg-blue-600/90 transition-all duration-300 hover:scale-105 shadow-2xl"
             >
               Let's talk
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
