@@ -1,75 +1,152 @@
 "use client";
 
 import React from "react";
-import { FeatureCarousel } from "@/components/ui/animated-feature-carousel";
+import {
+  PhoneIcon,
+  DollarSignIcon,
+  UsersIcon,
+  ClockIcon,
+  BarChart3Icon,
+  HandshakeIcon,
+} from "lucide-react";
+import { BentoGrid } from "../../../../components/ui/bento-grid";
 
-const SERVICES_STEPS = [
+interface BentoItem {
+  title: string;
+  shortDescription: string;
+  fullDescription?: string;
+  problem?: string;
+  solution?: string;
+  benefit?: string;
+  howWeDoIt?: string;
+  icon: React.ReactNode;
+  status?: string;
+  tags?: string[];
+  meta?: string;
+  cta?: string;
+  colSpan?: number;
+  hasPersistentHover?: boolean;
+}
+
+const PROBLEM_CARDS: BentoItem[] = [
   {
-    id: "1",
-    name: "Lead Generation",
-    title: "Stop Losing Potential Customers",
-    description:
-      "Problem: Your sales team spends hours manually researching and reaching out to prospects, but most emails get ignored. Solution: Our AI automatically finds your ideal customers, writes personalized emails, and follows up until they respond. Result: 3x more qualified leads in half the time.",
+    title: "Missed Leads & Slow Follow-Up",
+    meta: "40%+ lost",
+    shortDescription:
+      "40%+ of SMB leads never get a response, or it takes days to follow up.",
+    problem:
+      "40%+ of SMB leads never get a response, or it takes days to follow up.",
+    solution: "Instant AI follow-ups by SMS, WhatsApp, and email.",
+    howWeDoIt:
+      "Using HubSpot + n8n automations + Twilio, every new lead gets an instant personalized response and is pushed into your CRM.",
+    benefit:
+      "More booked calls, zero wasted leads, and you look more professional.",
+    icon: <PhoneIcon className="w-5 h-5 text-red-500" />,
+    status: "Critical",
+    tags: ["Leads", "Follow-up", "AI"],
+    colSpan: 2,
+    hasPersistentHover: true,
+    cta: "Get Started",
   },
   {
-    id: "2",
-    name: "Project Management",
-    title: "Eliminate Project Chaos",
-    description:
-      "Problem: Projects are constantly delayed, team members don't know what to do next, and clients are frustrated with missed deadlines. Solution: Our AI creates clear project roadmaps, assigns tasks automatically, and tracks progress in real-time. Result: Projects finish on time, every time.",
+    title: "Wasted Ad Spend",
+    meta: "Low ROI",
+    shortDescription:
+      "You pay for ads, but most clicks don't convert into paying customers.",
+    problem:
+      "You pay for ads, but most clicks don't convert into paying customers.",
+    solution:
+      "Smart nurture campaigns that warm leads until they're ready to buy.",
+    howWeDoIt:
+      "We set up HubSpot workflows + Mailchimp/ActiveCampaign email drips that trigger every 2–4 weeks, paired with remarketing ads.",
+    benefit:
+      "Double your ROI on ad spend by converting more of the traffic you're already paying for.",
+    icon: <DollarSignIcon className="w-5 h-5 text-orange-500" />,
+    status: "High Impact",
+    tags: ["Ads", "ROI", "Nurturing"],
+    cta: "Learn More",
   },
   {
-    id: "3",
-    name: "Hiring Systems",
-    title: "Find the Right People Faster",
-    description:
-      "Problem: You're drowning in resumes, spending weeks interviewing wrong candidates, and losing great people to competitors. Solution: Our AI screens candidates, scores them against your requirements, and only sends you the best matches. Result: Hire top talent in days, not months.",
+    title: "Talking to the Wrong Customers",
+    meta: "Time waste",
+    shortDescription:
+      "Your sales team spends hours with people who have no budget or intent.",
+    problem:
+      "Your sales team spends hours with people who have no budget or intent.",
+    solution: "Automatic lead scoring and qualification.",
+    howWeDoIt:
+      "HubSpot lead scoring + Clearbit enrichment + AI filters qualify each lead. Only the 'hot' ones are sent to sales.",
+    benefit:
+      "Sales team spends time only on buyers → higher close rates and less wasted effort.",
+    icon: <UsersIcon className="w-5 h-5 text-yellow-500" />,
+    status: "Efficiency",
+    tags: ["Qualification", "Filtering", "AI"],
+    cta: "See How",
   },
   {
-    id: "4",
-    name: "Workflow Automation",
-    title: "Stop Doing Repetitive Work",
-    description:
-      "Problem: Your team wastes hours on boring, repetitive tasks that could be automated, leaving no time for important work. Solution: We connect all your tools and create smart workflows that handle routine tasks automatically. Result: Your team focuses on growing the business, not busywork.",
+    title: "Time Lost on Repetitive Tasks",
+    meta: "20+ hrs/month",
+    shortDescription:
+      "Staff waste hours scheduling calls, sending reminders, and updating spreadsheets.",
+    problem:
+      "Staff waste hours scheduling calls, sending reminders, and updating spreadsheets.",
+    solution: "Automate admin with AI workflows.",
+    howWeDoIt:
+      "Calendly + HubSpot + n8n automate booking, reminders, and pipeline updates — no manual input needed.",
+    benefit:
+      "Save 20+ hours/month per employee → cut payroll costs or free your team to focus on growth.",
+    icon: <ClockIcon className="w-5 h-5 text-blue-500" />,
+    status: "Automation",
+    tags: ["Automation", "Efficiency", "CRM"],
+    colSpan: 2,
+    cta: "Automate Now",
+  },
+  {
+    title: "No Visibility Into What's Working",
+    meta: "Blind spots",
+    shortDescription:
+      "You don't know where leads are coming from, which campaigns are working, or why sales are stuck.",
+    problem:
+      "You don't know where leads are coming from, which campaigns are working, or why sales are stuck.",
+    solution: "Centralized reporting dashboards.",
+    howWeDoIt:
+      "Google Data Studio / Looker + HubSpot API + n8n to pull data from ads, CRM, and website → one live dashboard.",
+    benefit: "See ROI in real time and make smarter growth decisions.",
+    icon: <BarChart3Icon className="w-5 h-5 text-green-500" />,
+    status: "Analytics",
+    tags: ["Dashboard", "Analytics", "ROI"],
+    colSpan: 2,
+    cta: "View Demo",
+  },
+  {
+    title: "Leads Dropping After First Contact",
+    meta: "Ghosting",
+    shortDescription:
+      "Even when you get leads, they ghost after 1 email or call.",
+    problem: "Even when you get leads, they ghost after 1 email or call.",
+    solution: "Multi-channel, persistent follow-ups that feel human.",
+    howWeDoIt:
+      "AI agent (OpenAI + n8n + HubSpot) sends friendly reminders, WhatsApp nudges, and 'value emails' monthly until they book or close.",
+    benefit: "More leads turn into customers, without you chasing them.",
+    icon: <HandshakeIcon className="w-5 h-5 text-purple-500" />,
+    status: "Retention",
+    tags: ["Follow-up", "Retention", "AI"],
+    cta: "Fix This",
   },
 ];
-
-const SERVICES_IMAGES = {
-  alt: "Actlify Services",
-  step1img1:
-    "https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3",
-  step1img2:
-    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3",
-  step2img1:
-    "https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3",
-  step2img2:
-    "https://images.unsplash.com/photo-1553877522-43269d4ea984?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3",
-  step3img:
-    "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3",
-  step4img:
-    "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3",
-};
 
 const ServicesSection = () => {
   return (
     <section
       id="services"
-      className="relative w-full bg-black text-white py-32 overflow-hidden"
+      className="relative w-full bg-white text-black py-32 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 relative z-10">
-        {/* <div className="mb-16 flex items-center gap-3">
-          <span className="inline-flex h-8 items-center rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-4 text-sm font-medium text-white/90">
-            <div className="w-2 h-2 bg-purple-400 rounded-full mr-2"></div>4
-            <span className="ml-2 opacity-80">Business Solutions</span>
-          </span>
-        </div> */}
-        <h2 className="text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight mb-10 text-white leading-tight">
-          We solve the problems that slow down your business.
+        <h2 className="text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight mb-16 text-black leading-tight">
+          I'm solving the problems that slow down your business.
         </h2>
 
-        <div className="mt-16">
-          <FeatureCarousel image={SERVICES_IMAGES} steps={SERVICES_STEPS} />
-        </div>
+        <BentoGrid items={PROBLEM_CARDS} />
       </div>
     </section>
   );

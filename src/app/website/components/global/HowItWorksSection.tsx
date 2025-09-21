@@ -11,7 +11,7 @@ const HowItWorksSection = () => {
         "We dive deep into your business, analyzing current performance, identifying growth opportunities, and mapping your customer journey.",
       icon: Target,
       glowColor: "blue" as const,
-      stats: "10+ companies analyzed",
+      stats: "10+ companies invested with measurable returns",
     },
     {
       title: "AI-Powered Strategy",
@@ -32,7 +32,7 @@ const HowItWorksSection = () => {
     {
       title: "Team & Training",
       description:
-        "We build and train your internal team on our systems, ensuring long-term success and knowledge transfer for continued growth.",
+        "We build and train you and your internal team on our systems, ensuring long-term success and knowledge transfer for continued growth. Weekly check-ins and support.",
       icon: Users,
       glowColor: "orange" as const,
       stats: "5+ trained teams",
@@ -42,7 +42,7 @@ const HowItWorksSection = () => {
   return (
     <section
       id="case-studies"
-      className="w-full bg-black text-white py-24 md:py-32 relative overflow-hidden"
+      className="w-full bg-white text-black py-24 md:py-32 relative overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 relative z-10">
         {/* Section Tag */}
@@ -53,7 +53,7 @@ const HowItWorksSection = () => {
           </span>
         </div> */}
 
-        <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-20 text-white leading-[0.9]">
+        <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-20 text-black leading-[0.9]">
           {" "}
           <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
             Our Process
@@ -73,28 +73,52 @@ const HowItWorksSection = () => {
               >
                 <div className="flex flex-col h-full">
                   {/* Icon */}
-                  <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <IconComponent className="w-8 h-8 text-white" />
+                  <div
+                    className={`flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-6 group-hover:scale-110 transition-all duration-300 ${
+                      step.glowColor === "blue"
+                        ? "group-hover:border-blue-400/50 group-hover:bg-blue-400/10"
+                        : step.glowColor === "purple"
+                          ? "group-hover:border-purple-400/50 group-hover:bg-purple-400/10"
+                          : step.glowColor === "green"
+                            ? "group-hover:border-green-400/50 group-hover:bg-green-400/10"
+                            : step.glowColor === "orange"
+                              ? "group-hover:border-orange-400/50 group-hover:bg-orange-400/10"
+                              : "group-hover:border-blue-400/50 group-hover:bg-blue-400/10"
+                    }`}
+                  >
+                    <IconComponent
+                      className={`w-8 h-8 text-white transition-colors duration-300 ${
+                        step.glowColor === "blue"
+                          ? "group-hover:text-blue-400"
+                          : step.glowColor === "purple"
+                            ? "group-hover:text-purple-400"
+                            : step.glowColor === "green"
+                              ? "group-hover:text-green-400"
+                              : step.glowColor === "orange"
+                                ? "group-hover:text-orange-400"
+                                : "group-hover:text-blue-400"
+                      }`}
+                    />
                   </div>
 
                   {/* Step Number */}
-                  <div className="text-sm font-semibold text-white/60 mb-2">
+                  <div className="text-sm font-semibold text-black/60 mb-2">
                     Step {index + 1}
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xl font-bold text-white mb-4 transition-all">
+                  <h3 className="text-xl font-bold text-black mb-4 transition-all">
                     {step.title}
                   </h3>
 
                   {/* Description */}
-                  <p className="text-white/70 text-sm leading-relaxed flex-grow">
+                  <p className="text-black/70 text-sm leading-relaxed flex-grow">
                     {step.description}
                   </p>
 
                   {/* Stats */}
-                  <div className="mt-6 pt-4 border-t border-white/10">
-                    <div className="text-xs font-semibold text-white/50 uppercase tracking-wider">
+                  <div className="mt-6 pt-4 border-t border-black/10">
+                    <div className="text-xs font-semibold text-black/50 uppercase tracking-wider">
                       {step.stats}
                     </div>
                   </div>
@@ -106,10 +130,10 @@ const HowItWorksSection = () => {
 
         {/* Results Section */}
         <div className="">
-          <h3 className="text-2xl md:text-3xl font-bold text-white mb-8">
+          <h3 className="text-2xl md:text-3xl font-bold text-black mb-8">
             Ready to transform your business?
           </h3>
-          <p className="text-white/70 text-lg mb-12 ">
+          <p className="text-black/70 text-lg mb-12 ">
             Join 10+ companies that have already scaled their revenue using our
             AI-driven growth framework.
           </p>
@@ -119,7 +143,7 @@ const HowItWorksSection = () => {
               href="https://cal.com/actlify/30min"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-3 bg-white text-black px-6 py-2 rounded-full text-lg font-semibold hover:bg-blue-600/90 transition-all duration-300 hover:scale-105 shadow-2xl"
+              className="group inline-flex items-center gap-3 bg-black text-white px-6 py-2 rounded-full text-lg font-semibold transition-all duration-300 hover:scale-105 shadow-2xl"
             >
               Let's talk
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />

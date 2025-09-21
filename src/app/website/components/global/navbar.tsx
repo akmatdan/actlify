@@ -27,10 +27,10 @@ const Navbar = (props: Props) => {
   };
 
   return (
-    <header className="fixed right-0 left-0 top-0 py-3 sm:py-4 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 bg-black/40 backdrop-blur-lg z-[100] flex items-center border-b-[1px] border-neutral-900 justify-between">
+    <header className="fixed right-0 left-0 top-0 py-3 sm:py-4 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 bg-black/10 backdrop-blur-lg z-[100] flex items-center  justify-between">
       <Link href="/">
         <aside className="flex items-center gap-[2px]">
-          <p className="text-lg sm:text-xl md:text-2xl font-bold text-white">
+          <p className="text-lg sm:text-xl md:text-2xl font-bold text-black">
             ACTLIFY.
           </p>
         </aside>
@@ -42,7 +42,7 @@ const Navbar = (props: Props) => {
           <li>
             <button
               onClick={() => scrollToSection("case-studies")}
-              className="text-white hover:text-white/70 transition-colors font-medium text-sm xl:text-base"
+              className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               Our Process
             </button>
@@ -50,7 +50,7 @@ const Navbar = (props: Props) => {
           <li>
             <button
               onClick={() => scrollToSection("about")}
-              className="text-white hover:text-white/70 transition-colors font-medium text-sm xl:text-base"
+              className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               About
             </button>
@@ -58,7 +58,7 @@ const Navbar = (props: Props) => {
           <li>
             <button
               onClick={() => scrollToSection("services")}
-              className="text-white hover:text-white/70 transition-colors font-medium text-sm xl:text-base"
+              className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               Services
             </button>
@@ -66,7 +66,7 @@ const Navbar = (props: Props) => {
           <li>
             <button
               onClick={() => scrollToSection("contact")}
-              className="text-white hover:text-white/70 transition-colors font-medium text-sm xl:text-base"
+              className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               Contact
             </button>
@@ -83,7 +83,7 @@ const Navbar = (props: Props) => {
           className="group relative inline-flex h-8 sm:h-9 md:h-10 lg:h-11 overflow-hidden rounded-full p-[2px] focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-black transition-all duration-300 hover:scale-105"
         >
           <span className="absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#3B82F6_0%,#1E40AF_25%,#3B82F6_50%,#1E40AF_75%,#3B82F6_100%)]" />
-          <span className="inline-flex h-full w-full cursor-pointer items-center justify-center gap-1 sm:gap-2 rounded-full bg-black/90 px-3 sm:px-4 lg:px-6 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white backdrop-blur-xl transition-all duration-300 group-hover:bg-black/95">
+          <span className="inline-flex h-full w-full cursor-pointer items-center justify-center gap-1 sm:gap-2 rounded-full bg-gray-100 px-3 sm:px-4 lg:px-6 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-black backdrop-blur-xl transition-all duration-300 ">
             Let's talk
             <svg
               width="12"
