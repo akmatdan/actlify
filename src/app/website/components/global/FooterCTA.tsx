@@ -5,7 +5,7 @@ const FooterCTA = () => {
   return (
     <section
       id="contact"
-      className="relative w-full bg-black text-white py-32 overflow-hidden"
+      className="relative w-full bg-white text-black py-32 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 relative z-10">
         <div className="text-center">
@@ -16,14 +16,14 @@ const FooterCTA = () => {
             </span>
           </div> */}
 
-          <h2 className="text-4xl md:text-6xl font-semibold tracking-tight mb-10 text-white max-w-4xl mx-auto">
-            Start with a free, 30 minutes{" "}
+          <h2 className="text-4xl md:text-6xl font-semibold tracking-tight mb-10 text-black max-w-4xl mx-auto">
+            Start with a personalized <br />
             <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
-              growth call
+              kick-off calls
             </span>
           </h2>
 
-          <p className="text-lg text-white/70 mb-12 font-medium max-w-2xl mx-auto">
+          <p className="text-lg text-black/70 mb-12 font-medium max-w-2xl mx-auto">
             Discover how our AI-powered solutions can transform your business.
             operations and accelerate your growth.
           </p>
@@ -32,7 +32,7 @@ const FooterCTA = () => {
             href="https://cal.com/actlify/30min"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-3 bg-white text-black px-6 py-2 rounded-full text-xl font-semibold hover:bg-blue-400/90 transition-all duration-300 hover:scale-105 shadow-2xl"
+            className="group inline-flex items-center gap-3 bg-black text-white px-6 py-2 rounded-full text-md font-semibold transition-all duration-300 hover:scale-105 shadow-2xl"
           >
             Let's talk
             <svg

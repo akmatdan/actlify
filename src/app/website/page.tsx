@@ -6,16 +6,17 @@ import BetaAccessPage from "./components/global/beta-access";
 import ServicesSection from "./components/global/ServicesSection";
 import ClientReviewsSection from "./components/global/ClientReviewsSection";
 import FooterCTA from "./components/global/FooterCTA";
-import { Component as RaycastAnimatedBackground } from "@/components/ui/raycast-animated-blue-background";
+import { AuroraBackground } from "@/components/ui/aurora-background";
 import HeroOverlay from "./components/global/HeroOverlay";
 
 export default function Home() {
   return (
-    <main className="flex flex-col bg-black min-h-screen overflow-x-hidden">
+    <main className="flex flex-col bg-white min-h-screen overflow-x-hidden">
       <Navbar />
       <div className="relative overflow-hidden">
-        <RaycastAnimatedBackground />
-        <HeroOverlay />
+        <AuroraBackground>
+          <HeroOverlay />
+        </AuroraBackground>
       </div>
       <HowItWorksSection />
       <BetaAccessPage />
