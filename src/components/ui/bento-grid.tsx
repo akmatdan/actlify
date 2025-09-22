@@ -89,15 +89,16 @@ function BentoCard({
     <div
       key={index}
       className={cn(
-        "group relative rounded-2xl overflow-hidden transition-all duration-500 cursor-pointer",
+        "group relative rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer",
         "border border-gray-200 bg-white dark:bg-white shadow-lg",
-        "hover:shadow-2xl hover:shadow-gray-300/50 dark:hover:shadow-gray-300/50",
-        "hover:-translate-y-2 hover:scale-[1.02] will-change-transform",
+        "hover:shadow-xl hover:shadow-gray-300/30 dark:hover:shadow-gray-300/30",
+        "hover:-translate-y-0.5 sm:hover:-translate-y-1 hover:scale-[1.005] sm:hover:scale-[1.01] will-change-auto",
         "hover:border-gray-300 dark:hover:border-gray-300",
+        // Responsive column spans
         item.colSpan || "col-span-1",
-        item.colSpan === 2 ? "md:col-span-2" : "",
+        item.colSpan === 2 ? "sm:col-span-2 lg:col-span-2" : "",
         {
-          "shadow-xl shadow-gray-300/40 -translate-y-1 scale-[1.01] border-gray-300":
+          "shadow-xl shadow-gray-300/40 -translate-y-0.5 sm:-translate-y-1 scale-[1.005] sm:scale-[1.01] border-gray-300":
             item.hasPersistentHover,
           "dark:shadow-xl dark:shadow-gray-300/40 dark:border-gray-300":
             item.hasPersistentHover,
@@ -106,31 +107,27 @@ function BentoCard({
       onClick={() => onCardClick(item)}
     >
       {/* Subtle hover overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-gray-50/50 via-transparent to-gray-100/30 dark:from-gray-50/50 dark:via-transparent dark:to-gray-100/30 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-gradient-to-br from-gray-50/30 via-transparent to-gray-100/20 dark:from-gray-50/30 dark:via-transparent dark:to-gray-100/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-      {/* Subtle animated background pattern */}
-      <div
-        className={`absolute inset-0 ${
-          item.hasPersistentHover
-            ? "opacity-100"
-            : "opacity-0 group-hover:opacity-100"
-        } transition-opacity duration-500`}
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.03)_1px,transparent_1px)] dark:bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[length:8px_8px] animate-pulse" />
-      </div>
+      {/* Subtle animated background pattern - only for persistent hover items */}
+      {item.hasPersistentHover && (
+        <div className="absolute inset-0 opacity-100 transition-opacity duration-300">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_1px,transparent_1px)] bg-[length:12px_12px]" />
+        </div>
+      )}
 
-      <div className="relative p-6">
+      <div className="relative p-4 sm:p-5 lg:p-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-50 dark:to-indigo-50 group-hover:from-blue-100 group-hover:to-indigo-100 dark:group-hover:from-blue-100 dark:group-hover:to-indigo-100 transition-all duration-300 shadow-sm border border-blue-100 dark:border-blue-100">
+        <div className="flex items-center justify-between mb-3 sm:mb-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-50 dark:from-gray-50 dark:to-gray-50 group-hover:from-gray-100 group-hover:to-gray-200 dark:group-hover:from-gray-100 dark:group-hover:to-gray-100 transition-all duration-300 shadow-sm border border-gray-100 dark:border-gray-100">
             {item.icon}
           </div>
           <span
             className={cn(
-              "text-xs font-medium px-3 py-1.5 rounded-full",
-              "bg-gradient-to-r from-blue-500 to-indigo-500 dark:from-blue-500 dark:to-indigo-500",
+              "text-xs font-medium px-2 sm:px-3 py-1 sm:py-1.5 rounded-full",
+              "bg-gradient-to-r from-gray-500 to-gray-500 dark:from-gray-500 dark:to-gray-500",
               "text-white dark:text-white shadow-sm",
-              "transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-hover:from-blue-600 group-hover:to-indigo-600 dark:group-hover:from-blue-600 dark:group-hover:to-indigo-600"
+              "transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-hover:from-gray-600 group-hover:to-gray-600 dark:group-hover:from-gray-600 dark:group-hover:to-gray-600"
             )}
           >
             {item.status || "Active"}
@@ -138,27 +135,27 @@ function BentoCard({
         </div>
 
         {/* Content */}
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           <div>
-            <h3 className="font-bold text-gray-900 dark:text-gray-900 tracking-tight text-xl mb-2 group-hover:text-gray-700 dark:group-hover:text-gray-700 transition-colors duration-300">
+            <h3 className="font-bold text-gray-900 dark:text-gray-900 tracking-tight text-lg sm:text-xl mb-2 group-hover:text-gray-700 dark:group-hover:text-gray-700 transition-colors duration-300">
               {item.title}
             </h3>
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-600 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-50 dark:to-gray-100 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-200 shadow-sm">
+            <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-600 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-50 dark:to-gray-100 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-200 shadow-sm">
               {item.meta}
             </span>
           </div>
 
-          <p className="text-sm text-gray-600 dark:text-gray-600 leading-relaxed font-medium">
+          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-600 leading-relaxed font-medium">
             {item.shortDescription}
           </p>
 
           {/* Tags */}
-          <div className="flex items-center justify-between pt-2">
-            <div className="flex items-center space-x-2 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-2 space-y-2 sm:space-y-0">
+            <div className="flex items-center space-x-1 sm:space-x-2 text-xs">
               {item.tags?.slice(0, 2).map((tag, i) => (
                 <span
                   key={i}
-                  className="px-3 py-1.5 rounded-full bg-gradient-to-r from-slate-100 to-gray-100 dark:from-slate-100 dark:to-gray-100 text-slate-700 dark:text-slate-700 font-medium transition-all duration-200 hover:from-slate-200 hover:to-gray-200 dark:hover:from-slate-200 dark:hover:to-gray-200 hover:scale-105 border border-slate-200 dark:border-slate-200 shadow-sm"
+                  className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-slate-100 to-gray-100 dark:from-slate-100 dark:to-gray-100 text-slate-700 dark:text-slate-700 font-medium transition-all duration-200 hover:from-slate-200 hover:to-gray-200 dark:hover:from-slate-200 dark:hover:to-gray-200 hover:scale-105 border border-slate-200 dark:border-slate-200 shadow-sm"
                 >
                   #{tag}
                 </span>
@@ -204,7 +201,7 @@ function BentoGrid({ items = itemsSample }: BentoGridProps) {
 
   return (
     <>
-      <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 max-w-7xl mx-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 p-3 sm:p-4 lg:p-6 max-w-8xl mx-auto">
         {items.map((item, index) => (
           <BentoCard
             key={index}

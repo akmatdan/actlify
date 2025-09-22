@@ -45,7 +45,7 @@ export default function BetaAccessPage() {
           </span>
         </div> */}
         <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-20 text-black leading-[0.9]">
-          <span className="bg-gradient-to-r from-blue-700 via-orange-400 to-blue-400 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-gray-700 via-white-400 to-gray-400 bg-clip-text text-transparent">
             Your partner in AI growth
           </span>
         </h2>
