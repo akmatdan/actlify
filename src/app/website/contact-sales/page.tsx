@@ -87,11 +87,11 @@ const ContactSalesPage = () => {
   return (
     <div className="w-full pt-28 md:pt-36 pb-16 flex justify-center px-4">
       <Toaster position="top-center" />
-      <div className="max-w-2xl w-full text-white">
+      <div className="max-w-2xl w-full text-black">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 text-center">
-          Contact
+          Contact Sales
         </h1>
-        <p className="text-lg text-neutral-400 mb-8 text-center">
+        <p className="text-lg text-gray-600 mb-8 text-center">
           Interested in our Enterprise plan or have custom requirements? Fill
           out the form below, and our sales team will get in touch shortly.
         </p>
@@ -104,12 +104,12 @@ const ContactSalesPage = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel className="text-black">Full Name</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Your Name"
                         {...field}
-                        className="bg-neutral-900 border-neutral-700 placeholder:text-neutral-500"
+                        className="bg-white border-gray-300 placeholder:text-gray-500 focus:border-gray-400"
                       />
                     </FormControl>
                     <FormMessage />
@@ -121,12 +121,12 @@ const ContactSalesPage = () => {
                 name="companyName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Company Name</FormLabel>
+                    <FormLabel className="text-black">Company Name</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Your Company"
                         {...field}
-                        className="bg-neutral-900 border-neutral-700 placeholder:text-neutral-500"
+                        className="bg-white border-gray-300 placeholder:text-gray-500 focus:border-gray-400"
                       />
                     </FormControl>
                     <FormMessage />
@@ -140,13 +140,13 @@ const ContactSalesPage = () => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Work Email</FormLabel>
+                  <FormLabel className="text-black">Work Email</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
                       placeholder="your.email@company.com"
                       {...field}
-                      className="bg-neutral-900 border-neutral-700 placeholder:text-neutral-500"
+                      className="bg-white border-gray-300 placeholder:text-gray-500 focus:border-gray-400"
                     />
                   </FormControl>
                   <FormMessage />
@@ -159,13 +159,15 @@ const ContactSalesPage = () => {
               name="numberOfUsers"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Estimated Number of Users</FormLabel>
+                  <FormLabel className="text-black">
+                    Estimated Number of Users
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       placeholder="e.g., 50"
                       {...field}
-                      className="bg-neutral-900 border-neutral-700 placeholder:text-neutral-500"
+                      className="bg-white border-gray-300 placeholder:text-gray-500 focus:border-gray-400"
                     />
                   </FormControl>
                   <FormMessage />
@@ -178,12 +180,12 @@ const ContactSalesPage = () => {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Message</FormLabel>
+                  <FormLabel className="text-black">Your Message</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="Tell us about your needs..."
                       {...field}
-                      className="resize-none bg-neutral-900 border-neutral-700 placeholder:text-neutral-500"
+                      className="resize-none bg-white border-gray-300 placeholder:text-gray-500 focus:border-gray-400"
                       rows={5}
                     />
                   </FormControl>
@@ -191,7 +193,11 @@ const ContactSalesPage = () => {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              className="w-full bg-black hover:bg-gray-800 text-white"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? "Sending..." : "Send Message"}
             </Button>
           </form>

@@ -18,7 +18,7 @@ const FooterCTA = () => {
 
           <h2 className="text-4xl md:text-6xl font-semibold tracking-tight mb-10 text-black max-w-4xl mx-auto">
             Start with a personalized <br />
-            <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-gray-400 via-white-500 to-gray-900 bg-clip-text text-transparent">
               kick-off calls
             </span>
           </h2>

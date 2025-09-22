@@ -4,11 +4,11 @@ import Footer from "../components/global/Footer";
 
 const TermsPage = () => {
   return (
-    <main className="flex flex-col items-center justify-center bg-black min-h-screen">
+    <main className="flex flex-col items-center justify-center bg-white min-h-screen">
       <Navbar />
-      <div className="flex-grow container mx-auto px-4 py-24 text-white">
+      <div className="flex-grow container mx-auto px-4 py-24 text-black">
         <h1 className="text-4xl font-bold mt-32 mb-8">Terms of Service</h1>
-        <div className="prose prose-invert max-w-none text-neutral-300">
+        <div className="prose max-w-none text-gray-600">
           {/* Add your Terms of Service content here */}
           <p>Welcome to Actlify!</p>
           <p>

@@ -52,7 +52,7 @@ export function CardDetailModal({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center p-4",
+        "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4",
         "bg-black/50 backdrop-blur-sm transition-all duration-300",
         isVisible ? "opacity-100" : "opacity-0"
       )}
@@ -60,43 +60,38 @@ export function CardDetailModal({
     >
       <div
         className={cn(
-          "relative w-full max-w-2xl bg-black/80 dark:bg-black/80 backdrop-blur-md rounded-2xl shadow-2xl",
-          "border border-white/20 dark:border-white/10 overflow-hidden",
-          "transform transition-all duration-300",
+          "relative w-full max-w-2xl bg-white dark:bg-white rounded-xl sm:rounded-2xl shadow-2xl",
+          "border border-gray-200 dark:border-gray-200 overflow-hidden",
+          "transform transition-all duration-300 max-h-[90vh] overflow-y-auto",
           isVisible ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative p-6 border-b border-white/20 dark:border-white/10">
+        <div className="relative p-4 sm:p-6 border-b border-gray-200 dark:border-gray-200">
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 p-2 rounded-lg hover:bg-white/10 dark:hover:bg-white/5 transition-colors"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-100 transition-colors"
           >
-            <X className="w-5 h-5 text-white/80" />
+            <X className="w-5 h-5 text-gray-600 dark:text-gray-600" />
           </button>
 
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-black/60 dark:bg-black/60 backdrop-blur-sm border border-white/20">
+          <div className="flex items-start gap-3 sm:gap-4 pr-8">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center bg-gray-100 dark:bg-gray-100 border border-gray-200 dark:border-gray-200">
               {card.icon}
             </div>
             <div className="flex-1">
-              <div className="flex items-center gap-3 mb-2">
-                <h2 className="text-2xl font-bold text-white dark:text-white">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-2">
+                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-gray-900">
                   {card.title}
                 </h2>
-                {card.status && (
-                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-black/60 dark:bg-black/60 text-white/90 dark:text-white/90 border border-white/20 backdrop-blur-sm">
-                    {card.status}
-                  </span>
-                )}
               </div>
               {card.meta && (
-                <p className="text-sm text-white/70 dark:text-white/70 mb-3">
+                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-600 mb-3 bg-gray-50 dark:bg-gray-50 px-3 py-1.5 rounded-full inline-block border border-gray-200 dark:border-gray-200">
                   {card.meta}
                 </p>
               )}
-              <p className="text-white/80 dark:text-white/80 leading-relaxed">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed">
                 {card.shortDescription}
               </p>
             </div>
@@ -104,73 +99,73 @@ export function CardDetailModal({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
           {card.problem && (
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                <h3 className="text-lg font-semibold text-white dark:text-white">
+                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
                   Problem
                 </h3>
               </div>
-              <p className="text-white/80 dark:text-white/80 leading-relaxed pl-4">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed pl-4">
                 {card.problem}
               </p>
             </div>
           )}
 
           {card.solution && (
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                <h3 className="text-lg font-semibold text-white dark:text-white">
+                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
                   Solution
                 </h3>
               </div>
-              <p className="text-white/80 dark:text-white/80 leading-relaxed pl-4">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed pl-4">
                 {card.solution}
               </p>
             </div>
           )}
 
           {card.benefit && (
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                <h3 className="text-lg font-semibold text-white dark:text-white">
+                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
                   Benefit
                 </h3>
               </div>
-              <p className="text-white/80 dark:text-white/80 leading-relaxed pl-4 font-medium">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed pl-4 font-medium">
                 {card.benefit}
               </p>
             </div>
           )}
 
           {card.howWeDoIt && (
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                <h3 className="text-lg font-semibold text-white dark:text-white">
+                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
                   How we do it
                 </h3>
               </div>
-              <p className="text-white/80 dark:text-white/80 leading-relaxed pl-4">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed pl-4">
                 {card.howWeDoIt}
               </p>
             </div>
           )}
 
           {card.tags && card.tags.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-white dark:text-white">
+            <div className="space-y-2 sm:space-y-3">
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
                 Tags
               </h3>
               <div className="flex flex-wrap gap-2">
                 {card.tags.map((tag, index) => (
                   <span
                     key={index}
-                    className="px-3 py-1 text-sm rounded-lg bg-black/60 dark:bg-black/60 text-white/90 dark:text-white/90 border border-white/20 backdrop-blur-sm"
+                    className="px-3 py-1.5 text-xs font-medium rounded-full bg-gray-50 dark:bg-gray-50 text-gray-700 dark:text-gray-700 border border-gray-200 dark:border-gray-200"
                   >
                     #{tag}
                   </span>

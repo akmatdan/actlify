@@ -30,20 +30,20 @@ interface BentoItem {
 
 const PROBLEM_CARDS: BentoItem[] = [
   {
-    title: "Missed Leads & Slow Follow-Up",
-    meta: "40%+ lost",
+    title: "Quality leads generation & follow-up",
+    meta: "Generation",
     shortDescription:
-      "40%+ of SMB leads never get a response, or it takes days to follow up.",
+      "Quality leads are the lifeblood of your business. We generate them for you.",
     problem:
-      "40%+ of SMB leads never get a response, or it takes days to follow up.",
-    solution: "Instant AI follow-ups by SMS, WhatsApp, and email.",
+      "Quality leads are the lifeblood of your business. We generate them for you.",
+    solution: "Scraping + AI follow-ups by SMS, WhatsApp, and email.",
     howWeDoIt:
-      "Using HubSpot + n8n automations + Twilio, every new lead gets an instant personalized response and is pushed into your CRM.",
+      "Using Apify + n8n automations + Twilio, every new lead gets an instant personalized response and is pushed into your CRM. Scraping is used to find new leads.",
     benefit:
       "More booked calls, zero wasted leads, and you look more professional.",
     icon: <PhoneIcon className="w-5 h-5 text-red-500" />,
     status: "Critical",
-    tags: ["Leads", "Follow-up", "AI"],
+    tags: ["Scraping", "Leads", "Follow-up", "AI", "Nurturing"],
     colSpan: 2,
     hasPersistentHover: true,
     cta: "Get Started",
@@ -141,9 +141,13 @@ const ServicesSection = () => {
       id="services"
       className="relative w-full bg-white text-black py-32 overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 relative z-10">
-        <h2 className="text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight mb-16 text-black leading-tight">
-          I'm solving the problems that slow down your business.
+      <div className="mx-auto max-w-7xl px-6 sm:px-6 md:px-8 lg:px-12 xl:px-16 relative z-10">
+        <h2 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight mb-16 text-black leading-tight px-6">
+          Services
+          <br />
+          <span className="text-gray-500 text-2xl max-w-4xl mx-auto">
+            We're solving the problems that slow down your business.
+          </span>
         </h2>
 
         <BentoGrid items={PROBLEM_CARDS} />

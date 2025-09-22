@@ -1,13 +1,27 @@
 import Navbar from "./components/global/navbar";
 import HowItWorksSection from "./components/global/HowItWorksSection";
 import Footer from "./components/global/Footer";
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import BetaAccessPage from "./components/global/beta-access";
 import ServicesSection from "./components/global/ServicesSection";
-import ClientReviewsSection from "./components/global/ClientReviewsSection";
 import FooterCTA from "./components/global/FooterCTA";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import HeroOverlay from "./components/global/HeroOverlay";
+import ResultsSection from "./components/global/ResultsSection";
+
+// Lazy load heavy components
+const Features = lazy(() =>
+  import("@/components/ui/features-8").then((module) => ({
+    default: module.Features,
+  }))
+);
+
+// Loading component for lazy loaded sections
+const LoadingSpinner = () => (
+  <div className="flex justify-center items-center py-16">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+  </div>
+);
 
 export default function Home() {
   return (
@@ -21,7 +35,10 @@ export default function Home() {
       <HowItWorksSection />
       <BetaAccessPage />
       <ServicesSection />
-      {/* <ClientReviewsSection /> */}
+      <ResultsSection />
+      <Suspense fallback={<LoadingSpinner />}>
+        <Features />
+      </Suspense>
       <FooterCTA />
       <Footer />
     </main>

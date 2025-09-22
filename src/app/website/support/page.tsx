@@ -31,7 +31,7 @@ const SupportPage = () => {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-black text-white pt-20">
+    <div className="flex flex-col min-h-screen bg-white text-black pt-20">
       <Navbar /> {/* Add Navbar */}
       <main className="flex-grow">
         {" "}
@@ -41,7 +41,7 @@ const SupportPage = () => {
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-center mb-12">
               Support Center
             </h1>
-            <p className="text-lg text-neutral-400 text-center mb-10">
+            <p className="text-lg text-gray-600 text-center mb-10">
               Need help with your automation systems or want to request a new
               workflow? Our team is here to support your B2B growth every step
               of the way.
@@ -52,14 +52,14 @@ const SupportPage = () => {
               <h2 className="text-2xl font-semibold mb-4 text-center">
                 Contact Us
               </h2>
-              <p className="text-neutral-400 text-center mb-6">
+              <p className="text-gray-600 text-center mb-6">
                 Have a question not answered here? Reach out to our automation
                 support team.
               </p>
               <div className="flex justify-center">
                 <a
                   href="mailto:support@actlify.com" // Placeholder email
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-white hover:bg-neutral-700 transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 border border-gray-200 rounded-lg text-black hover:bg-gray-200 transition-colors"
                 >
                   <Mail size={18} />
                   <span>support@actlify.com</span>
@@ -76,13 +76,13 @@ const SupportPage = () => {
                 {faqs.map((faq, index) => (
                   <Card
                     key={index}
-                    className="bg-neutral-900 border-neutral-800 text-white"
+                    className="bg-gray-50 border-gray-200 text-black"
                   >
                     <CardHeader>
                       <CardTitle className="text-lg">{faq.question}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-neutral-300">{faq.answer}</p>
+                      <p className="text-gray-600">{faq.answer}</p>
                     </CardContent>
                   </Card>
                 ))}
@@ -90,19 +90,19 @@ const SupportPage = () => {
             </section>
 
             {/* Resources Section */}
-            <section>
+            {/* <section>
               <h2 className="text-2xl font-semibold mb-4 text-center">
                 Other Resources
               </h2>
               <div className="flex justify-center">
                 <Link href="/website/documentation" legacyBehavior>
-                  <a className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-white hover:bg-neutral-700 transition-colors">
+                  <a className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 border border-gray-200 rounded-lg text-black hover:bg-gray-200 transition-colors">
                     <BookOpen size={18} />
                     <span>View Documentation</span>
                   </a>
                 </Link>
               </div>
-            </section>
+            </section> */}
           </div>
         </div>
       </main>
