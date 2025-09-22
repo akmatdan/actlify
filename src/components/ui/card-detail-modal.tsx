@@ -119,7 +119,7 @@ export function CardDetailModal({
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
-                  Solution
+                  My approach
                 </h3>
               </div>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed pl-4">
@@ -133,7 +133,7 @@ export function CardDetailModal({
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
-                  Benefit
+                  What you'll get
                 </h3>
               </div>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed pl-4 font-medium">
@@ -147,7 +147,7 @@ export function CardDetailModal({
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-900">
-                  How we do it
+                  How we can help
                 </h3>
               </div>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-600 leading-relaxed pl-4">

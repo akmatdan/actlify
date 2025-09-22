@@ -55,7 +55,7 @@ const Footer = () => {
                   Actlify.
                 </div>
                 <div className="text-purple-300 font-medium text-sm">
-                  Senior automation partner
+                  Technical growth partner
                 </div>
               </div>
             </div>

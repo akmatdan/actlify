@@ -36,43 +36,43 @@ interface BentoGridProps {
 
 const itemsSample: BentoItem[] = [
   {
-    title: "Missed Leads & Slow Follow-Up",
-    meta: "40%+ lost",
+    title: "Lead Generation & Follow-up",
+    meta: "Learning Focus",
     shortDescription:
-      "40%+ of SMB leads never get a response, or it takes days to follow up.",
+      "Help you find and nurture potential customers with automated systems.",
     icon: <TrendingUp className="w-4 h-4 text-blue-600" />,
-    status: "Critical",
-    tags: ["Leads", "Follow-up", "Response"],
+    status: "Beginner Friendly",
+    tags: ["Leads", "Follow-up", "Automation", "Learning"],
     colSpan: 2,
     hasPersistentHover: true,
   },
   {
-    title: "Wasted Ad Spend",
-    meta: "Low ROI",
+    title: "Improving Ad ROI",
+    meta: "Cost Savings",
     shortDescription:
-      "You pay for ads, but most clicks don't convert into paying customers.",
+      "Help you get better results from your existing ad spend.",
     icon: <CheckCircle className="w-4 h-4 text-emerald-600" />,
-    status: "High Impact",
-    tags: ["Ads", "ROI", "Conversion"],
+    status: "Practical",
+    tags: ["Ads", "ROI", "Tracking"],
   },
   {
-    title: "Talking to the Wrong Customers",
-    meta: "Time waste",
+    title: "Better Lead Qualification",
+    meta: "Time Saver",
     shortDescription:
-      "Your sales team spends hours with people who have no budget or intent.",
+      "Help you identify which leads are worth your time before you talk to them.",
     icon: <Video className="w-4 h-4 text-purple-600" />,
-    status: "Efficiency",
-    tags: ["Qualification", "Filtering", "Sales"],
+    status: "Simple Setup",
+    tags: ["Qualification", "Forms", "Efficiency"],
     colSpan: 2,
   },
   {
-    title: "Time Lost on Repetitive Tasks",
-    meta: "20+ hrs/month",
+    title: "Automating Repetitive Tasks",
+    meta: "Time Saver",
     shortDescription:
-      "Staff waste hours scheduling calls, sending reminders, and updating spreadsheets.",
+      "Help you automate the boring, repetitive work that eats up your time.",
     icon: <Globe className="w-4 h-4 text-orange-600" />,
-    status: "Automation",
-    tags: ["Automation", "Efficiency", "Time"],
+    status: "Beginner Level",
+    tags: ["Automation", "Efficiency", "Time-saving"],
   },
 ];
 
@@ -125,12 +125,12 @@ function BentoCard({
           <span
             className={cn(
               "text-xs font-medium px-2 sm:px-3 py-1 sm:py-1.5 rounded-full",
-              "bg-gradient-to-r from-gray-500 to-gray-500 dark:from-gray-500 dark:to-gray-500",
-              "text-white dark:text-white shadow-sm",
-              "transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-hover:from-gray-600 group-hover:to-gray-600 dark:group-hover:from-gray-600 dark:group-hover:to-gray-600"
+              "bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-100 dark:to-gray-200",
+              "text-gray-700 dark:text-gray-700 shadow-sm border border-gray-300 dark:border-gray-300",
+              "transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-hover:from-gray-200 group-hover:to-gray-300 dark:group-hover:from-gray-200 dark:group-hover:to-gray-300"
             )}
           >
-            {item.status || "Active"}
+            {item.status || "Available"}
           </span>
         </div>
 
@@ -175,7 +175,7 @@ function BentoCard({
 
       {/* Bottom accent border */}
       <div
-        className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-200 via-indigo-300 to-blue-200 dark:from-blue-200 dark:via-indigo-300 dark:to-blue-200 ${
+        className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-200 dark:via-gray-300 dark:to-gray-200 ${
           item.hasPersistentHover
             ? "opacity-100"
             : "opacity-0 group-hover:opacity-100"

@@ -11,31 +11,31 @@ const HowItWorksSection = () => {
         "We dive deep into your business, analyzing current performance, identifying growth opportunities, and mapping your customer journey.",
       icon: Target,
       glowColor: "blue" as const,
-      stats: "10+ companies invested with measurable returns",
+      stats: "Secure contract",
     },
     {
-      title: "AI-Powered Strategy",
+      title: "Custom Strategy",
       description:
-        "Our proprietary AI framework creates a customized growth strategy tailored to your specific market, audience, and business goals.",
+        "Our proprietary process creates a customized growth strategy tailored to your specific market, audience, and business goals.",
       icon: Zap,
       glowColor: "purple" as const,
-      stats: "95% accuracy rate",
+      stats: "Smart strategy",
     },
     {
-      title: "Implementation & Scale",
+      title: "Implementation",
       description:
-        "We execute the strategy using our proven systems, monitoring performance and optimizing for maximum ROI and sustainable growth.",
+        "We execute the strategy using systems, monitoring performance and optimizing for maximum ROI and sustainable growth.",
       icon: TrendingUp,
       glowColor: "green" as const,
-      stats: "150% average ROI",
+      stats: "Weekly update",
     },
     {
-      title: "Team & Training",
+      title: "Training",
       description:
         "We build and train you and your internal team on our systems, ensuring long-term success and knowledge transfer for continued growth. Weekly check-ins and support.",
       icon: Users,
       glowColor: "orange" as const,
-      stats: "5+ trained teams",
+      stats: "Cancel anytime",
     },
   ];
 
@@ -55,7 +55,7 @@ const HowItWorksSection = () => {
 
         <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-20 text-black leading-[0.9]">
           {" "}
-          <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-gray-900 via-gray-500 to-gray-500 bg-clip-text text-transparent">
             Our Process
           </span>
         </h2>

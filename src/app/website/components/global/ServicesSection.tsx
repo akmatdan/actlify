@@ -30,108 +30,111 @@ interface BentoItem {
 
 const PROBLEM_CARDS: BentoItem[] = [
   {
-    title: "Quality leads generation & follow-up",
-    meta: "Generation",
+    title: "Lead Generation & Follow-up",
+    meta: "Learning Focus",
     shortDescription:
-      "Quality leads are the lifeblood of your business. We generate them for you.",
+      "Help you find and nurture potential customers with automated systems.",
     problem:
-      "Quality leads are the lifeblood of your business. We generate them for you.",
-    solution: "Scraping + AI follow-ups by SMS, WhatsApp, and email.",
+      "Finding quality leads and following up consistently is time-consuming and often inconsistent.",
+    solution:
+      "Simple automation tools for lead finding and follow-up sequences.",
     howWeDoIt:
-      "Using Apify + n8n automations + Twilio, every new lead gets an instant personalized response and is pushed into your CRM. Scraping is used to find new leads.",
+      "I'll help you set up basic lead generation tools and automated email/SMS sequences using platforms like Zapier, Mailchimp, and simple scraping tools.",
     benefit:
-      "More booked calls, zero wasted leads, and you look more professional.",
+      "More consistent lead flow and follow-up without manual work every day.",
     icon: <PhoneIcon className="w-5 h-5 text-red-500" />,
-    status: "Critical",
-    tags: ["Scraping", "Leads", "Follow-up", "AI", "Nurturing"],
+    status: "Beginner Friendly",
+    tags: ["Leads", "Follow-up", "Automation", "Learning"],
     colSpan: 2,
     hasPersistentHover: true,
-    cta: "Get Started",
+    cta: "Let's Try This",
   },
   {
-    title: "Wasted Ad Spend",
-    meta: "Low ROI",
+    title: "Improving Ad ROI",
+    meta: "Cost Savings",
     shortDescription:
-      "You pay for ads, but most clicks don't convert into paying customers.",
+      "Help you get better results from your existing ad spend.",
     problem:
-      "You pay for ads, but most clicks don't convert into paying customers.",
+      "You're spending money on ads but not seeing the conversions you expected.",
     solution:
-      "Smart nurture campaigns that warm leads until they're ready to buy.",
+      "Simple tracking and follow-up systems to convert more of your ad traffic.",
     howWeDoIt:
-      "We set up HubSpot workflows + Mailchimp/ActiveCampaign email drips that trigger every 2–4 weeks, paired with remarketing ads.",
+      "I'll help you set up basic conversion tracking and simple email nurture sequences to follow up with people who clicked your ads but didn't buy immediately.",
     benefit:
-      "Double your ROI on ad spend by converting more of the traffic you're already paying for.",
+      "Better use of your existing ad budget by converting more visitors into customers.",
     icon: <DollarSignIcon className="w-5 h-5 text-orange-500" />,
-    status: "High Impact",
-    tags: ["Ads", "ROI", "Nurturing"],
-    cta: "Learn More",
+    status: "Practical",
+    tags: ["Ads", "ROI", "Tracking"],
+    cta: "Explore This",
   },
   {
-    title: "Talking to the Wrong Customers",
-    meta: "Time waste",
+    title: "Better Lead Qualification",
+    meta: "Time Saver",
     shortDescription:
-      "Your sales team spends hours with people who have no budget or intent.",
+      "Help you identify which leads are worth your time before you talk to them.",
     problem:
-      "Your sales team spends hours with people who have no budget or intent.",
-    solution: "Automatic lead scoring and qualification.",
+      "You're spending time talking to people who aren't serious about buying.",
+    solution: "Simple forms and questions to pre-qualify leads.",
     howWeDoIt:
-      "HubSpot lead scoring + Clearbit enrichment + AI filters qualify each lead. Only the 'hot' ones are sent to sales.",
+      "I'll help you create better lead capture forms and simple qualification processes to filter out time-wasters before they reach your sales team.",
     benefit:
-      "Sales team spends time only on buyers → higher close rates and less wasted effort.",
+      "Your team spends time only on serious prospects, leading to better conversion rates.",
     icon: <UsersIcon className="w-5 h-5 text-yellow-500" />,
-    status: "Efficiency",
-    tags: ["Qualification", "Filtering", "AI"],
-    cta: "See How",
+    status: "Simple Setup",
+    tags: ["Qualification", "Forms", "Efficiency"],
+    cta: "Start Here",
   },
   {
-    title: "Time Lost on Repetitive Tasks",
-    meta: "20+ hrs/month",
+    title: "Automating Repetitive Tasks",
+    meta: "Time Saver",
     shortDescription:
-      "Staff waste hours scheduling calls, sending reminders, and updating spreadsheets.",
+      "Help you automate the boring, repetitive work that eats up your time.",
     problem:
-      "Staff waste hours scheduling calls, sending reminders, and updating spreadsheets.",
-    solution: "Automate admin with AI workflows.",
+      "You're spending too much time on admin tasks like scheduling, reminders, and data entry.",
+    solution: "Simple automation tools to handle routine tasks.",
     howWeDoIt:
-      "Calendly + HubSpot + n8n automate booking, reminders, and pipeline updates — no manual input needed.",
+      "I'll help you set up basic automations using tools like Zapier, Calendly, and simple scripts to handle scheduling, follow-ups, and data updates automatically.",
     benefit:
-      "Save 20+ hours/month per employee → cut payroll costs or free your team to focus on growth.",
+      "Free up your time for more important work and reduce human error in routine tasks.",
     icon: <ClockIcon className="w-5 h-5 text-blue-500" />,
-    status: "Automation",
-    tags: ["Automation", "Efficiency", "CRM"],
+    status: "Beginner Level",
+    tags: ["Automation", "Efficiency", "Time-saving"],
     colSpan: 2,
-    cta: "Automate Now",
+    cta: "Let's Automate",
   },
   {
-    title: "No Visibility Into What's Working",
-    meta: "Blind spots",
+    title: "Basic Business Tracking",
+    meta: "Insights",
     shortDescription:
-      "You don't know where leads are coming from, which campaigns are working, or why sales are stuck.",
+      "Help you understand what's working and what's not in your business.",
     problem:
-      "You don't know where leads are coming from, which campaigns are working, or why sales are stuck.",
-    solution: "Centralized reporting dashboards.",
+      "You're not sure which marketing efforts are bringing in customers or where to focus your time.",
+    solution: "Simple tracking and reporting systems.",
     howWeDoIt:
-      "Google Data Studio / Looker + HubSpot API + n8n to pull data from ads, CRM, and website → one live dashboard.",
-    benefit: "See ROI in real time and make smarter growth decisions.",
+      "I'll help you set up basic analytics using Google Analytics, simple spreadsheets, and basic reporting tools to track your leads, conversions, and ROI.",
+    benefit: "Make better decisions based on actual data instead of guessing.",
     icon: <BarChart3Icon className="w-5 h-5 text-green-500" />,
-    status: "Analytics",
-    tags: ["Dashboard", "Analytics", "ROI"],
+    status: "Essential",
+    tags: ["Analytics", "Tracking", "Insights"],
     colSpan: 2,
-    cta: "View Demo",
+    cta: "Get Tracking",
   },
   {
-    title: "Leads Dropping After First Contact",
-    meta: "Ghosting",
+    title: "Better Lead Follow-up",
+    meta: "Conversion",
     shortDescription:
-      "Even when you get leads, they ghost after 1 email or call.",
-    problem: "Even when you get leads, they ghost after 1 email or call.",
-    solution: "Multi-channel, persistent follow-ups that feel human.",
+      "Help you stay in touch with leads who don't respond immediately.",
+    problem:
+      "Leads often don't respond to your first contact and you lose track of them.",
+    solution: "Simple follow-up sequences that keep you top of mind.",
     howWeDoIt:
-      "AI agent (OpenAI + n8n + HubSpot) sends friendly reminders, WhatsApp nudges, and 'value emails' monthly until they book or close.",
-    benefit: "More leads turn into customers, without you chasing them.",
+      "I'll help you create email sequences and simple reminder systems to follow up with leads over time, so you don't lose potential customers.",
+    benefit:
+      "Turn more leads into customers by staying in touch without being pushy.",
     icon: <HandshakeIcon className="w-5 h-5 text-purple-500" />,
-    status: "Retention",
-    tags: ["Follow-up", "Retention", "AI"],
-    cta: "Fix This",
+    status: "Proven Method",
+    tags: ["Follow-up", "Retention", "Conversion"],
+    cta: "Improve This",
   },
 ];
 
@@ -143,10 +146,10 @@ const ServicesSection = () => {
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-6 md:px-8 lg:px-12 xl:px-16 relative z-10">
         <h2 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight mb-16 text-black leading-tight px-6">
-          Services
+          What we can help with
           <br />
           <span className="text-gray-500 text-2xl max-w-4xl mx-auto">
-            We're solving the problems that slow down your business.
+            Let's tackle these common business challenges together.
           </span>
         </h2>
 
