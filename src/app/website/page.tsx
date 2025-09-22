@@ -8,6 +8,7 @@ import FooterCTA from "./components/global/FooterCTA";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import HeroOverlay from "./components/global/HeroOverlay";
 import ResultsSection from "./components/global/ResultsSection";
+import HeroSection from "./components/global/HeroSection";
 
 // Lazy load heavy components
 const Features = lazy(() =>
@@ -32,8 +33,10 @@ export default function Home() {
           <HeroOverlay />
         </AuroraBackground>
       </div>
-      <HowItWorksSection />
+      {/* <HeroSection /> */}
+
       <BetaAccessPage />
+      <HowItWorksSection />
       <ServicesSection />
       <ResultsSection />
       <Suspense fallback={<LoadingSpinner />}>

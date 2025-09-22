@@ -41,20 +41,21 @@ const Navbar = (props: Props) => {
         <ul className="flex items-center gap-6 xl:gap-8 list-none">
           <li>
             <button
-              onClick={() => scrollToSection("case-studies")}
-              className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
-            >
-              Our Process
-            </button>
-          </li>
-          <li>
-            <button
               onClick={() => scrollToSection("about")}
               className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               About
             </button>
           </li>
+          <li>
+            <button
+              onClick={() => scrollToSection("case-studies")}
+              className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
+            >
+              Our Process
+            </button>
+          </li>
+
           <li>
             <button
               onClick={() => scrollToSection("services")}
@@ -126,20 +127,21 @@ const Navbar = (props: Props) => {
           <ul className="flex flex-col items-center gap-6 list-none p-6">
             <li>
               <button
-                onClick={() => scrollToSection("case-studies")}
-                className="text-white hover:text-white/70 transition-colors text-lg font-medium"
-              >
-                How we work
-              </button>
-            </li>
-            <li>
-              <button
                 onClick={() => scrollToSection("about")}
                 className="text-white hover:text-white/70 transition-colors text-lg font-medium"
               >
                 About
               </button>
             </li>
+            <li>
+              <button
+                onClick={() => scrollToSection("case-studies")}
+                className="text-white hover:text-white/70 transition-colors text-lg font-medium"
+              >
+                How we work
+              </button>
+            </li>
+
             <li>
               <button
                 onClick={() => scrollToSection("services")}

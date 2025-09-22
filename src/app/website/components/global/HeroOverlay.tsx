@@ -26,8 +26,8 @@ const HeroOverlay = () => {
 
             {/* Minimal Description */}
             <p className="text-lg text-slate-600 max-w-md leading-relaxed">
-              We help B2B companies generate 50+ qualified leads monthly through
-              AI-powered outreach, automated follow-ups, and intelligent lead
+              We help B2B companies scale and grow through AI-powered
+              automation, strategic implementation, and intelligent lead
               scoring.
             </p>
 
@@ -77,11 +77,11 @@ const HeroOverlay = () => {
         {/* Bottom Stats - Minimal */}
         <div className="absolute bottom-8 left-6 lg:left-12">
           <div className="flex items-center gap-8 text-sm text-slate-400">
-            <div>20+ Qualified Leads/Month</div>
+            <div>150% Average ROI</div>
             <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
-            <div>3x Faster Sales Cycle</div>
+            <div>95% Accuracy Rate</div>
             <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
-            <div>40% Higher Close Rate</div>
+            <div>5+ Trained Teams</div>
           </div>
         </div>
       </div>

@@ -4,22 +4,22 @@ import Link from "next/link";
 const ResultsSection = () => {
   const results = [
     {
-      title: "50+",
-      subtitle: "SaaS Projects Delivered",
+      title: "5+",
+      subtitle: "SaaS Projects Built",
       description:
-        "Complete end-to-end SaaS development from concept to deployment with modern tech stacks and scalable architectures",
+        "Full-stack web applications with modern frameworks like Next.js, React, and Node.js for small to medium businesses",
     },
     {
-      title: "100+",
+      title: "20+",
       subtitle: "API Integrations",
       description:
-        "Seamless third-party integrations with payment gateways, authentication providers, and business tools",
+        "Connecting SaaS applications with payment systems, authentication, and third-party services using REST APIs",
     },
     {
-      title: "99.9%",
-      subtitle: "Uptime Guarantee",
+      title: "95%",
+      subtitle: "Client Satisfaction",
       description:
-        "Enterprise-grade infrastructure with automated monitoring, backups, and disaster recovery",
+        "Building long-term relationships with clients through transparent communication and continuous improvement",
     },
   ];
 
@@ -31,9 +31,10 @@ const ResultsSection = () => {
             SaaS development
           </h2>
           <p className="text-xl text-gray-600 max-w-4xl mx-auto mb-12">
-            Full-stack SaaS development services including custom APIs, user
-            authentication, real-time collaboration, payment processing,
-            analytics dashboards, and AI-powered automation workflows
+            Building custom SaaS applications for small to medium businesses
+            using modern web technologies. From simple web apps to complex
+            business automation platforms, we help you digitize and scale your
+            operations.
           </p>
 
           {/* Results Grid */}
