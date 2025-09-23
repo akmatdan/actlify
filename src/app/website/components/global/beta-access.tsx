@@ -73,17 +73,17 @@ export default function BetaAccessPage() {
               </div>
               <p className="text-gray-700 leading-relaxed text-lg">
                 A full-stack developer and automation specialist, Daniel has
-                been building AI-powered solutions since 2022. He's helped 15+
+                been building AI-powered solutions since 2020. He's helped 15+
                 businesses reduce manual work by 60-80% through intelligent
-                automation, saving them thousands of hours and significantly
-                improving their operational efficiency.
+                automation, increasing their revenue and significantly improving
+                their operational efficiency.
               </p>
               <p className="text-gray-700 leading-relaxed">
                 His expertise spans modern web technologies (Next.js, React,
-                Node.js) and AI integration tools (OpenAI, Zapier, n8n). Daniel
-                combines technical depth with business acumen, delivering
+                Node.js) and AI integration tools (OpenAI, Zapier, n8n, MCP,
+                etc). Daniel combines technical depth with business, delivering
                 solutions that not only work technically but drive real business
-                results and ROI.
+                results and high ROI.
               </p>
             </div>
           </div>
@@ -121,10 +121,10 @@ export default function BetaAccessPage() {
                 Ready to transform your business with AI?
               </h3>
               <p className="text-gray-700 text-lg mb-6">
-                Join 15+ businesses that have already reduced manual work by
-                60-80% through intelligent automation. Let's discuss your
-                specific needs and build a solution that delivers real ROI for
-                your business.
+                Join 15+ businesses that have already increased their revenue
+                through intelligent automation. Let's discuss your specific
+                needs and build a solution that delivers real ROI for your
+                business.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
