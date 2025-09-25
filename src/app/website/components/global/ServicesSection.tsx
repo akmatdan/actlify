@@ -30,59 +30,42 @@ interface BentoItem {
 
 const PROBLEM_CARDS: BentoItem[] = [
   {
-    title: "Lead Generation & Follow-up",
-    meta: "Learning Focus",
+    title: "RAG Agent",
+    meta: "ChatGPT that hooked up to your company",
     shortDescription:
-      "Help you find and nurture potential customers with automated systems.",
+      "You dont know what's happening in your company. Retrieval Augmented Generation agent that can help you get better results from your existing company data, documents, accounting, financials, and more.",
     problem:
-      "Finding quality leads and following up consistently is time-consuming and often inconsistent.",
+      "You dont know what's happening in your company. You're not sure what's working and what's not.",
     solution:
-      "Simple automation tools for lead finding and follow-up sequences.",
+      "Simple RAG agent that can answer questions about your company data, documents, accounting, financials, and more.",
     howWeDoIt:
-      "I'll help you set up basic lead generation tools and automated email/SMS sequences using platforms like Zapier, Mailchimp, and simple scraping tools.",
+      "We'll help you set up RAG agent that we will customize and train. We will also set up a simple UI for you to ask questions and get answers. You can use Slack, Telegram, or any other messaging app to ask questions and get answers.",
     benefit:
-      "More consistent lead flow and follow-up without manual work every day.",
-    icon: <PhoneIcon className="w-5 h-5 text-red-500" />,
-    status: "Beginner Friendly",
-    tags: ["Leads", "Follow-up", "Automation", "Learning"],
-    colSpan: 2,
-    hasPersistentHover: true,
-    cta: "Let's Try This",
-  },
-  {
-    title: "Improving Ad ROI",
-    meta: "Cost Savings",
-    shortDescription:
-      "Help you get better results from your existing ad spend.",
-    problem:
-      "You're spending money on ads but not seeing the conversions you expected.",
-    solution:
-      "Simple tracking and follow-up systems to convert more of your ad traffic.",
-    howWeDoIt:
-      "I'll help you set up basic conversion tracking and simple email nurture sequences to follow up with people who clicked your ads but didn't buy immediately.",
-    benefit:
-      "Better use of your existing ad budget by converting more visitors into customers.",
+      "Better use of your existing company data, documents understanding, accounting insights, financials reports, and more. It will be base for other your agents to use (Lead Generation, Sales, Marketing, and more).",
     icon: <DollarSignIcon className="w-5 h-5 text-orange-500" />,
     status: "Practical",
-    tags: ["Ads", "ROI", "Tracking"],
+    tags: ["RAG", "AI", "Automation"],
+    colSpan: 2,
+    hasPersistentHover: true,
     cta: "Explore This",
   },
   {
-    title: "Better Lead Qualification",
-    meta: "Time Saver",
+    title: "Lead Generation automation",
+    meta: "Using AI tools",
     shortDescription:
-      "Help you identify which leads are worth your time before you talk to them.",
+      "You are not finding quality leads and following up consistently. Help you find and nurture potential customers with automated systems.",
     problem:
-      "You're spending time talking to people who aren't serious about buying.",
-    solution: "Simple forms and questions to pre-qualify leads.",
+      "You're not sure which marketing efforts are bringing in customers or where to focus your time. You dont have CRM and dont understand what's working and what's not with your customers.",
+    solution:
+      "Simple automation tools for lead finding and follow-up sequences. We'll research on each customer and customize our approach for each customer.",
     howWeDoIt:
-      "I'll help you create better lead capture forms and simple qualification processes to filter out time-wasters before they reach your sales team.",
+      "We'll scrape websites, LinkedIn, and other sources to find potential customers automatically. We resarch on each customer and customize our approach for each customer. Connect result to your CRM, or use our own CRM. We can also set up automated email/SMS sequences to follow up with potential customers.",
     benefit:
-      "Your team spends time only on serious prospects, leading to better conversion rates.",
-    icon: <UsersIcon className="w-5 h-5 text-yellow-500" />,
-    status: "Simple Setup",
-    tags: ["Qualification", "Forms", "Efficiency"],
-    cta: "Start Here",
+      "More consistent quality lead flow and follow-up without manual work every day. You can focus on other things and let the AI do the work for you. Gold stan out approach is unique outreach for each customer. It is makes your more money, more sales, and more customers. It is more efficient and more effective.",
+    icon: <PhoneIcon className="w-5 h-5 text-red-500" />,
+    status: "Beginner Friendly",
+    tags: ["Leads", "Follow-up", "Automation", "Learning"],
+    cta: "Let's Try This",
   },
   {
     title: "Automating Repetitive Tasks",
@@ -99,43 +82,61 @@ const PROBLEM_CARDS: BentoItem[] = [
     icon: <ClockIcon className="w-5 h-5 text-blue-500" />,
     status: "Beginner Level",
     tags: ["Automation", "Efficiency", "Time-saving"],
-    colSpan: 2,
     cta: "Let's Automate",
   },
   {
-    title: "Basic Business Tracking",
-    meta: "Insights",
+    title: "Voice Agent",
+    meta: "Support Agent for your business",
     shortDescription:
-      "Help you understand what's working and what's not in your business.",
+      "Outbound and inbound voice agent that as receprionist. Premium service of ElevenLabs voice which is most natural voice. ",
     problem:
-      "You're not sure which marketing efforts are bringing in customers or where to focus your time.",
-    solution: "Simple tracking and reporting systems.",
+      "No clients - no money. You're spending time talking to people who aren't serious about buying. You're not sure which marketing efforts are bringing in customers or where to focus your time. You dont have CRM and dont understand what's working and what's not. with your customers.",
+    solution: "Simple forms and questions to pre-qualify leads.",
     howWeDoIt:
-      "I'll help you set up basic analytics using Google Analytics, simple spreadsheets, and basic reporting tools to track your leads, conversions, and ROI.",
-    benefit: "Make better decisions based on actual data instead of guessing.",
-    icon: <BarChart3Icon className="w-5 h-5 text-green-500" />,
-    status: "Essential",
-    tags: ["Analytics", "Tracking", "Insights"],
-    colSpan: 2,
-    cta: "Get Tracking",
-  },
-  {
-    title: "Better Lead Follow-up",
-    meta: "Conversion",
-    shortDescription:
-      "Help you stay in touch with leads who don't respond immediately.",
-    problem:
-      "Leads often don't respond to your first contact and you lose track of them.",
-    solution: "Simple follow-up sequences that keep you top of mind.",
-    howWeDoIt:
-      "I'll help you create email sequences and simple reminder systems to follow up with leads over time, so you don't lose potential customers.",
+      "We'll help you set up outbound and inbound voice agent that as receprionist. Premium service of ElevenLabs voice which is most natural voice. Through backend, we will use RAG agent to answer questions (like what appointments are available, what services you offer, etc.). All of that will be integrated with your CRM.",
     benefit:
-      "Turn more leads into customers by staying in touch without being pushy.",
-    icon: <HandshakeIcon className="w-5 h-5 text-purple-500" />,
-    status: "Proven Method",
-    tags: ["Follow-up", "Retention", "Conversion"],
-    cta: "Improve This",
+      "Your team spends time only on serious prospects, leading to better conversion rates. More customers, more revenue, more growth.",
+    icon: <UsersIcon className="w-5 h-5 text-yellow-500" />,
+    status: "Simple Setup",
+    tags: ["Qualification", "Forms", "Efficiency", "Voice", "Support"],
+    colSpan: 2,
+    hasPersistentHover: true,
+    cta: "Start Here",
   },
+  // {
+  //   title: "Basic Business Tracking",
+  //   meta: "Insights",
+  //   shortDescription:
+  //     "Help you understand what's working and what's not in your business.",
+  //   problem:
+  //     "You're not sure which marketing efforts are bringing in customers or where to focus your time.",
+  //   solution: "Simple tracking and reporting systems.",
+  //   howWeDoIt:
+  //     "I'll help you set up basic analytics using Google Analytics, simple spreadsheets, and basic reporting tools to track your leads, conversions, and ROI.",
+  //   benefit: "Make better decisions based on actual data instead of guessing.",
+  //   icon: <BarChart3Icon className="w-5 h-5 text-green-500" />,
+  //   status: "Essential",
+  //   tags: ["Analytics", "Tracking", "Insights"],
+  //   colSpan: 2,
+  //   cta: "Get Tracking",
+  // },
+  // {
+  //   title: "Better Lead Follow-up",
+  //   meta: "Conversion",
+  //   shortDescription:
+  //     "Help you stay in touch with leads who don't respond immediately.",
+  //   problem:
+  //     "Leads often don't respond to your first contact and you lose track of them.",
+  //   solution: "Simple follow-up sequences that keep you top of mind.",
+  //   howWeDoIt:
+  //     "I'll help you create email sequences and simple reminder systems to follow up with leads over time, so you don't lose potential customers.",
+  //   benefit:
+  //     "Turn more leads into customers by staying in touch without being pushy.",
+  //   icon: <HandshakeIcon className="w-5 h-5 text-purple-500" />,
+  //   status: "Proven Method",
+  //   tags: ["Follow-up", "Retention", "Conversion"],
+  //   cta: "Improve This",
+  // },
 ];
 
 const ServicesSection = () => {

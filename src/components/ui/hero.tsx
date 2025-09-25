@@ -180,7 +180,8 @@ export default function ShaderHero() {
           >
             Helping B2B companies scale smarter with AI-powered automation,
             data-driven strategy, and intelligent lead scoring. High workflow
-            efficiency and automation processes. Real results and high ROI.
+            efficiency and automation processes. Real results and high ROI for
+            scaling to the next level.
           </motion.p>
 
           <motion.div
@@ -207,11 +208,11 @@ export default function ShaderHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 1.2 }}
           >
-            <div>ROI-Driven Results</div>
+            <div>AI agents</div>
             <div className="w-1 h-1 bg-white/40 rounded-full hidden sm:block"></div>
-            <div>Businesses Transformation</div>
+            <div>Businesses Automation 10x</div>
             <div className="w-1 h-1 bg-white/40 rounded-full hidden sm:block"></div>
-            <div>98% Client Retention</div>
+            <div>Proven ROI</div>
           </motion.div>
         </div>
       </main>
