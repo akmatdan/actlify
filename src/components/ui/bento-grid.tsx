@@ -9,6 +9,7 @@ import {
   TrendingUp,
   Video,
   Globe,
+  Brain,
 } from "lucide-react";
 import { CardDetailModal } from "./card-detail-modal";
 
@@ -36,33 +37,35 @@ interface BentoGridProps {
 
 const itemsSample: BentoItem[] = [
   {
-    title: "Lead Generation & Follow-up",
-    meta: "Learning Focus",
+    title: "RAG agent",
+    meta: "Retrieval Augmented Generation AI agent",
     shortDescription:
-      "Help you find and nurture potential customers with automated systems.",
-    icon: <TrendingUp className="w-4 h-4 text-blue-600" />,
-    status: "Beginner Friendly",
-    tags: ["Leads", "Follow-up", "Automation", "Learning"],
+      "We'll build a RAG agent that can answer questions about your business and products. It will use your existing data to answer questions and help you with your business insights for your business growth, weaknesses, and more.",
+    icon: <Brain className="w-4 h-4 text-blue-600" />,
+    status: "Advanced",
+    tags: ["RAG", "AI", "Automation"],
     colSpan: 2,
     hasPersistentHover: true,
   },
   {
-    title: "Improving Ad ROI",
-    meta: "Cost Savings",
+    title: "Sales Agent",
+    meta: "Sales Automation",
     shortDescription:
-      "Help you get better results from your existing ad spend.",
+      "We'll build a sales agent that can help you with your sales process. It will use your existing data to help you with your sales process and help you with your sales management, marketing, sales, and more.",
     icon: <CheckCircle className="w-4 h-4 text-emerald-600" />,
     status: "Practical",
-    tags: ["Ads", "ROI", "Tracking"],
+    tags: ["Sales", "Automation", "Sales Management"],
+    colSpan: 2,
+    hasPersistentHover: true,
   },
   {
-    title: "Better Lead Qualification",
-    meta: "Time Saver",
+    title: "AI concierge",
+    meta: "Support Agent for your business",
     shortDescription:
-      "Help you identify which leads are worth your time before you talk to them.",
+      "We'll build a AI concierge that can help you with onboarding, planing events, managing clients support, conversation hisory, and more. This agent uses other agents to help you with your tasks using MCP (Multi-Agent Chat Protocol) model. .",
     icon: <Video className="w-4 h-4 text-purple-600" />,
     status: "Simple Setup",
-    tags: ["Qualification", "Forms", "Efficiency"],
+    tags: ["Onboarding", "Events", "Support", "Conversation History"],
     colSpan: 2,
   },
   {
@@ -95,8 +98,7 @@ function BentoCard({
         "hover:-translate-y-0.5 sm:hover:-translate-y-1 hover:scale-[1.005] sm:hover:scale-[1.01] will-change-auto",
         "hover:border-gray-300 dark:hover:border-gray-300",
         // Responsive column spans
-        item.colSpan || "col-span-1",
-        item.colSpan === 2 ? "sm:col-span-2 lg:col-span-2" : "",
+        item.colSpan === 2 ? "col-span-1 sm:col-span-2" : "col-span-1",
         {
           "shadow-xl shadow-gray-300/40 -translate-y-0.5 sm:-translate-y-1 scale-[1.005] sm:scale-[1.01] border-gray-300":
             item.hasPersistentHover,
@@ -201,7 +203,7 @@ function BentoGrid({ items = itemsSample }: BentoGridProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 p-3 sm:p-4 lg:p-6 max-w-8xl mx-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 p-3 sm:p-4 lg:p-6 max-w-6xl mx-auto">
         {items.map((item, index) => (
           <BentoCard
             key={index}
