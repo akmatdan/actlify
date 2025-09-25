@@ -12,7 +12,7 @@ export default function BetaAccessPage() {
       <div className="mx-auto max-w-7xl px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 relative z-10">
         <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-20 text-black leading-[0.9]">
           <span className="bg-gradient-to-r from-gray-700 via-gray-500 to-gray-400 bg-clip-text text-transparent">
-            AI automation specialist
+            Your AI automation partner for growth
           </span>
         </h2>
 
@@ -25,7 +25,7 @@ export default function BetaAccessPage() {
               <div className="relative w-full h-full rounded-3xl overflow-hidden border-2 border-gray-200 shadow-lg">
                 <Image
                   src="/profile.png"
-                  alt="Daniel Akmat - AI Automation Expert"
+                  alt="Daniel Akmat - Founder & AI Automation Partner"
                   fill
                   className="object-cover"
                   sizes="(max-width: 640px) 256px, (max-width: 1024px) 288px, 320px"
@@ -41,14 +41,14 @@ export default function BetaAccessPage() {
                   Daniel Akmat
                 </h3>
                 <p className="text-lg text-gray-600">
-                  Full-Stack Developer & AI Automation Specialist
+                  Founder & Strategic AI Partner
                 </p>
               </div>
               <p className="text-gray-700 leading-relaxed text-base sm:text-lg">
-                Full-stack developer and AI automation specialist with 4+ years
-                of experience. I've helped 15+ businesses reduce manual work by
-                60-80% through intelligent automation, delivering real ROI and
-                operational efficiency.
+                As a founder and strategic partner, I specialize in helping tech
+                businesses scale through AI and automation. I don't just build
+                solutions—I become your long-term partner in transforming your
+                business for sustainable success.
               </p>
             </div>
           </div>
@@ -58,12 +58,14 @@ export default function BetaAccessPage() {
             {/* CTA Section */}
             <div>
               <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-black mb-4">
-                Ready to transform your business with AI?
+                Ready to scale your tech business with AI?
               </h3>
               <p className="text-gray-700 text-base sm:text-lg mb-6">
-                Join 15+ businesses that have already increased their revenue
-                through intelligent automation. Let's discuss your specific
-                needs and build a solution that delivers real ROI.
+                Partner with me to accelerate your growth through strategic AI
+                implementation. I work as your long-term technology partner, not
+                just a service provider. Let's discuss your business goals and
+                create a roadmap for sustainable growth through intelligent
+                automation.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
@@ -72,7 +74,7 @@ export default function BetaAccessPage() {
                   rel="noopener noreferrer"
                   className="group inline-flex items-center justify-center gap-3 bg-black text-white px-6 py-3 rounded-full text-sm sm:text-md font-semibold transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl"
                 >
-                  Book Strategy Call
+                  Partner With Me
                   <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
               </div>
