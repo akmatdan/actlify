@@ -36,47 +36,47 @@ interface BentoGridProps {
 }
 
 const itemsSample: BentoItem[] = [
-  {
-    title: "RAG agent",
-    meta: "Retrieval Augmented Generation AI agent",
-    shortDescription:
-      "We'll build a RAG agent that can answer questions about your business and products. It will use your existing data to answer questions and help you with your business insights for your business growth, weaknesses, and more.",
-    icon: <Brain className="w-4 h-4 text-blue-600" />,
-    status: "Advanced",
-    tags: ["RAG", "AI", "Automation"],
-    colSpan: 2,
-    hasPersistentHover: true,
-  },
-  {
-    title: "Sales Agent",
-    meta: "Sales Automation",
-    shortDescription:
-      "We'll build a sales agent that can help you with your sales process. It will use your existing data to help you with your sales process and help you with your sales management, marketing, sales, and more.",
-    icon: <CheckCircle className="w-4 h-4 text-emerald-600" />,
-    status: "Practical",
-    tags: ["Sales", "Automation", "Sales Management"],
-    colSpan: 2,
-    hasPersistentHover: true,
-  },
-  {
-    title: "AI concierge",
-    meta: "Support Agent for your business",
-    shortDescription:
-      "We'll build a AI concierge that can help you with onboarding, planing events, managing clients support, conversation hisory, and more. This agent uses other agents to help you with your tasks using MCP (Multi-Agent Chat Protocol) model. .",
-    icon: <Video className="w-4 h-4 text-purple-600" />,
-    status: "Simple Setup",
-    tags: ["Onboarding", "Events", "Support", "Conversation History"],
-    colSpan: 2,
-  },
-  {
-    title: "Automating Repetitive Tasks",
-    meta: "Time Saver",
-    shortDescription:
-      "Help you automate the boring, repetitive work that eats up your time.",
-    icon: <Globe className="w-4 h-4 text-orange-600" />,
-    status: "Beginner Level",
-    tags: ["Automation", "Efficiency", "Time-saving"],
-  },
+  // {
+  //   title: "RAG agent",
+  //   meta: "Retrieval Augmented Generation AI agent",
+  //   shortDescription:
+  //     "We'll build a RAG agent that can answer questions about your business and products. It will use your existing data to answer questions and help you with your business insights for your business growth, weaknesses, and more.",
+  //   icon: <Brain className="w-4 h-4 text-blue-600" />,
+  //   status: "Advanced",
+  //   tags: ["RAG", "AI", "Automation"],
+  //   colSpan: 2,
+  //   hasPersistentHover: true,
+  // },
+  // {
+  //   title: "Sales Agent",
+  //   meta: "Sales Automation",
+  //   shortDescription:
+  //     "We'll build a sales agent that can help you with your sales process. It will use your existing data to help you with your sales process and help you with your sales management, marketing, sales, and more.",
+  //   icon: <CheckCircle className="w-4 h-4 text-emerald-600" />,
+  //   status: "Practical",
+  //   tags: ["Sales", "Automation", "Sales Management"],
+  //   colSpan: 2,
+  //   hasPersistentHover: true,
+  // },
+  // {
+  //   title: "AI concierge",
+  //   meta: "Support Agent for your business",
+  //   shortDescription:
+  //     "We'll build a AI concierge that can help you with onboarding, planing events, managing clients support, conversation hisory, and more. This agent uses other agents to help you with your tasks using MCP (Multi-Agent Chat Protocol) model. .",
+  //   icon: <Video className="w-4 h-4 text-purple-600" />,
+  //   status: "Simple Setup",
+  //   tags: ["Onboarding", "Events", "Support", "Conversation History"],
+  //   colSpan: 2,
+  // },
+  // {
+  //   title: "Content machine",
+  //   meta: "Time Saver",
+  //   shortDescription:
+  //     "Help you automate the boring, repetitive work that eats up your time.",
+  //   icon: <Globe className="w-4 h-4 text-orange-600" />,
+  //   status: "Beginner Level",
+  //   tags: ["Automation", "Efficiency", "Time-saving"],
+  // },
 ];
 
 function BentoCard({
@@ -98,25 +98,12 @@ function BentoCard({
         "hover:-translate-y-0.5 sm:hover:-translate-y-1 hover:scale-[1.005] sm:hover:scale-[1.01] will-change-auto",
         "hover:border-gray-300 dark:hover:border-gray-300",
         // Responsive column spans
-        item.colSpan === 2 ? "col-span-1 sm:col-span-2" : "col-span-1",
-        {
-          "shadow-xl shadow-gray-300/40 -translate-y-0.5 sm:-translate-y-1 scale-[1.005] sm:scale-[1.01] border-gray-300":
-            item.hasPersistentHover,
-          "dark:shadow-xl dark:shadow-gray-300/40 dark:border-gray-300":
-            item.hasPersistentHover,
-        }
+        item.colSpan === 2 ? "col-span-1 sm:col-span-2" : "col-span-1"
       )}
       onClick={() => onCardClick(item)}
     >
       {/* Subtle hover overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-gray-50/30 via-transparent to-gray-100/20 dark:from-gray-50/30 dark:via-transparent dark:to-gray-100/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-      {/* Subtle animated background pattern - only for persistent hover items */}
-      {item.hasPersistentHover && (
-        <div className="absolute inset-0 opacity-100 transition-opacity duration-300">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_1px,transparent_1px)] bg-[length:12px_12px]" />
-        </div>
-      )}
 
       <div className="relative p-4 sm:p-5 lg:p-6">
         {/* Header */}
@@ -177,11 +164,7 @@ function BentoCard({
 
       {/* Bottom accent border */}
       <div
-        className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-200 dark:via-gray-300 dark:to-gray-200 ${
-          item.hasPersistentHover
-            ? "opacity-100"
-            : "opacity-0 group-hover:opacity-100"
-        } transition-opacity duration-500`}
+        className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-200 dark:via-gray-300 dark:to-gray-200 opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
       />
     </div>
   );
