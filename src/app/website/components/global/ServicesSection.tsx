@@ -8,6 +8,8 @@ import {
   ClockIcon,
   BarChart3Icon,
   HandshakeIcon,
+  Brain,
+  CreativeCommons,
 } from "lucide-react";
 import { BentoGrid } from "../../../../components/ui/bento-grid";
 
@@ -33,16 +35,16 @@ const PROBLEM_CARDS: BentoItem[] = [
     title: "RAG Agent",
     meta: "ChatGPT that hooked up to your company",
     shortDescription:
-      "You dont know what's happening in your company. Retrieval Augmented Generation agent that can help you get better results from your existing company data, documents, accounting, financials, and more.",
+      "You dont know what's happening in your company. How much you make and how much you spend. I will make it clear and easy to understand, give you insights and help you to grow your business.",
     problem:
-      "You dont know what's happening in your company. You're not sure what's working and what's not.",
+      "You dont know what's happening in your company. You're not sure what's working and what's not. You don't have time to analyze your data.",
     solution:
-      "Simple RAG agent that can answer questions about your company data, documents, accounting, financials, and more.",
+      "Simple RAG agent that can answer questions special for you and your team. You can use Slack, Telegram, or any other messaging app to ask questions and get answers.",
     howWeDoIt:
       "We'll help you set up RAG agent that we will customize and train. We will also set up a simple UI for you to ask questions and get answers. You can use Slack, Telegram, or any other messaging app to ask questions and get answers.",
     benefit:
       "Better use of your existing company data, documents understanding, accounting insights, financials reports, and more. It will be base for other your agents to use (Lead Generation, Sales, Marketing, and more).",
-    icon: <DollarSignIcon className="w-5 h-5 text-orange-500" />,
+    icon: <Brain className="w-5 h-5 text-orange-500" />,
     status: "Practical",
     tags: ["RAG", "AI", "Automation"],
     colSpan: 2,
@@ -53,7 +55,7 @@ const PROBLEM_CARDS: BentoItem[] = [
     title: "Lead Generation automation",
     meta: "Using AI tools",
     shortDescription:
-      "You are not finding quality leads and following up consistently. Help you find and nurture potential customers with automated systems.",
+      "You are not finding quality leads with Ads or cold outreach. I will find and nurture quality leads.",
     problem:
       "You're not sure which marketing efforts are bringing in customers or where to focus your time. You dont have CRM and dont understand what's working and what's not with your customers.",
     solution:
@@ -62,24 +64,25 @@ const PROBLEM_CARDS: BentoItem[] = [
       "We'll scrape websites, LinkedIn, and other sources to find potential customers automatically. We resarch on each customer and customize our approach for each customer. Connect result to your CRM, or use our own CRM. We can also set up automated email/SMS sequences to follow up with potential customers.",
     benefit:
       "More consistent quality lead flow and follow-up without manual work every day. You can focus on other things and let the AI do the work for you. Gold stan out approach is unique outreach for each customer. It is makes your more money, more sales, and more customers. It is more efficient and more effective.",
-    icon: <PhoneIcon className="w-5 h-5 text-red-500" />,
+    icon: <DollarSignIcon className="w-5 h-5 text-red-500" />,
     status: "Beginner Friendly",
     tags: ["Leads", "Follow-up", "Automation", "Learning"],
     cta: "Let's Try This",
   },
   {
-    title: "Automating Repetitive Tasks",
-    meta: "Time Saver",
+    title: "Content machine",
+    meta: "Good Marketing AI agent",
     shortDescription:
-      "Help you automate the boring, repetitive work that eats up your time.",
+      "You're not creating content that's engaging and converting. Help you create posts on your social media accounts, blogs, and more.",
     problem:
-      "You're spending too much time on admin tasks like scheduling, reminders, and data entry.",
-    solution: "Simple automation tools to handle routine tasks.",
+      "You're not creating content that's engaging and converting. You're not sure what's working and what's not. You don't have time to create content. You don't have the skills to create content and write for your audience. ",
+    solution:
+      "We will create agent that generates text + relevant images to your social media accounts, blogs, and more.",
     howWeDoIt:
       "I'll help you set up basic automations using tools like Zapier, Calendly, and simple scripts to handle scheduling, follow-ups, and data updates automatically.",
     benefit:
       "Free up your time for more important work and reduce human error in routine tasks.",
-    icon: <ClockIcon className="w-5 h-5 text-blue-500" />,
+    icon: <CreativeCommons className="w-5 h-5 text-blue-500" />,
     status: "Beginner Level",
     tags: ["Automation", "Efficiency", "Time-saving"],
     cta: "Let's Automate",
@@ -96,47 +99,48 @@ const PROBLEM_CARDS: BentoItem[] = [
       "We'll help you set up outbound and inbound voice agent that as receprionist. Premium service of ElevenLabs voice which is most natural voice. Through backend, we will use RAG agent to answer questions (like what appointments are available, what services you offer, etc.). All of that will be integrated with your CRM.",
     benefit:
       "Your team spends time only on serious prospects, leading to better conversion rates. More customers, more revenue, more growth.",
-    icon: <UsersIcon className="w-5 h-5 text-yellow-500" />,
+    icon: <PhoneIcon className="w-5 h-5 text-yellow-500" />,
     status: "Simple Setup",
     tags: ["Qualification", "Forms", "Efficiency", "Voice", "Support"],
     colSpan: 2,
     hasPersistentHover: true,
     cta: "Start Here",
   },
-  // {
-  //   title: "Basic Business Tracking",
-  //   meta: "Insights",
-  //   shortDescription:
-  //     "Help you understand what's working and what's not in your business.",
-  //   problem:
-  //     "You're not sure which marketing efforts are bringing in customers or where to focus your time.",
-  //   solution: "Simple tracking and reporting systems.",
-  //   howWeDoIt:
-  //     "I'll help you set up basic analytics using Google Analytics, simple spreadsheets, and basic reporting tools to track your leads, conversions, and ROI.",
-  //   benefit: "Make better decisions based on actual data instead of guessing.",
-  //   icon: <BarChart3Icon className="w-5 h-5 text-green-500" />,
-  //   status: "Essential",
-  //   tags: ["Analytics", "Tracking", "Insights"],
-  //   colSpan: 2,
-  //   cta: "Get Tracking",
-  // },
-  // {
-  //   title: "Better Lead Follow-up",
-  //   meta: "Conversion",
-  //   shortDescription:
-  //     "Help you stay in touch with leads who don't respond immediately.",
-  //   problem:
-  //     "Leads often don't respond to your first contact and you lose track of them.",
-  //   solution: "Simple follow-up sequences that keep you top of mind.",
-  //   howWeDoIt:
-  //     "I'll help you create email sequences and simple reminder systems to follow up with leads over time, so you don't lose potential customers.",
-  //   benefit:
-  //     "Turn more leads into customers by staying in touch without being pushy.",
-  //   icon: <HandshakeIcon className="w-5 h-5 text-purple-500" />,
-  //   status: "Proven Method",
-  //   tags: ["Follow-up", "Retention", "Conversion"],
-  //   cta: "Improve This",
-  // },
+  {
+    title: "Viral Content analyzer",
+    meta: "Analize IG or TikTok content",
+    shortDescription:
+      "Why there is viral content? We help you understand the hooks, the editing, the pacing, everything that helps you to recreate the content that works.",
+    problem:
+      "You're not sure which content is working and what's not. You're not sure how to create content that's engaging and converting. You're not sure how to create content that's viral. ",
+    solution: "Scraped and analyzed content from IG or TikTok.",
+    howWeDoIt:
+      "We will analyze and the content and give you the insights on how to create content that's engaging and converting. We will also give you the framework to recreate the content. Why it works, how to edit it, and how to use it for your own content. Using Google Gemeni module.",
+    benefit:
+      "You will get recreateion framework from the best content on the internet. Customizable elements to replace with your own content.",
+    icon: <BarChart3Icon className="w-5 h-5 text-green-500" />,
+    status: "Essential",
+    tags: ["Analytics", "Tracking", "Insights", "Content", "Viral"],
+    colSpan: 2,
+    cta: "Get Insights",
+  },
+  {
+    title: "Google Maps scraper",
+    meta: "Bolsters your lead gen",
+    shortDescription:
+      "This agent not only grabs company information, it finds a point of contact, enriches the lead, creates custom messaging and prepping your entire cold outreach campaign in the process.",
+    problem:
+      "You're not sure which companies are potential customers. You're not sure which companies are potential customers. You're not sure which companies are potential customers.",
+    solution: "Scraped and analyzed content from Google Maps.",
+    howWeDoIt:
+      "We will scrape Google Maps and get the information about the company. We will find the point of contact and enrich the lead. We will create custom messaging and upload it all to Instantly AI, prepping your entire cold outreach campaign in the process.",
+    benefit:
+      "Turn more leads into customers by staying in touch without being pushy.",
+    icon: <HandshakeIcon className="w-5 h-5 text-purple-500" />,
+    status: "Proven Method",
+    tags: ["Follow-up", "Retention", "Conversion"],
+    cta: "Get local leads",
+  },
 ];
 
 const ServicesSection = () => {
