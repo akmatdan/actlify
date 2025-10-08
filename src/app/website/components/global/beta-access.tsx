@@ -45,10 +45,12 @@ export default function BetaAccessPage() {
                 </p>
               </div>
               <p className="text-gray-700 leading-relaxed text-base sm:text-lg">
-                As a founder and strategic partner, I specialize in helping tech
-                businesses scale through AI and automation. I don't just build
-                solutions—I become your long-term partner in transforming your
-                business for sustainable success.
+                As a founder and strategic partner, I was busines analyst at
+                Nurtelecom and building this workflows. But now with exploiding
+                AI, its not enough just having AI agents, I specialize in
+                helping businesses to make revenue, save time and scale their
+                business. I don't just build solutions—I become your long-term
+                partner in transforming your business for sustainable success.
               </p>
             </div>
           </div>
