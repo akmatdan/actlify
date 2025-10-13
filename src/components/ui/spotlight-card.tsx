@@ -10,6 +10,7 @@ interface GlowCardProps {
   width?: string | number;
   height?: string | number;
   customSize?: boolean; // When true, ignores size prop and uses width/height or className
+  style?: React.CSSProperties;
 }
 
 const glowColorMap = {
@@ -34,6 +35,7 @@ const GlowCard: React.FC<GlowCardProps> = ({
   width,
   height,
   customSize = false,
+  style = {},
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -98,6 +100,7 @@ const GlowCard: React.FC<GlowCardProps> = ({
       border: "var(--border-size) solid var(--backup-border)",
       position: "relative",
       touchAction: "auto",
+      ...style, // Merge the passed style prop
     } as React.CSSProperties & Record<string, string | number>;
 
     // Add width and height if provided
