@@ -1,6 +1,8 @@
+"use client";
+
 import HowItWorksSection from "./components/global/HowItWorksSection";
 import Footer from "./components/global/Footer";
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import BetaAccessPage from "./components/global/beta-access";
 import ServicesSection from "./components/global/ServicesSection";
 import FooterCTA from "./components/global/FooterCTA";
@@ -22,6 +24,36 @@ const LoadingSpinner = () => (
 );
 
 export default function Home() {
+  useEffect(() => {
+    // Handle hash scrolling when page loads
+    const handleHashScroll = () => {
+      const hash = window.location.hash;
+      if (hash) {
+        const elementId = hash.substring(1); // Remove the # symbol
+        const element = document.getElementById(elementId);
+        if (element) {
+          // Add a small delay to ensure the page is fully loaded
+          setTimeout(() => {
+            element.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }, 100);
+        }
+      }
+    };
+
+    // Run on mount
+    handleHashScroll();
+
+    // Also listen for hash changes (in case user navigates with browser back/forward)
+    window.addEventListener("hashchange", handleHashScroll);
+
+    return () => {
+      window.removeEventListener("hashchange", handleHashScroll);
+    };
+  }, []);
+
   return (
     <main className="flex flex-col bg-white min-h-screen overflow-x-hidden">
       <ShaderHero />
