@@ -4,11 +4,14 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { MenuIcon, X } from "lucide-react";
 import { UserButton, useUser } from "@clerk/nextjs";
+import { usePathname, useRouter } from "next/navigation";
 
 type Props = {};
 
 const Navbar = (props: Props) => {
   const { user } = useUser();
+  const pathname = usePathname();
+  const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const toggleMobileMenu = () => {
@@ -22,6 +25,17 @@ const Navbar = (props: Props) => {
         behavior: "smooth",
         block: "start",
       });
+    }
+    setIsMobileMenuOpen(false);
+  };
+
+  const handleNavigation = (sectionId: string) => {
+    // If we're on the homepage, scroll to section
+    if (pathname === "/website" || pathname === "/") {
+      scrollToSection(sectionId);
+    } else {
+      // Otherwise, navigate to homepage with hash
+      router.push(`/website#${sectionId}`);
     }
     setIsMobileMenuOpen(false);
   };
@@ -41,7 +55,7 @@ const Navbar = (props: Props) => {
         <ul className="flex items-center gap-6 xl:gap-8 list-none">
           <li>
             <button
-              onClick={() => scrollToSection("about")}
+              onClick={() => handleNavigation("about")}
               className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               About
@@ -49,7 +63,7 @@ const Navbar = (props: Props) => {
           </li>
           <li>
             <button
-              onClick={() => scrollToSection("case-studies")}
+              onClick={() => handleNavigation("case-studies")}
               className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               Our Process
@@ -58,7 +72,7 @@ const Navbar = (props: Props) => {
 
           <li>
             <button
-              onClick={() => scrollToSection("services")}
+              onClick={() => handleNavigation("services")}
               className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               Services
@@ -66,7 +80,7 @@ const Navbar = (props: Props) => {
           </li>
           <li>
             <button
-              onClick={() => scrollToSection("contact")}
+              onClick={() => handleNavigation("contact")}
               className="text-black hover:text-black/70 transition-colors font-medium text-sm xl:text-base"
             >
               Contact
@@ -127,7 +141,7 @@ const Navbar = (props: Props) => {
           <ul className="flex flex-col items-center gap-6 list-none p-6">
             <li>
               <button
-                onClick={() => scrollToSection("about")}
+                onClick={() => handleNavigation("about")}
                 className="text-white hover:text-white/70 transition-colors text-lg font-medium"
               >
                 About
@@ -135,7 +149,7 @@ const Navbar = (props: Props) => {
             </li>
             <li>
               <button
-                onClick={() => scrollToSection("case-studies")}
+                onClick={() => handleNavigation("case-studies")}
                 className="text-white hover:text-white/70 transition-colors text-lg font-medium"
               >
                 How we work
@@ -144,7 +158,7 @@ const Navbar = (props: Props) => {
 
             <li>
               <button
-                onClick={() => scrollToSection("services")}
+                onClick={() => handleNavigation("services")}
                 className="text-white hover:text-white/70 transition-colors text-lg font-medium"
               >
                 Services
@@ -152,7 +166,7 @@ const Navbar = (props: Props) => {
             </li>
             <li>
               <button
-                onClick={() => scrollToSection("contact")}
+                onClick={() => handleNavigation("contact")}
                 className="text-white hover:text-white/70 transition-colors text-lg font-medium"
               >
                 Contact
