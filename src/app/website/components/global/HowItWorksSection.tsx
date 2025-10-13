@@ -69,7 +69,8 @@ const HowItWorksSection = () => {
                 key={index}
                 glowColor={step.glowColor}
                 customSize={true}
-                className="h-[400px] w-full group cursor-pointer"
+                className="h-[400px] w-full group select-none"
+                style={{ pointerEvents: "none" }}
               >
                 <div className="flex flex-col h-full">
                   {/* Icon */}
