@@ -75,8 +75,7 @@ const HowItWorksSection = () => {
                 <div className="flex flex-col h-full">
                   {/* Icon */}
                   <div
-                    className={`flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-6 group-hover:scale-110 transition-all duration-300 ${
-                      step.glowColor === "blue"
+                    className={`flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-6 group-hover:scale-110 transition-all duration-300 ${step.glowColor === "blue"
                         ? "group-hover:border-blue-400/50 group-hover:bg-blue-400/10"
                         : step.glowColor === "purple"
                           ? "group-hover:border-purple-400/50 group-hover:bg-purple-400/10"
@@ -85,11 +84,10 @@ const HowItWorksSection = () => {
                             : step.glowColor === "orange"
                               ? "group-hover:border-orange-400/50 group-hover:bg-orange-400/10"
                               : "group-hover:border-blue-400/50 group-hover:bg-blue-400/10"
-                    }`}
+                      }`}
                   >
                     <IconComponent
-                      className={`w-8 h-8 text-white transition-colors duration-300 ${
-                        step.glowColor === "blue"
+                      className={`w-8 h-8 text-white transition-colors duration-300 ${step.glowColor === "blue"
                           ? "group-hover:text-blue-400"
                           : step.glowColor === "purple"
                             ? "group-hover:text-purple-400"
@@ -98,7 +96,7 @@ const HowItWorksSection = () => {
                               : step.glowColor === "orange"
                                 ? "group-hover:text-orange-400"
                                 : "group-hover:text-blue-400"
-                      }`}
+                        }`}
                     />
                   </div>
 

@@ -57,7 +57,7 @@ export default function Home() {
   return (
     <main className="flex flex-col bg-white min-h-screen overflow-x-hidden">
       <ShaderHero />
-      <BetaAccessPage />
+      {/* <BetaAccessPage /> */}
       <HowItWorksSection />
       <ServicesSection />
       <ResultsSection />
